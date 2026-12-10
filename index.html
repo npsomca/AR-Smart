@@ -560,92 +560,85 @@ Request Demo
 
 const SCRIPT_URL =
 "https://script.google.com/macros/s/AKfycbwGVPSGat7KT8puh-1ndY1xNrxCGGIcLBRkbnSQ90L2hIw9WuorjaQtc6RKboW4DEoK/exec";
-    
+
 const form =
 document.getElementById("demoForm");
 
-const submitBtn =
-document.getElementById("submitBtn");
-
-const result =
-document.getElementById("result");
-
 form.addEventListener(
 "submit",
-async function(e){
+async (e) => {
 
-e.preventDefault();
+    e.preventDefault();
 
-submitBtn.disabled = true;
-submitBtn.textContent = "Submitting...";
+    const result =
+    document.getElementById("result");
 
-result.innerHTML = "";
+    const submitBtn =
+    document.getElementById("submitBtn");
 
-const data = {
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Submitting...";
 
-company:
-document.getElementById("company").value,
+    const data = {
 
-contact:
-document.getElementById("contactPerson").value,
+        company:
+        document.getElementById(
+        "company").value,
 
-email:
-document.getElementById("email").value,
+        contact:
+        document.getElementById(
+        "contactPerson").value,
 
-phone:
-document.getElementById("phone").value,
+        email:
+        document.getElementById(
+        "email").value,
 
-challenge:
-document.getElementById("challenge").value
+        phone:
+        document.getElementById(
+        "phone").value,
 
-};
+        challenge:
+        document.getElementById(
+        "challenge").value
+    };
 
-try{
+    try {
 
-const response =
-await fetch(
-SCRIPT_URL,
-{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify(data)
-}
-);
+        await fetch(
+            SCRIPT_URL,
+            {
+                method:"POST",
+                mode:"no-cors",
+                headers:{
+                    "Content-Type":
+                    "application/json"
+                },
+                body:
+                JSON.stringify(data)
+            }
+        );
 
-const json =
-await response.json();
+        result.innerHTML =
+        "<span style='color:green'>✅ Thank you! Your request has been submitted.</span>";
 
-if(json.success){
+        form.reset();
 
-result.innerHTML =
-"<span style='color:green'>✅ Thank you! Your request has been sent successfully.</span>";
+    }
+    catch(error){
 
-form.reset();
+        console.error(error);
 
-}else{
+        result.innerHTML =
+        "<span style='color:red'>❌ Submit failed.</span>";
+    }
 
-result.innerHTML =
-"<span style='color:red'>❌ Submit failed.</span>";
-}
-
-}
-catch(error){
-
-console.error(error);
-
-result.innerHTML =
-"<span style='color:red'>❌ Unable to submit. Please try again.</span>";
-
-}
-
-submitBtn.disabled = false;
-submitBtn.textContent = "Request Demo";
+    submitBtn.disabled = false;
+    submitBtn.innerText =
+    "Request Demo";
 
 });
 
-</script>
+</script>    
 
 </body>
 </html>
