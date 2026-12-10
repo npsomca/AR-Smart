@@ -17,10 +17,14 @@
     box-sizing:border-box;
 }
 
+html{
+    scroll-behavior:smooth;
+}
+
 body{
     font-family:Segoe UI,Arial,sans-serif;
     color:#1f2937;
-    background:#ffffff;
+    background:#fff;
     line-height:1.6;
 }
 
@@ -31,10 +35,18 @@ body{
 }
 
 header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    background:#fff;
+    border-bottom:1px solid #e5e7eb;
+}
+
+.header-inner{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:20px 0;
+    padding:18px 0;
 }
 
 .logo{
@@ -43,16 +55,20 @@ header{
     color:#2563eb;
 }
 
+nav{
+    display:flex;
+    gap:25px;
+}
+
 nav a{
     text-decoration:none;
-    margin-left:25px;
     color:#374151;
-    font-weight:500;
+    font-weight:600;
 }
 
 .hero{
-    padding:80px 0;
     background:linear-gradient(135deg,#eff6ff,#ffffff);
+    padding:90px 0;
 }
 
 .hero-grid{
@@ -63,7 +79,7 @@ nav a{
 }
 
 .hero h1{
-    font-size:52px;
+    font-size:56px;
     line-height:1.1;
     margin-bottom:20px;
 }
@@ -77,8 +93,8 @@ nav a{
 .btn{
     display:inline-block;
     padding:14px 28px;
-    text-decoration:none;
     border-radius:10px;
+    text-decoration:none;
     font-weight:600;
 }
 
@@ -95,19 +111,24 @@ nav a{
 
 .dashboard{
     background:white;
-    border-radius:15px;
-    padding:25px;
-    box-shadow:0 15px 40px rgba(0,0,0,0.08);
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 20px 50px rgba(0,0,0,.08);
+}
+
+.dashboard h3{
+    margin-bottom:20px;
 }
 
 .metric{
     display:flex;
     justify-content:space-between;
-    margin-bottom:15px;
+    padding:10px 0;
+    border-bottom:1px solid #f1f5f9;
 }
 
-.metric span:last-child{
-    font-weight:bold;
+.metric:last-child{
+    border:none;
 }
 
 .section{
@@ -130,16 +151,15 @@ nav a{
 
 .cards{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
     gap:25px;
 }
 
 .card{
-    background:white;
     border:1px solid #e5e7eb;
-    border-radius:15px;
     padding:25px;
-    transition:0.3s;
+    border-radius:15px;
+    transition:.3s;
 }
 
 .card:hover{
@@ -161,50 +181,80 @@ nav a{
 }
 
 .price-card{
-    border:1px solid #e5e7eb;
-    border-radius:15px;
     padding:30px;
+    border:1px solid #e5e7eb;
+    border-radius:20px;
     text-align:center;
 }
 
 .price{
-    font-size:48px;
+    font-size:50px;
+    font-weight:700;
     color:#2563eb;
-    font-weight:bold;
+}
+
+.highlight{
+    border:2px solid #2563eb;
+}
+
+.about{
+    max-width:900px;
+    margin:auto;
+    text-align:center;
+    font-size:18px;
 }
 
 .contact{
     background:#f9fafb;
-    border-radius:20px;
     padding:40px;
+    border-radius:20px;
 }
 
-.contact form{
+form{
     display:grid;
     gap:15px;
 }
 
-.contact input,
-.contact textarea{
+input,
+textarea{
+    width:100%;
     padding:14px;
     border:1px solid #d1d5db;
     border-radius:10px;
+    font-size:15px;
+}
+
+input:focus,
+textarea:focus{
+    outline:none;
+    border-color:#2563eb;
 }
 
 button{
-    background:#2563eb;
-    color:white;
     border:none;
+    background:#2563eb;
+    color:#fff;
     padding:15px;
     border-radius:10px;
-    font-size:16px;
     cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+#result{
+    margin-top:10px;
+    font-weight:600;
 }
 
 footer{
+    background:#111827;
+    color:white;
     text-align:center;
     padding:40px;
-    color:#6b7280;
 }
 
 @media(max-width:900px){
@@ -213,29 +263,41 @@ footer{
     grid-template-columns:1fr;
 }
 
+.hero{
+    text-align:center;
+}
+
 .hero h1{
-    font-size:40px;
+    font-size:38px;
 }
 
-header{
+.header-inner{
     flex-direction:column;
-    gap:10px;
+    gap:15px;
 }
 
-nav a{
-    margin:0 10px;
+nav{
+    flex-wrap:wrap;
+    justify-content:center;
 }
 
+.btn{
+    display:block;
+    margin:10px auto;
+}
+
+.btn-secondary{
+    margin-left:0;
+}
 }
 
 </style>
 </head>
-
 <body>
 
-<div class="container">
-
 <header>
+<div class="container">
+<div class="header-inner">
 
 <div class="logo">
 AR-Smart
@@ -248,12 +310,11 @@ AR-Smart
 <a href="#contact">Contact</a>
 </nav>
 
+</div>
+</div>
 </header>
 
-</div>
-
 <section class="hero">
-
 <div class="container">
 
 <div class="hero-grid">
@@ -261,13 +322,13 @@ AR-Smart
 <div>
 
 <h1>
-Turn Receivables Into Cash
+Turn Receivables Into Cash Faster
 </h1>
 
 <p>
 A modern Accounts Receivable platform helping Finance,
-Credit and Sales teams gain visibility, improve collections
-and control credit risk.
+Credit and Sales teams gain visibility, improve
+collections and reduce credit risk.
 </p>
 
 <a href="#contact" class="btn btn-primary">
@@ -288,37 +349,27 @@ View Features
 
 <div class="metric">
 <span>Total AR</span>
-<span>12.5 B VND</span>
+<strong>12.5 B VND</strong>
 </div>
 
 <div class="metric">
 <span>Current</span>
-<span>8.0 B</span>
+<strong>8.0 B</strong>
 </div>
 
 <div class="metric">
 <span>1–30 Days</span>
-<span>2.5 B</span>
+<strong>2.5 B</strong>
 </div>
 
 <div class="metric">
 <span>31–60 Days</span>
-<span>1.2 B</span>
+<strong>1.2 B</strong>
 </div>
 
 <div class="metric">
 <span>>60 Days</span>
-<span style="color:red;">0.8 B</span>
-</div>
-
-<hr style="margin:20px 0;">
-
-<h4>Top Overdue Customers</h4>
-
-<p>ABC Trading - 500 M</p>
-<p>XYZ Chemical - 420 M</p>
-<p>Golden Food - 360 M</p>
-
+<strong style="color:red">0.8 B</strong>
 </div>
 
 </div>
@@ -327,6 +378,7 @@ View Features
 
 </div>
 
+</div>
 </section>
 
 <section id="features" class="section">
@@ -334,67 +386,50 @@ View Features
 <div class="container">
 
 <div class="section-title">
-
 <h2>Why AR-Smart?</h2>
-
-<p>
-Replace spreadsheets and disconnected emails with one platform.
-</p>
-
+<p>Replace spreadsheets and disconnected emails with one platform.</p>
 </div>
 
 <div class="cards">
 
 <div class="card">
-
 <h3>📊 AR Dashboard</h3>
-
 <ul>
 <li>Real-time aging</li>
-<li>Overdue monitoring</li>
-<li>Collector performance</li>
 <li>DSO visibility</li>
+<li>Collection KPI</li>
+<li>Overdue tracking</li>
 </ul>
-
 </div>
 
 <div class="card">
-
 <h3>👥 Customer 360</h3>
-
 <ul>
 <li>Credit limit</li>
 <li>Outstanding balance</li>
-<li>Invoices</li>
-<li>Collection history</li>
+<li>Invoice history</li>
+<li>Collection notes</li>
 </ul>
-
 </div>
 
 <div class="card">
-
 <h3>📞 Collection Activities</h3>
-
 <ul>
 <li>Calls</li>
 <li>Emails</li>
-<li>Visits</li>
-<li>Promise-to-pay tracking</li>
+<li>Promise-to-pay</li>
+<li>Customer visits</li>
 </ul>
-
 </div>
 
 <div class="card">
-
 <h3>💳 Credit Management</h3>
-
 <ul>
-<li>Credit requests</li>
 <li>Approval workflow</li>
 <li>Risk review</li>
+<li>Credit request</li>
 <li>Audit trail</li>
 </ul>
-
 </div>
 
 </div>
@@ -408,59 +443,30 @@ Replace spreadsheets and disconnected emails with one platform.
 <div class="container">
 
 <div class="section-title">
-
 <h2>Simple Pricing</h2>
-
-<p>Start small and grow with confidence</p>
-
+<p>Choose the plan that fits your business.</p>
 </div>
 
 <div class="pricing">
 
 <div class="price-card">
-
 <h3>Starter</h3>
-
 <div class="price">$49</div>
-
-<p>/month</p>
-
-<br>
-
-<p>
-Up to 5 users
-</p>
-
+<p>/Month</p>
+<p>Up to 5 Users</p>
 </div>
 
-<div class="price-card">
-
+<div class="price-card highlight">
 <h3>Professional</h3>
-
 <div class="price">$99</div>
-
-<p>/month</p>
-
-<br>
-
-<p>
-Up to 20 users
-</p>
-
+<p>/Month</p>
+<p>Up to 20 Users</p>
 </div>
 
 <div class="price-card">
-
 <h3>Enterprise</h3>
-
 <div class="price">∞</div>
-
-<br>
-
-<p>
-Custom Solution
-</p>
-
+<p>Custom Solution</p>
 </div>
 
 </div>
@@ -474,23 +480,15 @@ Custom Solution
 <div class="container">
 
 <div class="section-title">
-
 <h2>Built by Credit Professionals</h2>
-
 </div>
 
-<p style="max-width:900px;margin:auto;text-align:center;font-size:18px;">
-
+<div class="about">
 AR-Smart is designed from real-life credit and collection
-experience.
-
-Our mission is to help businesses gain better visibility of
-receivables, improve collection effectiveness and reduce
-credit risk.
-
-Built by finance and credit practitioners, not just software developers.
-
-</p>
+experience to help organizations improve cash flow,
+accelerate collections, reduce bad debt and gain full
+visibility over receivables.
+</div>
 
 </div>
 
@@ -503,28 +501,48 @@ Built by finance and credit practitioners, not just software developers.
 <div class="contact">
 
 <div class="section-title">
-
 <h2>Request a Demo</h2>
-
-<p>
-Tell us about your business and we'll contact you.
-</p>
-
+<p>Tell us about your business and we'll contact you.</p>
 </div>
 
-<form>
-
 <form id="demoForm">
-  <input id="company" type="text" placeholder="Company Name">
-  <input id="contact" type="text" placeholder="Contact Person">
-  <input id="email" type="email" placeholder="Email">
-  <input id="phone" type="text" placeholder="Phone Number">
-  <textarea id="challenge" rows="5"
-    placeholder="Tell us about your AR challenges"></textarea>
 
-  <button type="submit">
-    Request Demo
-  </button>
+<input
+id="company"
+type="text"
+placeholder="Company Name"
+required>
+
+<input
+id="contactPerson"
+type="text"
+placeholder="Contact Person"
+required>
+
+<input
+id="email"
+type="email"
+placeholder="Email"
+required>
+
+<input
+id="phone"
+type="tel"
+placeholder="Phone Number"
+required>
+
+<textarea
+id="challenge"
+rows="5"
+placeholder="Tell us about your AR challenges"></textarea>
+
+<button
+id="submitBtn"
+type="submit">
+Request Demo
+</button>
+
+<div id="result"></div>
 
 </form>
 
@@ -535,55 +553,95 @@ Tell us about your business and we'll contact you.
 </section>
 
 <footer>
-
 © 2026 AR-Smart | Turn Receivables Into Cash
-
 </footer>
 
 <script>
 
 const SCRIPT_URL =
-"https://script.google.com/macros/s/AKfycbw5_5B8thQn4tpCHUNi_Ku7LuK5W8MinAHrQRNz-PbDq3VhVcItYR9-4pD0xmUyF5GILw/exec";
+"YOUR_GOOGLE_SCRIPT_URL";
 
-document
-.getElementById("demoForm")
-.addEventListener("submit", async function(e){
+const form =
+document.getElementById("demoForm");
 
-    e.preventDefault();
+const submitBtn =
+document.getElementById("submitBtn");
 
-    const data = {
-        company: document.getElementById("company").value,
-        contact: document.getElementById("contact").value,
-        email: document.getElementById("email").value,
-        phone: document.getElementById("phone").value,
-        challenge: document.getElementById("challenge").value
-    };
+const result =
+document.getElementById("result");
 
-    try {
+form.addEventListener(
+"submit",
+async function(e){
 
-        const response = await fetch(
-            SCRIPT_URL,
-            {
-                method: "POST",
-                body: JSON.stringify(data)
-            }
-        );
+e.preventDefault();
 
-        alert(
-            "Thank you! Your demo request has been submitted."
-        );
+submitBtn.disabled = true;
+submitBtn.textContent = "Submitting...";
 
-        document.getElementById("demoForm").reset();
+result.innerHTML = "";
 
-    } catch(error) {
+const data = {
 
-        console.error(error);
+company:
+document.getElementById("company").value,
 
-        alert(
-            "Unable to submit request."
-        );
+contact:
+document.getElementById("contactPerson").value,
 
-    }
+email:
+document.getElementById("email").value,
+
+phone:
+document.getElementById("phone").value,
+
+challenge:
+document.getElementById("challenge").value
+
+};
+
+try{
+
+const response =
+await fetch(
+SCRIPT_URL,
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify(data)
+}
+);
+
+const json =
+await response.json();
+
+if(json.success){
+
+result.innerHTML =
+"<span style='color:green'>✅ Thank you! Your request has been sent successfully.</span>";
+
+form.reset();
+
+}else{
+
+result.innerHTML =
+"<span style='color:red'>❌ Submit failed.</span>";
+}
+
+}
+catch(error){
+
+console.error(error);
+
+result.innerHTML =
+"<span style='color:red'>❌ Unable to submit. Please try again.</span>";
+
+}
+
+submitBtn.disabled = false;
+submitBtn.textContent = "Request Demo";
 
 });
 
