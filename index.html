@@ -22,6 +22,33 @@ html{
 }
 
 body{
+<nav class="navbar">
+
+    <div class="logo">
+        AR-Smart
+    </div>
+
+    <div class="menu">
+
+        <a href="dashboard.html">
+            📊 Dashboard
+        </a>
+
+        <a href="customers.html">
+            👥 Customers
+        </a>
+
+        <a href="invoices.html">
+            📄 Invoices
+        </a>
+
+        <a href="index.html">
+            🏠 Website
+        </a>
+
+    </div>
+
+</nav>    
     font-family:Segoe UI,Arial,sans-serif;
     color:#1f2937;
     background:#fff;
@@ -292,6 +319,58 @@ nav{
 }
 
 </style>
+.navbar{
+
+    background:#111827;
+
+    color:white;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:15px 30px;
+
+    box-shadow:
+    0 2px 10px
+    rgba(0,0,0,.15);
+
+}
+
+.logo{
+
+    font-size:24px;
+
+    font-weight:700;
+
+    color:#60a5fa;
+}
+
+.menu{
+
+    display:flex;
+
+    gap:25px;
+}
+
+.menu a{
+
+    color:white;
+
+    text-decoration:none;
+
+    font-weight:600;
+
+    transition:.2s;
+}
+
+.menu a:hover{
+
+    color:#60a5fa;
+}
+
 </head>
 <body>
 
