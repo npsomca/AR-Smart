@@ -109,6 +109,15 @@ tr:hover{
     color:#166534;
 }
 
+.active{
+
+    color:#60a5fa !important;
+
+    border-bottom:
+    2px solid #60a5fa;
+
+    padding-bottom:3px;
+}    
 .inactive{
     background:#fee2e2;
     color:#991b1b;
@@ -156,11 +165,92 @@ table{
 
 }
 
+.navbar{
+
+    background:#111827;
+
+    color:white;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:15px 30px;
+}
+
+.logo{
+
+    color:#60a5fa;
+
+    text-decoration:none;
+
+    font-size:24px;
+
+    font-weight:700;
+}
+
+.menu{
+
+    display:flex;
+
+    gap:25px;
+}
+
+.menu a{
+
+    color:white;
+
+    text-decoration:none;
+
+    font-weight:600;
+}
+
+.menu a:hover{
+
+    color:#60a5fa;
+}
+    
 </style>
 
 </head>
 <body>
+<nav class="navbar">
 
+    <a href="index.html" class="logo">
+        AR-Smart
+    </a>
+
+    <div class="menu">
+
+        <a href="dashboard.html">
+            📊 Dashboard
+        </a>
+
+        <a href="customers.html"
+           class="active">
+
+        👥 Khách hàng
+
+        </a>
+
+        <a href="invoices.html">
+            📄 Hóa đơn
+        </a>
+
+        <a href="collections.html">
+            💰 Thu tiền
+        </a>
+
+        <a href="index.html">
+            🏠 Trang chủ
+        </a>
+
+    </div>
+
+</nav>
+    
 <div class="header">
     <h1>👥 Customer Management</h1>
 </div>
