@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AR-Smart | Invoices</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#f4f6fa;
+}
+
+.header{
+    background:#2563eb;
+    color:white;
+    padding:25px;
+}
+
+.container{
+    width:95%;
+    margin:25px auto;
+}
+
+.kpi{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.card h3{
+    color:#666;
+    font-size:14px;
+    margin-bottom:10px;
+}
+
+.card .value{
+    font-size:32px;
+    font-weight:bold;
+}
+
+.search{
+    width:100%;
+    padding:14px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    margin-bottom:20px;
+}
+
+.table-wrapper{
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#eef4ff;
+    text-align:left;
+    padding:15px;
+}
+
+td{
+    padding:15px;
+    border-top:1px solid #eee;
+}
+
+.status{
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.open{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.overdue{
+    background:#fecaca;
+    color:#b91c1c;
+}
+
+.partially{
+    background:#fde68a;
+    color:#92400e;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="header">
+    <h1>📄 Invoice Management</h1>
+</div>
+
+<div class="container">
+
+    <div class="kpi">
+
+        <div class="card">
+            <h3>Tổng hóa đơn</h3>
+            <div class="value" id="totalInvoices">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Tổng giá trị</h3>
+            <div class="value" id="totalAmount">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Tổng dư nợ</h3>
+            <div class="value" id="totalOutstanding">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Hóa đơn quá hạn</h3>
+            <div class="value" id="totalOverdue">0</div>
+        </div>
+
+    </div>
+
+    <input
+        id="searchInput"
+        class="search"
+        placeholder="Tìm hóa đơn..."
+    >
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Invoice No</th>
+                <th>Customer ID</th>
+                <th>Invoice Date</th>
+                <th>Due Date</th>
+                <th>Amount</th>
+                <th>Outstanding</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+
+            <tbody id="invoiceTable">
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+
+let invoices = [];
+
+async function loadInvoices(){
+
+    const response =
+    await fetch(
+        API_URL +
+        "?action=invoices"
+    );
+
+    invoices =
+    await response.json();
+
+    renderInvoices(invoices);
+
+    updateKPI();
+}
+
+function formatMoney(value){
+
+    return new Intl.NumberFormat(
+        "vi-VN"
+    ).format(value);
+}
+
+function updateKPI(){
+
+    document.getElementById(
+      "totalInvoices"
+    ).innerText =
+    invoices.length;
+
+    document.getElementById(
+      "totalAmount"
+    ).innerText =
+    formatMoney(
+      invoices.reduce(
+        (a,b)=>
+        a + Number(b.invoiceAmount),
+        0
+      )
+    );
+
+    document.getElementById(
+      "totalOutstanding"
+    ).innerText =
+    formatMoney(
+      invoices.reduce(
+        (a,b)=>
+        a + Number(b.outstanding),
+        0
+      )
+    );
+
+    document.getElementById(
+      "totalOverdue"
+    ).innerText =
+    invoices.filter(
+      x=>x.status==="Overdue"
+    ).length;
+
+}
+
+function renderInvoices(data){
+
+    const tbody =
+    document.getElementById(
+      "invoiceTable"
+    );
+
+    tbody.innerHTML = "";
+
+    data.forEach(inv=>{
+
+        let badge =
+        "open";
+
+        if(
+          inv.status ===
+          "Overdue"
+        ){
+          badge="overdue";
+        }
+
+        if(
+          inv.status ===
+          "Partially Paid"
+        ){
+          badge="partially";
+        }
+
+        tbody.innerHTML +=
+
+        `<tr>
+
+            <td>
+            ${inv.invoiceNo}
+            </td>
+
+            <td>
+            ${inv.customerId}
+            </td>
+
+            <td>
+            ${new Date(
+              inv.invoiceDate
+            ).toLocaleDateString()}
+            </td>
+
+            <td>
+            ${new Date(
+              inv.dueDate
+            ).toLocaleDateString()}
+            </td>
+
+            <td>
+            ${formatMoney(
+              inv.invoiceAmount
+            )}
+            </td>
+
+            <td>
+            ${formatMoney(
+              inv.outstanding
+            )}
+            </td>
+
+            <td>
+              <span class="
+                status ${badge}">
+                ${inv.status}
+              </span>
+            </td>
+
+        </tr>`;
+    });
+}
+
+document
+.getElementById(
+  "searchInput"
+)
+.addEventListener(
+"input",
+function(){
+
+    const value =
+    this.value
+        .toLowerCase();
+
+    const filtered =
+    invoices.filter(
+      x =>
+      x.invoiceNo
+      .toLowerCase()
+      .includes(value)
+    );
+
+    renderInvoices(
+      filtered
+    );
+});
+
+loadInvoices();
+
+</script>
+
+</body>
+</html>
