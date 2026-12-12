@@ -11,14 +11,22 @@ function logoutARSmart() {
 document.addEventListener("DOMContentLoaded", () => {
   const displayName = currentUser ? (currentUser.name || currentUser.username || "Nhân viên") : "Nhân viên";
 
-  // 1. Nếu trang đã có sẵn thẻ id="navUserName" (như invoices.html) thì điền tên
+  // 1. Tự động chèn link "Import Excel / CSV" vào menu dropdown "Khác" trên mọi trang
+  const otherMenu = document.getElementById("otherMenu");
+  if (otherMenu && !otherMenu.querySelector('a[href="import.html"]')) {
+    const importLink = document.createElement("a");
+    importLink.href = "import.html";
+    importLink.innerText = "📥 Import Excel / CSV";
+    otherMenu.appendChild(importLink);
+  }
+
+  // 2. Điền tên nhân viên & nút Thoát
   const existingNameEl = document.getElementById("navUserName");
   if (existingNameEl) {
     existingNameEl.innerText = displayName;
     return;
   }
 
-  // 2. Nếu là các trang cũ chưa có nút Thoát -> tự động chèn vào cuối .nav-links
   const navLinks = document.querySelector(".nav-links");
   if (navLinks) {
     const userBox = document.createElement("div");
