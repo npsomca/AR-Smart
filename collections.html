@@ -3,666 +3,162 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>AR‑Smart | Thu tiền</title>
-
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-body{
-    font-family:Segoe UI,Arial,sans-serif;
-    background:#f3f4f6;
-    color:#1f2937;
-}
-
-/* =======================
-   NAVBAR
-======================= */
-
-.navbar{
-    background:#111827;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:16px 35px;
-    position:sticky;
-    top:0;
-    z-index:1000;
-}
-
-.logo{
-    color:#60a5fa;
-    text-decoration:none;
-    font-size:26px;
-    font-weight:700;
-}
-
-.nav-links{
-    display:flex;
-    align-items:center;
-    gap:28px;
-}
-
-.nav-links a{
-    color:white;
-    text-decoration:none;
-    font-weight:600;
-}
-
-.nav-links a:hover{
-    color:#60a5fa;
-}
-
-.active{
-    color:#60a5fa !important;
-}
-
-.dropdown{
-    position:relative;
-    display:inline-block;
-}
-
-.dropdown-btn{
-    background:none;
-    border:none;
-    font:inherit;
-    color:white;
-    font-weight:600;
-    cursor:pointer;
-    padding:8px 0;
-    -webkit-tap-highlight-color:transparent;
-}
-
-.dropdown-btn:hover{
-    color:#60a5fa;
-}
-
-.dropdown-menu{
-    display:none;
-    position:absolute;
-    top:100%;
-    left:0;
-    min-width:240px;
-    background:white;
-    border-radius:12px;
-    overflow:hidden;
-    box-shadow:0 10px 30px rgba(0,0,0,.15);
-    z-index:1001;
-}
-
-.dropdown-menu.show{
-    display:block;
-}
-
-@media (hover: hover) and (pointer: fine){
-    .dropdown:hover .dropdown-menu{
-        display:block;
-    }
-}
-
-.dropdown-menu a{
-    display:block;
-    padding:14px 18px;
-    color:#111827;
-}
-
-.dropdown-menu a:hover{
-    background:#eef4ff;
-    color:#2563eb;
-}
-
-/* =======================
-   HEADER
-======================= */
-
-.header{
-    background:linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-    color:white;
-    padding:24px 35px;
-}
-
-.header-inner{
-    width:min(1400px,95%);
-    margin:auto;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:12px;
-}
-
-.header h1{
-    font-size:30px;
-}
-
-.header-sub{
-    font-size:14px;
-    color:#dbeafe;
-    margin-top:4px;
-}
-
-/* =======================
-   LAYOUT
-======================= */
-
-.container{
-    width:min(1400px,95%);
-    margin:auto;
-    padding:25px 0;
-}
-
-/* =======================
-   KPI
-======================= */
-
-.kpi{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:20px;
-    margin-bottom:25px;
-}
-
-.card{
-    background:white;
-    padding:22px;
-    border-radius:18px;
-    box-shadow:0 4px 20px rgba(0,0,0,.06);
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    transition:transform 0.2s ease;
-}
-
-.card:hover{
-    transform:translateY(-3px);
-}
-
-.card h3{
-    color:#6b7280;
-    font-size:14px;
-    margin-bottom:10px;
-}
-
-.card .value{
-    font-size:32px;
-    font-weight:700;
-    color:#111827;
-}
-
-.card .sub-text{
-    font-size:12px;
-    color:#6b7280;
-    margin-top:6px;
-}
-
-.kpi-icon{
-    width:46px;
-    height:46px;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:22px;
-    flex-shrink:0;
-}
-
-.total{ border-left:6px solid #8b5cf6; }
-.total .kpi-icon{ background:#f3e8ff; }
-
-.collected{ border-left:6px solid #10b981; }
-.collected .kpi-icon{ background:#dcfce7; }
-
-.month{ border-left:6px solid #2563eb; }
-.month .kpi-icon{ background:#dbeafe; }
-
-.week{ border-left:6px solid #f59e0b; }
-.week .kpi-icon{ background:#fef3c7; }
-
-/* =======================
-   TOOLBAR & FILTER
-======================= */
-
-.toolbar{
-    display:flex;
-    gap:12px;
-    margin-bottom:18px;
-    flex-wrap:wrap;
-    align-items:center;
-}
-
-.search-box{
-    flex:1;
-    min-width:260px;
-}
-
-.search-box input{
-    width:100%;
-    padding:13px 16px;
-    border-radius:10px;
-    border:1px solid #d1d5db;
-    font-size:15px;
-    background:white;
-}
-
-.search-box input:focus{
-    outline:none;
-    border-color:#2563eb;
-}
-
-.filter-group{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-}
-
-.filter-btn{
-    background:white;
-    border:1px solid #d1d5db;
-    color:#374151;
-    padding:11px 15px;
-    border-radius:10px;
-    font-size:13px;
-    font-weight:600;
-    cursor:pointer;
-    transition:all 0.15s;
-}
-
-.filter-btn:hover{
-    border-color:#2563eb;
-    color:#2563eb;
-}
-
-.filter-btn.selected{
-    background:#2563eb;
-    border-color:#2563eb;
-    color:white;
-}
-
-.btn{
-    background:#2563eb;
-    color:white;
-    border:none;
-    border-radius:10px;
-    padding:13px 20px;
-    font-weight:600;
-    cursor:pointer;
-    transition:background 0.2s;
-}
-
-.btn:hover{
-    background:#1d4ed8;
-}
-
-/* =======================
-   TABLE
-======================= */
-
-.table-card{
-    background:white;
-    border-radius:18px;
-    overflow:hidden;
-    box-shadow:0 4px 20px rgba(0,0,0,.06);
-}
-
-.table-container{
-    width:100%;
-    overflow-x:auto;
-}
-
-table{
-    width:100%;
-    min-width:1000px;
-    border-collapse:collapse;
-}
-
-thead{
-    background:#eef4ff;
-}
-
-th{
-    text-align:left;
-    padding:14px 15px;
-    font-size:13px;
-    color:#374151;
-}
-
-td{
-    padding:14px 15px;
-    border-top:1px solid #f3f4f6;
-    font-size:14px;
-}
-
-tr:hover{
-    background:#f9fafb;
-}
-
-.link-item{
-    color:#2563eb;
-    font-weight:600;
-    text-decoration:none;
-}
-
-.link-item:hover{
-    text-decoration:underline;
-}
-
-/* =======================
-   METHOD
-======================= */
-
-.method{
-    padding:6px 14px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:700;
-    display:inline-block;
-}
-
-.transfer{
-    background:#dbeafe;
-    color:#1d4ed8;
-}
-
-.cash{
-    background:#dcfce7;
-    color:#166534;
-}
-
-.cheque{
-    background:#fef3c7;
-    color:#92400e;
-}
-
-/* =======================
-   MODAL GHI NHẬN THU TIỀN
-======================= */
-
-.modal-overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(17,24,39,0.55);
-    z-index:2000;
-    align-items:center;
-    justify-content:center;
-    padding:16px;
-}
-
-.modal-overlay.open{
-    display:flex;
-}
-
-.modal-box{
-    background:white;
-    width:100%;
-    max-width:480px;
-    border-radius:20px;
-    padding:28px;
-    box-shadow:0 20px 50px rgba(0,0,0,0.2);
-}
-
-.modal-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:20px;
-}
-
-.close-modal{
-    background:none;
-    border:none;
-    font-size:22px;
-    cursor:pointer;
-    color:#6b7280;
-}
-
-.modal-form{
-    display:grid;
-    gap:14px;
-}
-
-.modal-form label{
-    font-size:13px;
-    font-weight:600;
-    color:#374151;
-    display:block;
-    margin-bottom:4px;
-}
-
-.modal-form input, .modal-form select{
-    width:100%;
-    padding:11px 14px;
-    border:1px solid #d1d5db;
-    border-radius:10px;
-    font-size:14px;
-}
-
-.modal-actions{
-    display:flex;
-    justify-content:flex-end;
-    gap:10px;
-    margin-top:8px;
-}
-
-.btn-cancel{
-    background:#f3f4f6;
-    color:#374151;
-    border:none;
-    padding:11px 18px;
-    border-radius:10px;
-    font-weight:600;
-    cursor:pointer;
-}
-
-/* =======================
-   FOOTER
-======================= */
-
-.footer{
-    text-align:center;
-    color:#6b7280;
-    padding:30px;
-    font-size:14px;
-}
-
-/* =======================
-   MOBILE
-======================= */
-
-@media(max-width:992px){
-    .navbar{
-        flex-direction:column;
-        gap:15px;
-    }
-    .nav-links{
-        flex-wrap:wrap;
-        justify-content:center;
-    }
-}
-
-@media(max-width:768px){
-    .kpi{
-        grid-template-columns:repeat(2,1fr);
-    }
-    .toolbar{
-        flex-direction:column;
-        align-items:stretch;
-    }
-    .btn{
-        width:100%;
-    }
-    .card .value{
-        font-size:24px;
-    }
-    .header h1{
-        font-size:24px;
-    }
-    .dropdown-menu{
-        left:50%;
-        transform:translateX(-50%);
-    }
-}
-
-@media(max-width:480px){
-    .kpi{
-        grid-template-columns:1fr;
-    }
-}
-
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#1f2937;}
+.navbar{background:#111827;display:flex;justify-content:space-between;align-items:center;padding:16px 35px;position:sticky;top:0;z-index:1000;}
+.logo{color:#60a5fa;text-decoration:none;font-size:26px;font-weight:700;}
+.nav-links{display:flex;align-items:center;gap:28px;}
+.nav-links a{color:white;text-decoration:none;font-weight:600;}
+.nav-links a:hover,.active{color:#60a5fa !important;}
+.dropdown{position:relative;display:inline-block;}
+.dropdown-btn{background:none;border:none;font:inherit;color:white;font-weight:600;cursor:pointer;padding:8px 0;-webkit-tap-highlight-color:transparent;}
+.dropdown-btn:hover{color:#60a5fa;}
+.dropdown-menu{display:none;position:absolute;top:100%;left:0;min-width:240px;background:white;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:1001;}
+.dropdown-menu.show{display:block;}
+@media (hover: hover) and (pointer: fine){.dropdown:hover .dropdown-menu{display:block;}}
+.dropdown-menu a{display:block;padding:14px 18px;color:#111827;}
+.dropdown-menu a:hover{background:#eef4ff;color:#2563eb;}
+.header{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);color:white;padding:24px 35px;}
+.header-inner{width:min(1400px,95%);margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.header h1{font-size:30px;}
+.header-sub{font-size:14px;color:#dbeafe;margin-top:4px;}
+.container{width:min(1400px,95%);margin:auto;padding:25px 0;}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-bottom:25px;}
+.card{background:white;padding:22px;border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:flex-start;transition:transform 0.2s ease;}
+.card:hover{transform:translateY(-3px);}
+.card h3{color:#6b7280;font-size:14px;margin-bottom:10px;}
+.card .value{font-size:32px;font-weight:700;color:#111827;}
+.card .sub-text{font-size:12px;color:#6b7280;margin-top:6px;}
+.kpi-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.total{border-left:6px solid #8b5cf6;}.total .kpi-icon{background:#f3e8ff;}
+.collected{border-left:6px solid #10b981;}.collected .kpi-icon{background:#dcfce7;}
+.month{border-left:6px solid #2563eb;}.month .kpi-icon{background:#dbeafe;}
+.week{border-left:6px solid #f59e0b;}.week .kpi-icon{background:#fef3c7;}
+.toolbar{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;align-items:center;}
+.search-box{flex:1;min-width:260px;}
+.search-box input{width:100%;padding:13px 16px;border-radius:10px;border:1px solid #d1d5db;font-size:15px;background:white;}
+.search-box input:focus{outline:none;border-color:#2563eb;}
+.filter-group{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-btn{background:white;border:1px solid #d1d5db;color:#374151;padding:11px 15px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;}
+.filter-btn:hover{border-color:#2563eb;color:#2563eb;}
+.filter-btn.selected{background:#2563eb;border-color:#2563eb;color:white;}
+.btn{background:#2563eb;color:white;border:none;border-radius:10px;padding:13px 20px;font-weight:600;cursor:pointer;}
+.btn:hover{background:#1d4ed8;}
+.btn:disabled{opacity:0.6;cursor:not-allowed;}
+.table-card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.06);}
+.table-container{width:100%;overflow-x:auto;}
+table{width:100%;min-width:1000px;border-collapse:collapse;}
+thead{background:#eef4ff;}
+th{text-align:left;padding:14px 15px;font-size:13px;color:#374151;}
+td{padding:14px 15px;border-top:1px solid #f3f4f6;font-size:14px;}
+tr:hover{background:#f9fafb;}
+.method{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;display:inline-block;}
+.transfer{background:#dbeafe;color:#1d4ed8;}
+.cash{background:#dcfce7;color:#166534;}
+.cheque{background:#fef3c7;color:#92400e;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:2000;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:white;width:100%;max-width:480px;border-radius:20px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.2);}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.close-modal{background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280;}
+.modal-form{display:grid;gap:14px;}
+.modal-form label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:4px;}
+.modal-form input,.modal-form select{width:100%;padding:11px 14px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;}
+.btn-cancel{background:#f3f4f6;color:#374151;border:none;padding:11px 18px;border-radius:10px;font-weight:600;cursor:pointer;}
+.footer{text-align:center;color:#6b7280;padding:30px;font-size:14px;}
+@media(max-width:992px){.navbar{flex-direction:column;gap:15px;}.nav-links{flex-wrap:wrap;justify-content:center;}}
+@media(max-width:768px){.kpi{grid-template-columns:repeat(2,1fr);}.toolbar{flex-direction:column;align-items:stretch;}.btn{width:100%;}.card .value{font-size:24px;}.header h1{font-size:24px;}.dropdown-menu{left:50%;transform:translateX(-50%);}}
+@media(max-width:480px){.kpi{grid-template-columns:1fr;}}
 </style>
-
 </head>
 <body>
 
 <nav class="navbar">
-
-<a href="index.html" class="logo">
-AR‑Smart
-</a>
-
-<div class="nav-links">
-
-<a href="dashboard.html">
-📊 Tổng quan
-</a>
-
-<a href="customers.html">
-👥 Khách hàng
-</a>
-
-<a href="invoices.html">
-📄 Hóa đơn
-</a>
-
-<a href="collections.html" class="active">
-💰 Thu tiền
-</a>
-
-<div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn">
-    ⚙️ Khác ▾
-  </button>
-
-  <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+  <a href="index.html" class="logo">AR‑Smart</a>
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html">👥 Khách hàng</a>
+    <a href="invoices.html">📄 Hóa đơn</a>
+    <a href="collections.html" class="active">💰 Thu tiền</a>
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
+      <div class="dropdown-menu" id="otherMenu">
+        <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+        <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+        <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+      </div>
+    </div>
+    <a href="index.html">🏠 Trang chủ</a>
   </div>
-</div>
-
-<a href="index.html">
-🏠 Trang chủ
-</a>
-
-</div>
-
 </nav>
 
 <div class="header">
   <div class="header-inner">
     <div>
       <h1>💰 Quản lý thu tiền</h1>
-      <div class="header-sub">Theo dõi phiếu thu, đối chiếu thanh toán hóa đơn và dòng tiền thực thu</div>
+      <div class="header-sub">Ghi nhận phiếu thu và tự động đối trừ dư nợ hóa đơn trên Google Sheets</div>
     </div>
   </div>
 </div>
 
 <div class="container">
-
-<div class="kpi">
-
-<div class="card total">
-  <div>
-    <h3>Tổng giao dịch</h3>
-    <div class="value" id="totalCollections">4</div>
-    <div class="sub-text">Phiếu thu đã ghi nhận</div>
+  <div class="kpi">
+    <div class="card total">
+      <div><h3>Tổng giao dịch</h3><div class="value" id="totalCollections">0</div><div class="sub-text">Phiếu thu trên hệ thống</div></div>
+      <div class="kpi-icon">🧾</div>
+    </div>
+    <div class="card collected">
+      <div><h3>Tổng tiền đã thu</h3><div class="value" id="totalCollected">0</div><div class="sub-text">Tổng giá trị thực thu</div></div>
+      <div class="kpi-icon">💵</div>
+    </div>
+    <div class="card month">
+      <div><h3>Thu tháng này</h3><div class="value" id="monthCollected">0</div><div class="sub-text">Trong tháng hiện tại</div></div>
+      <div class="kpi-icon">📅</div>
+    </div>
+    <div class="card week">
+      <div><h3>Thu tuần này</h3><div class="value" id="weekCollected">0</div><div class="sub-text">7 ngày gần nhất</div></div>
+      <div class="kpi-icon">⚡</div>
+    </div>
   </div>
-  <div class="kpi-icon">🧾</div>
-</div>
 
-<div class="card collected">
-  <div>
-    <h3>Tổng tiền đã thu</h3>
-    <div class="value" id="totalCollected">630 Tr</div>
-    <div class="sub-text">Tổng giá trị thực thu</div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Tìm số phiếu thu, khách hàng hoặc số hóa đơn...">
+    </div>
+    <div class="filter-group">
+      <button type="button" class="filter-btn selected" data-method="ALL">Tất cả</button>
+      <button type="button" class="filter-btn" data-method="Chuyển khoản">🏦 Chuyển khoản</button>
+      <button type="button" class="filter-btn" data-method="Tiền mặt">💵 Tiền mặt</button>
+      <button type="button" class="filter-btn" data-method="Séc">📝 Séc</button>
+    </div>
+    <button type="button" class="btn" onclick="openReceiptModal()">+ Ghi nhận thu tiền</button>
   </div>
-  <div class="kpi-icon">💵</div>
-</div>
 
-<div class="card month">
-  <div>
-    <h3>Thu tháng này</h3>
-    <div class="value" id="monthCollected">630 Tr</div>
-    <div class="sub-text">Tháng 12/2026</div>
+  <div class="table-card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Số phiếu thu</th>
+            <th>Khách hàng</th>
+            <th>Hóa đơn</th>
+            <th>Ngày thanh toán</th>
+            <th>Số tiền thu</th>
+            <th>Phương thức</th>
+          </tr>
+        </thead>
+        <tbody id="collectionTable">
+          <tr><td colspan="6">Đang tải dữ liệu phiếu thu...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-  <div class="kpi-icon">📅</div>
 </div>
 
-<div class="card week">
-  <div>
-    <h3>Thu tuần này</h3>
-    <div class="value" id="weekCollected">530 Tr</div>
-    <div class="sub-text">7 ngày gần nhất</div>
-  </div>
-  <div class="kpi-icon">⚡</div>
-</div>
-
-</div>
-
-<div class="toolbar">
-
-<div class="search-box">
-  <input id="searchInput" type="text" placeholder="Tìm số phiếu thu, khách hàng hoặc mã hóa đơn...">
-</div>
-
-<div class="filter-group">
-  <button type="button" class="filter-btn selected" data-method="ALL">Tất cả</button>
-  <button type="button" class="filter-btn" data-method="Chuyển khoản">🏦 Chuyển khoản</button>
-  <button type="button" class="filter-btn" data-method="Tiền mặt">💵 Tiền mặt</button>
-  <button type="button" class="filter-btn" data-method="Séc">📝 Séc</button>
-</div>
-
-<button type="button" class="btn" onclick="openReceiptModal()">
-  + Ghi nhận thu tiền
-</button>
-
-</div>
-
-<div class="table-card">
-
-<div class="table-container">
-
-<table>
-
-<thead>
-<tr>
-  <th>Số phiếu thu</th>
-  <th>Khách hàng</th>
-  <th>Hóa đơn</th>
-  <th>Ngày thanh toán</th>
-  <th>Số tiền thu</th>
-  <th>Phương thức</th>
-</tr>
-</thead>
-
-<tbody id="collectionTable">
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- MODAL GHI NHẬN THU TIỀN -->
 <div class="modal-overlay" id="receiptModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -670,26 +166,17 @@ AR‑Smart
       <button type="button" class="close-modal" onclick="closeReceiptModal()">✕</button>
     </div>
     <form class="modal-form" id="newReceiptForm">
+      <div><label>Số phiếu thu *</label><input type="text" id="rcNo" placeholder="VD: RC24005" required></div>
       <div>
-        <label>Số phiếu thu *</label>
-        <input type="text" id="rcNo" placeholder="VD: RC24005" required>
+        <label>Chọn khách hàng *</label>
+        <select id="rcCustSelect" required></select>
       </div>
       <div>
-        <label>Tên / Mã khách hàng *</label>
-        <input type="text" id="rcCust" placeholder="VD: Vinamilk" required>
+        <label>Chọn hóa đơn cần đối trừ *</label>
+        <select id="rcInvSelect" required></select>
       </div>
-      <div>
-        <label>Số hóa đơn đối chiếu *</label>
-        <input type="text" id="rcInv" placeholder="VD: INV-2026-005" required>
-      </div>
-      <div>
-        <label>Ngày thanh toán *</label>
-        <input type="date" id="rcDate" required>
-      </div>
-      <div>
-        <label>Số tiền thu (VNĐ) *</label>
-        <input type="number" id="rcAmount" placeholder="VD: 120000000" required>
-      </div>
+      <div><label>Ngày thanh toán *</label><input type="date" id="rcDate" required></div>
+      <div><label>Số tiền thu (VNĐ) *</label><input type="number" id="rcAmount" placeholder="VD: 120000000" required></div>
       <div>
         <label>Phương thức thanh toán</label>
         <select id="rcMethod">
@@ -700,49 +187,29 @@ AR‑Smart
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closeReceiptModal()">Hủy</button>
-        <button type="submit" class="btn">Lưu phiếu thu</button>
+        <button type="submit" class="btn" id="saveRcBtn">Lưu & Trừ nợ</button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="footer">
-AR‑Smart v1.0 MVP
-<br><br>
-Powered by Google Sheets + Apps Script + Vercel
-</div>
+<div class="footer">AR‑Smart v2.0 | 2-Way Sync with Google Sheets</div>
 
 <script>
-
-// Xử lý đóng/mở menu "Khác"
 const otherMenuBtn = document.getElementById("otherMenuBtn");
 const otherMenu = document.getElementById("otherMenu");
+otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
+document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
 
-otherMenuBtn.addEventListener("click", function(e){
-    e.stopPropagation();
-    otherMenu.classList.toggle("show");
-});
-
-document.addEventListener("click", function(e){
-    if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)){
-        otherMenu.classList.remove("show");
-    }
-});
-
-// Dữ liệu mẫu khởi tạo (đồng bộ với các trang trong hệ thống)
-let collections = [
-    { receiptNo: "RC24001", customer: "Vinamilk", invoice: "INV-2026-001", date: "2026-12-05", amount: 100000000, method: "Chuyển khoản" },
-    { receiptNo: "RC24002", customer: "Masan", invoice: "INV-2026-002", date: "2026-12-06", amount: 150000000, method: "Tiền mặt" },
-    { receiptNo: "RC24003", customer: "Thiên Long", invoice: "INV-2026-003", date: "2026-12-08", amount: 180000000, method: "Chuyển khoản" },
-    { receiptNo: "RC24004", customer: "An Phát", invoice: "INV-2026-004", date: "2026-12-10", amount: 200000000, method: "Séc" }
-];
-
+const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+let collections = [];
+let customers = [];
+let invoices = [];
+let customerMap = {};
+let invoiceMap = {};
 let currentMethod = "ALL";
 
-function formatMoney(v){
-    return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
-}
-
+function formatMoney(v){ return new Intl.NumberFormat("vi-VN").format(Number(v || 0)); }
 function shortMoney(v){
     v = Number(v || 0);
     if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
@@ -750,16 +217,62 @@ function shortMoney(v){
     return formatMoney(v);
 }
 
-function formatDateVN(isoDate){
-    if(!isoDate) return "-";
-    const d = new Date(isoDate);
-    if(isNaN(d)) return isoDate;
-    return d.toLocaleDateString("vi-VN");
+async function postToSheet(action, data){
+    const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, data })
+    });
+    return await res.json();
+}
+
+async function loadAllData(){
+    try {
+        const [colRes, custRes, invRes] = await Promise.all([
+            fetch(API_URL + "?action=collections"),
+            fetch(API_URL + "?action=customers"),
+            fetch(API_URL + "?action=invoices")
+        ]);
+        collections = await colRes.json();
+        customers = await custRes.json();
+        invoices = await invRes.json();
+
+        customers.forEach(c => customerMap[c.customerId] = c.customerName);
+        invoices.forEach(inv => invoiceMap[inv.invoiceId] = inv.invoiceNo);
+
+        populateSelects();
+        updateKPI();
+        applyFilters();
+    } catch (e) {
+        document.getElementById("collectionTable").innerHTML = `<tr><td colspan="6" style="color:#dc2626;">Không tải được dữ liệu thu tiền.</td></tr>`;
+    }
+}
+
+function populateSelects(){
+    const custSel = document.getElementById("rcCustSelect");
+    custSel.innerHTML = `<option value="">-- Chọn khách hàng --</option>`;
+    customers.forEach(c => {
+        custSel.innerHTML += `<option value="${c.customerId}">${c.customerCode} - ${c.customerName}</option>`;
+    });
+
+    const invSel = document.getElementById("rcInvSelect");
+    invSel.innerHTML = `<option value="">-- Chọn hóa đơn còn nợ --</option>`;
+    invoices.filter(inv => Number(inv.outstanding || 0) > 0).forEach(inv => {
+        const cName = customerMap[inv.customerId] || inv.customerId;
+        invSel.innerHTML += `<option value="${inv.invoiceId}" data-cust="${inv.customerId}" data-out="${inv.outstanding}">${inv.invoiceNo} (${cName} - Nợ: ${formatMoney(inv.outstanding)})</option>`;
+    });
+
+    invSel.onchange = function(){
+        const opt = this.options[this.selectedIndex];
+        if(opt && opt.dataset.cust){
+            custSel.value = opt.dataset.cust;
+            document.getElementById("rcAmount").value = opt.dataset.out || "";
+        }
+    };
 }
 
 function updateKPI(){
     document.getElementById("totalCollections").innerText = collections.length;
-
     const total = collections.reduce((a, b) => a + Number(b.amount || 0), 0);
     document.getElementById("totalCollected").innerText = shortMoney(total);
 
@@ -769,15 +282,12 @@ function updateKPI(){
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(now.getDate() - 7);
 
-    const monthTotal = collections
-        .filter(c => {
-            const d = new Date(c.date);
-            return d.getMonth() === curMonth && d.getFullYear() === curYear;
-        })
-        .reduce((a, b) => a + Number(b.amount || 0), 0);
+    const monthTotal = collections.filter(c => {
+        const d = new Date(c.paymentDate);
+        return d.getMonth() === curMonth && d.getFullYear() === curYear;
+    }).reduce((a, b) => a + Number(b.amount || 0), 0);
 
-    const weekTotal = collections
-        .filter(c => new Date(c.date) >= sevenDaysAgo)
+    const weekTotal = collections.filter(c => new Date(c.paymentDate) >= sevenDaysAgo)
         .reduce((a, b) => a + Number(b.amount || 0), 0);
 
     document.getElementById("monthCollected").innerText = shortMoney(monthTotal);
@@ -787,45 +297,47 @@ function updateKPI(){
 function renderCollections(data){
     const tbody = document.getElementById("collectionTable");
     tbody.innerHTML = "";
-
-    if(data.length === 0){
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;padding:24px;">Không tìm thấy phiếu thu phù hợp.</td></tr>`;
+    if(!data.length){
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;padding:24px;">Chưa có phiếu thu nào.</td></tr>`;
         return;
     }
-
     data.forEach(item => {
+        const method = item.paymentMethod || "Chuyển khoản";
         let methodClass = "transfer";
-        if(item.method === "Tiền mặt") methodClass = "cash";
-        else if(item.method === "Séc") methodClass = "cheque";
+        if(method.toLowerCase().includes("tiền mặt") || method.toLowerCase().includes("cash")) methodClass = "cash";
+        else if(method.toLowerCase().includes("séc") || method.toLowerCase().includes("cheque")) methodClass = "cheque";
+
+        const custDisplay = customerMap[item.customerId] || item.customerId;
+        const invDisplay = invoiceMap[item.invoiceId] || item.invoiceId;
+        const d = new Date(item.paymentDate);
+        const dateStr = isNaN(d) ? item.paymentDate : d.toLocaleDateString("vi-VN");
 
         tbody.innerHTML += `
         <tr>
             <td style="font-weight:700;color:#2563eb;">${item.receiptNo}</td>
-            <td style="font-weight:600;">${item.customer}</td>
-            <td>${item.invoice}</td>
-            <td>${formatDateVN(item.date)}</td>
+            <td style="font-weight:600;">${custDisplay}</td>
+            <td>${invDisplay}</td>
+            <td>${dateStr}</td>
             <td style="font-weight:700;color:#16a34a;">${formatMoney(item.amount)}</td>
-            <td><span class="method ${methodClass}">${item.method}</span></td>
+            <td><span class="method ${methodClass}">${method}</span></td>
         </tr>`;
     });
 }
 
 function applyFilters(){
-    const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+    const kw = document.getElementById("searchInput").value.toLowerCase().trim();
     const filtered = collections.filter(item => {
-        const matchText =
-            item.receiptNo.toLowerCase().includes(keyword) ||
-            item.customer.toLowerCase().includes(keyword) ||
-            item.invoice.toLowerCase().includes(keyword);
+        const custDisplay = String(customerMap[item.customerId] || item.customerId).toLowerCase();
+        const invDisplay = String(invoiceMap[item.invoiceId] || item.invoiceId).toLowerCase();
+        const matchText = String(item.receiptNo || "").toLowerCase().includes(kw) || custDisplay.includes(kw) || invDisplay.includes(kw);
         if(!matchText) return false;
-        if(currentMethod !== "ALL" && item.method !== currentMethod) return false;
+        if(currentMethod !== "ALL" && item.paymentMethod !== currentMethod) return false;
         return true;
     });
     renderCollections(filtered);
 }
 
 document.getElementById("searchInput").addEventListener("input", applyFilters);
-
 document.querySelectorAll(".filter-btn").forEach(btn => {
     btn.addEventListener("click", function(){
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("selected"));
@@ -839,31 +351,40 @@ function openReceiptModal(){
     document.getElementById("rcDate").value = new Date().toISOString().slice(0, 10);
     document.getElementById("receiptModal").classList.add("open");
 }
+function closeReceiptModal(){ document.getElementById("receiptModal").classList.remove("open"); }
 
-function closeReceiptModal(){
-    document.getElementById("receiptModal").classList.remove("open");
-}
-
-document.getElementById("newReceiptForm").addEventListener("submit", function(e){
+document.getElementById("newReceiptForm").addEventListener("submit", async function(e){
     e.preventDefault();
-    collections.unshift({
-        receiptNo: document.getElementById("rcNo").value.trim(),
-        customer: document.getElementById("rcCust").value.trim(),
-        invoice: document.getElementById("rcInv").value.trim(),
-        date: document.getElementById("rcDate").value,
-        amount: Number(document.getElementById("rcAmount").value || 0),
-        method: document.getElementById("rcMethod").value
-    });
-    updateKPI();
-    applyFilters();
-    this.reset();
-    closeReceiptModal();
+    const btn = document.getElementById("saveRcBtn");
+    btn.disabled = true;
+    btn.innerText = "Đang ghi & trừ nợ...";
+
+    try {
+        const payload = {
+            receiptNo: document.getElementById("rcNo").value.trim(),
+            customerId: document.getElementById("rcCustSelect").value,
+            invoiceId: document.getElementById("rcInvSelect").value,
+            paymentDate: document.getElementById("rcDate").value,
+            amount: Number(document.getElementById("rcAmount").value || 0),
+            paymentMethod: document.getElementById("rcMethod").value
+        };
+        const res = await postToSheet("addCollection", payload);
+        if(res.success){
+            this.reset();
+            closeReceiptModal();
+            await loadAllData();
+        } else {
+            alert("Lỗi: " + (res.error || "Không lưu được phiếu thu"));
+        }
+    } catch (err) {
+        alert("Lỗi kết nối Apps Script: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Lưu & Trừ nợ";
+    }
 });
 
-updateKPI();
-applyFilters();
-
+loadAllData();
 </script>
-
 </body>
 </html>
