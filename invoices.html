@@ -64,12 +64,18 @@ body{
 
 .dropdown{
     position:relative;
+    display:inline-block;
 }
 
 .dropdown-btn{
+    background:none;
+    border:none;
+    font:inherit;
     color:white;
     font-weight:600;
     cursor:pointer;
+    padding:8px 0;
+    -webkit-tap-highlight-color:transparent;
 }
 
 .dropdown-btn:hover{
@@ -79,17 +85,26 @@ body{
 .dropdown-menu{
     display:none;
     position:absolute;
-    top:40px;
+    top:100%;
     left:0;
     min-width:240px;
     background:white;
     border-radius:12px;
     overflow:hidden;
     box-shadow:0 10px 30px rgba(0,0,0,.15);
+    z-index:1001;
 }
 
-.dropdown:hover .dropdown-menu{
+/* Mở menu bằng JS (iPhone/Android/Laptop click) */
+.dropdown-menu.show{
     display:block;
+}
+
+/* Giữ tính năng rê chuột mở menu riêng cho thiết bị có chuột (Laptop/PC) */
+@media (hover: hover) and (pointer: fine){
+    .dropdown:hover .dropdown-menu{
+        display:block;
+    }
 }
 
 .dropdown-menu a{
@@ -297,6 +312,11 @@ tr:hover{
     font-size:28px;
 }
 
+.dropdown-menu{
+    left:50%;
+    transform:translateX(-50%);
+}
+
 }
 
 @media(max-width:480px){
@@ -338,11 +358,11 @@ AR‑Smart
 
 <div class="dropdown">
 
-<div class="dropdown-btn">
+<button type="button" class="dropdown-btn" id="otherMenuBtn">
 ⚙️ Khác ▾
-</div>
+</button>
 
-<div class="dropdown-menu">
+<div class="dropdown-menu" id="otherMenu">
 
 <a href="promisetopay.html">
 🤝 Cam kết thanh toán
@@ -382,354 +402,4 @@ AR‑Smart
 
 <div class="container">
 
-<div class="kpi">
-
-<div class="card total">
-<h3>Tổng hóa đơn</h3>
-<div class="value" id="totalInvoices">0</div>
-</div>
-
-<div class="card amount">
-<h3>Tổng giá trị hóa đơn</h3>
-<div class="value" id="totalAmount">0</div>
-</div>
-
-<div class="card outstanding">
-<h3>Tổng dư nợ</h3>
-<div class="value" id="totalOutstanding">0</div>
-</div>
-
-<div class="card overdue">
-<h3>Hóa đơn quá hạn</h3>
-<div class="value" id="totalOverdue">0</div>
-</div>
-
-</div>
-
-<input
-id="searchInput"
-class="search"
-type="text"
-placeholder="Tìm số hóa đơn hoặc mã khách hàng...">
-
-<div class="table-card">
-
-<div class="table-container">
-
-<table>
-
-<thead>
-
-<tr>
-<th>Số hóa đơn</th>
-<th>Mã khách hàng</th>
-<th>Ngày hóa đơn</th>
-<th>Ngày đến hạn</th>
-<th>Giá trị</th>
-<th>Dư nợ</th>
-<th>Trạng thái</th>
-</tr>
-
-</thead>
-
-<tbody id="invoiceTable">
-
-<tr>
-<td colspan="7">
-Đang tải dữ liệu...
-</td>
-</tr>
-
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="footer">
-
-AR‑Smart v1.0 MVP
-
-<br><br>
-
-Powered by Google Sheets + Apps Script + Vercel
-
-</div>
-
-<script>
-
-const API_URL =
-"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
-
-let invoices = [];
-
-function formatMoney(value){
-
-    return new Intl.NumberFormat(
-        "vi-VN"
-    ).format(
-        Number(value || 0)
-    );
-
-}
-
-function shortMoney(value){
-
-    value =
-    Number(value || 0);
-
-    if(value >= 1000000000){
-
-        return (
-            value /
-            1000000000
-        ).toFixed(2) +
-        " Tỷ";
-
-    }
-
-    if(value >= 1000000){
-
-        return (
-            value /
-            1000000
-        ).toFixed(0) +
-        " Tr";
-
-    }
-
-    return formatMoney(value);
-
-}
-
-async function loadInvoices(){
-
-    try{
-
-        const response =
-        await fetch(
-            API_URL +
-            "?action=invoices"
-        );
-
-        invoices =
-        await response.json();
-
-        updateKPI();
-
-        renderInvoices(invoices);
-
-    }catch(error){
-
-        console.error(error);
-
-    }
-
-}
-
-function updateKPI(){
-
-    document.getElementById(
-    "totalInvoices"
-    ).innerText =
-    invoices.length;
-
-    const totalAmount =
-
-    invoices.reduce(
-        (a,b)=>
-
-        a +
-        Number(
-        b.invoiceAmount || 0
-        ),
-
-        0
-    );
-
-    const totalOutstanding =
-
-    invoices.reduce(
-        (a,b)=>
-
-        a +
-        Number(
-        b.outstanding || 0
-        ),
-
-        0
-    );
-
-    document.getElementById(
-    "totalAmount"
-    ).innerText =
-    shortMoney(totalAmount);
-
-    document.getElementById(
-    "totalOutstanding"
-    ).innerText =
-    shortMoney(totalOutstanding);
-
-    document.getElementById(
-    "totalOverdue"
-    ).innerText =
-
-    invoices.filter(
-    x =>
-    x.status ===
-    "Overdue"
-    ).length;
-
-}
-
-function renderInvoices(data){
-
-    const tbody =
-    document.getElementById(
-    "invoiceTable"
-    );
-
-    tbody.innerHTML = "";
-
-    data.forEach(inv => {
-
-        let badgeClass =
-        "badge-open";
-
-        if(
-        inv.status ===
-        "Overdue"
-        ){
-
-            badgeClass =
-            "badge-overdue";
-
-        }else if(
-
-        inv.status ===
-        "Partially Paid"
-
-        ){
-
-            badgeClass =
-            "badge-partial";
-
-        }
-
-        tbody.innerHTML +=
-
-        `<tr>
-
-<td>
-
-<a
-href="invoice-detail.html?id=${inv.invoiceId}"
-style="
-color:#2563eb;
-font-weight:600;
-text-decoration:none;
-">
-
-${inv.invoiceNo}
-
-</a>
-
-</td>
-
-            <td>
-            ${inv.customerId}
-            </td>
-
-            <td>
-            ${new Date(
-            inv.invoiceDate
-            ).toLocaleDateString(
-            "vi-VN"
-            )}
-            </td>
-
-            <td>
-            ${new Date(
-            inv.dueDate
-            ).toLocaleDateString(
-            "vi-VN"
-            )}
-            </td>
-
-            <td>
-            ${formatMoney(
-            inv.invoiceAmount
-            )}
-            </td>
-
-            <td>
-            ${formatMoney(
-            inv.outstanding
-            )}
-            </td>
-
-            <td>
-
-            <span class="
-            badge
-            ${badgeClass}
-            ">
-
-            ${inv.status}
-
-            </span>
-
-            </td>
-
-        </tr>`;
-
-    });
-
-}
-
-document
-.getElementById(
-"searchInput"
-)
-.addEventListener(
-"input",
-function(){
-
-const keyword =
-this.value
-.toLowerCase();
-
-const filtered =
-
-invoices.filter(inv =>
-
-String(
-inv.invoiceNo || ""
-)
-.toLowerCase()
-.includes(keyword)
-
-||
-
-String(
-inv.customerId || ""
-)
-.toLowerCase()
-.includes(keyword)
-
-);
-
-renderInvoices(filtered);
-
-});
-
-loadInvoices();
-
-</script>
-
-</body>
-</html>
+<div class="
