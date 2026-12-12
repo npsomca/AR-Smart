@@ -128,7 +128,21 @@ body{
     0 4px 20px
     rgba(0,0,0,.08);
 }
+.card.total{
+    border-left:6px solid #2563eb;
+}
 
+.card.debt{
+    border-left:6px solid #10b981;
+}
+
+.card.overdue-card{
+    border-left:6px solid #ef4444;
+}
+
+.card.rate{
+    border-left:6px solid #f59e0b;
+}
 .card h3{
 
     color:#6b7280;
@@ -470,7 +484,25 @@ function money(value){
     )
     .format(value);
 }
+function shortMoney(value){
 
+    if(value >= 1000000000){
+
+        return (
+            value / 1000000000
+        ).toFixed(2) + " Tỷ";
+    }
+
+    if(value >= 1000000){
+
+        return (
+            value / 1000000
+        ).toFixed(0) + " Tr";
+    }
+
+    return value;
+}
+    
 async function loadDashboard(){
 
     const customerRes =
@@ -657,6 +689,30 @@ function buildTopCustomers(customers){
 
 }
 
+<footer class="footer">
+
+AR-Smart MVP v0.3
+
+<br>
+
+Powered by
+Google Sheets +
+Apps Script +
+Vercel
+
+</footer>
+
+.footer{
+
+    text-align:center;
+
+    color:#6b7280;
+
+    padding:30px;
+
+    margin-top:30px;
+}    
+    
 function buildOverdueInvoices(
     invoices,
     customers
