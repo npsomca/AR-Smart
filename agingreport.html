@@ -95,12 +95,10 @@ body{
     z-index:1001;
 }
 
-/* Mở menu bằng JS (iPhone/Android/Laptop click) */
 .dropdown-menu.show{
     display:block;
 }
 
-/* Giữ tính năng rê chuột mở menu riêng cho thiết bị có chuột (Laptop/PC) */
 @media (hover: hover) and (pointer: fine){
     .dropdown:hover .dropdown-menu{
         display:block;
@@ -123,13 +121,29 @@ body{
 ======================= */
 
 .header{
-    background:#2563eb;
+    background:linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
     color:white;
-    padding:30px;
+    padding:24px 35px;
+}
+
+.header-inner{
+    width:min(1400px,95%);
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
 }
 
 .header h1{
-    font-size:40px;
+    font-size:30px;
+}
+
+.header-sub{
+    font-size:14px;
+    color:#dbeafe;
+    margin-top:4px;
 }
 
 /* =======================
@@ -148,62 +162,144 @@ body{
 
 .kpi{
     display:grid;
-    grid-template-columns:
-    repeat(auto-fit,minmax(220px,1fr));
-    gap:20px;
+    grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
+    gap:18px;
     margin-bottom:25px;
 }
 
 .card{
     background:white;
-    padding:22px;
+    padding:20px;
     border-radius:18px;
-    box-shadow:
-    0 4px 20px rgba(0,0,0,.08);
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    transition:transform 0.2s ease;
+}
+
+.card:hover{
+    transform:translateY(-3px);
 }
 
 .card h3{
     color:#6b7280;
-    font-size:14px;
-    margin-bottom:12px;
+    font-size:13px;
+    margin-bottom:8px;
 }
 
 .card .value{
-    font-size:32px;
+    font-size:28px;
     font-weight:700;
+    color:#111827;
 }
 
-.total{
-    border-left:6px solid #8b5cf6;
+.card .sub-text{
+    font-size:12px;
+    color:#6b7280;
+    margin-top:6px;
 }
 
-.current{
-    border-left:6px solid #10b981;
+.kpi-icon{
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    flex-shrink:0;
 }
 
-.days30{
-    border-left:6px solid #facc15;
-}
+.total{ border-left:6px solid #8b5cf6; }
+.total .kpi-icon{ background:#f3e8ff; }
 
-.days60{
-    border-left:6px solid #f97316;
-}
+.current{ border-left:6px solid #10b981; }
+.current .kpi-icon{ background:#dcfce7; }
 
-.days90{
-    border-left:6px solid #ef4444;
-}
+.days30{ border-left:6px solid #facc15; }
+.days30 .kpi-icon{ background:#fef9c3; }
+
+.days60{ border-left:6px solid #f97316; }
+.days60 .kpi-icon{ background:#ffedd5; }
+
+.days90{ border-left:6px solid #ef4444; }
+.days90 .kpi-icon{ background:#fee2e2; }
 
 /* =======================
-   SEARCH
+   TOOLBAR & FILTER
 ======================= */
 
-.search{
+.toolbar{
+    display:flex;
+    gap:12px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.search-box{
+    flex:1;
+    min-width:250px;
+}
+
+.search-box input{
     width:100%;
-    padding:14px;
+    padding:13px 16px;
     border-radius:10px;
     border:1px solid #d1d5db;
-    margin-bottom:20px;
     font-size:15px;
+    background:white;
+}
+
+.search-box input:focus{
+    outline:none;
+    border-color:#2563eb;
+}
+
+.filter-group{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.filter-btn{
+    background:white;
+    border:1px solid #d1d5db;
+    color:#374151;
+    padding:11px 14px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 0.15s;
+}
+
+.filter-btn:hover{
+    border-color:#2563eb;
+    color:#2563eb;
+}
+
+.filter-btn.selected{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:white;
+}
+
+.btn-export{
+    background:#10b981;
+    color:white;
+    border:none;
+    border-radius:10px;
+    padding:12px 18px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background 0.2s;
+}
+
+.btn-export:hover{
+    background:#059669;
 }
 
 /* =======================
@@ -214,8 +310,7 @@ body{
     background:white;
     border-radius:18px;
     overflow:hidden;
-    box-shadow:
-    0 4px 20px rgba(0,0,0,.08);
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
 }
 
 .table-container{
@@ -225,7 +320,7 @@ body{
 
 table{
     width:100%;
-    min-width:1200px;
+    min-width:1220px;
     border-collapse:collapse;
 }
 
@@ -235,45 +330,64 @@ thead{
 
 th{
     text-align:left;
-    padding:15px;
+    padding:14px 15px;
+    font-size:13px;
+    color:#374151;
+}
+
+th.num, td.num{
+    text-align:right;
 }
 
 td{
-    padding:15px;
-    border-top:1px solid #eee;
+    padding:14px 15px;
+    border-top:1px solid #f3f4f6;
+    font-size:14px;
 }
 
-tr:hover{
+tbody tr:hover{
     background:#f9fafb;
 }
 
+tfoot tr{
+    background:#f8fafc;
+    font-weight:700;
+    border-top:2px solid #cbd5e1;
+}
+
+.cust-link{
+    color:#2563eb;
+    font-weight:700;
+    text-decoration:none;
+}
+
+.cust-link:hover{
+    text-decoration:underline;
+}
+
 /* =======================
-   COLORS
+   COLORS & AGING BAR
 ======================= */
 
-.current-text{
-    color:#16a34a;
-    font-weight:700;
+.current-text{ color:#16a34a; font-weight:600; }
+.day30-text{ color:#ca8a04; font-weight:600; }
+.day60-text{ color:#ea580c; font-weight:600; }
+.day90-text{ color:#dc2626; font-weight:700; }
+.total-text{ font-weight:700; color:#111827; }
+
+.aging-bar{
+    display:flex;
+    width:140px;
+    height:8px;
+    background:#e5e7eb;
+    border-radius:99px;
+    overflow:hidden;
 }
 
-.day30-text{
-    color:#ca8a04;
-    font-weight:700;
-}
-
-.day60-text{
-    color:#ea580c;
-    font-weight:700;
-}
-
-.day90-text{
-    color:#dc2626;
-    font-weight:700;
-}
-
-.total-text{
-    font-weight:700;
-}
+.seg-cur{ background:#10b981; }
+.seg-30{ background:#facc15; }
+.seg-60{ background:#f97316; }
+.seg-90{ background:#ef4444; }
 
 /* =======================
    FOOTER
@@ -283,6 +397,7 @@ tr:hover{
     text-align:center;
     color:#6b7280;
     padding:30px;
+    font-size:14px;
 }
 
 /* =======================
@@ -290,47 +405,40 @@ tr:hover{
 ======================= */
 
 @media(max-width:992px){
-
-.navbar{
-    flex-direction:column;
-    gap:15px;
-}
-
-.nav-links{
-    flex-wrap:wrap;
-    justify-content:center;
-}
-
+    .navbar{
+        flex-direction:column;
+        gap:15px;
+    }
+    .nav-links{
+        flex-wrap:wrap;
+        justify-content:center;
+    }
 }
 
 @media(max-width:768px){
-
-.kpi{
-    grid-template-columns:
-    repeat(2,1fr);
-}
-
-.card .value{
-    font-size:24px;
-}
-
-.header h1{
-    font-size:28px;
-}
-
-.dropdown-menu{
-    left:50%;
-    transform:translateX(-50%);
-}
-
+    .kpi{
+        grid-template-columns:repeat(2,1fr);
+    }
+    .toolbar{
+        flex-direction:column;
+        align-items:stretch;
+    }
+    .card .value{
+        font-size:22px;
+    }
+    .header h1{
+        font-size:24px;
+    }
+    .dropdown-menu{
+        left:50%;
+        transform:translateX(-50%);
+    }
 }
 
 @media(max-width:480px){
-
-.kpi{
-    grid-template-columns:1fr;
-}
-
+    .kpi{
+        grid-template-columns:1fr;
+    }
 }
 
 </style>
@@ -363,31 +471,16 @@ AR‑Smart
 </a>
 
 <div class="dropdown">
+  <button type="button" class="dropdown-btn active" id="otherMenuBtn">
+    ⚙️ Khác ▾
+  </button>
 
-<button type="button" class="dropdown-btn active" id="otherMenuBtn">
-⚙️ Khác ▾
-</button>
-
-<div class="dropdown-menu" id="otherMenu">
-
-<a href="promisetopay.html">
-🤝 Cam kết thanh toán
-</a>
-
-<a href="collectionactivities.html">
-📞 Hoạt động thu hồi
-</a>
-
-<a href="creditrequest.html">
-💳 Yêu cầu tín dụng
-</a>
-
-<a href="agingreport.html" class="active">
-📈 Báo cáo tuổi nợ
-</a>
-
-</div>
-
+  <div class="dropdown-menu" id="otherMenu">
+    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+    <a href="agingreport.html" class="active">📈 Báo cáo tuổi nợ</a>
+  </div>
 </div>
 
 <a href="index.html">
@@ -399,11 +492,12 @@ AR‑Smart
 </nav>
 
 <div class="header">
-
-<h1>
-📈 Báo cáo tuổi nợ
-</h1>
-
+  <div class="header-inner">
+    <div>
+      <h1>📈 Báo cáo tuổi nợ (AR Aging)</h1>
+      <div class="header-sub" id="reportDateSub">Phân tích cơ cấu công nợ theo kỳ quá hạn đến ngày hôm nay</div>
+    </div>
+  </div>
 </div>
 
 <div class="container">
@@ -411,37 +505,69 @@ AR‑Smart
 <div class="kpi">
 
 <div class="card total">
-<h3>Tổng công nợ</h3>
-<div class="value">2.30 Tỷ</div>
+  <div>
+    <h3>Tổng công nợ</h3>
+    <div class="value" id="kpiTotal">0</div>
+    <div class="sub-text" id="kpiTotalPct">100% dư nợ phải thu</div>
+  </div>
+  <div class="kpi-icon">💰</div>
 </div>
 
 <div class="card current">
-<h3>Chưa đến hạn</h3>
-<div class="value">800 Tr</div>
+  <div>
+    <h3>Chưa đến hạn</h3>
+    <div class="value" id="kpiCurrent">0</div>
+    <div class="sub-text" id="kpiCurrentPct">0% tổng nợ</div>
+  </div>
+  <div class="kpi-icon">✅</div>
 </div>
 
 <div class="card days30">
-<h3>1 - 30 ngày</h3>
-<div class="value">650 Tr</div>
+  <div>
+    <h3>1 - 30 ngày</h3>
+    <div class="value" id="kpi30">0</div>
+    <div class="sub-text" id="kpi30Pct">0% tổng nợ</div>
+  </div>
+  <div class="kpi-icon">🟡</div>
 </div>
 
 <div class="card days60">
-<h3>31 - 60 ngày</h3>
-<div class="value">500 Tr</div>
+  <div>
+    <h3>31 - 60 ngày</h3>
+    <div class="value" id="kpi60">0</div>
+    <div class="sub-text" id="kpi60Pct">0% tổng nợ</div>
+  </div>
+  <div class="kpi-icon">🟠</div>
 </div>
 
 <div class="card days90">
-<h3>Trên 60 ngày</h3>
-<div class="value">350 Tr</div>
+  <div>
+    <h3>Trên 60 ngày</h3>
+    <div class="value" id="kpi90">0</div>
+    <div class="sub-text" id="kpi90Pct">0% tổng nợ</div>
+  </div>
+  <div class="kpi-icon">🔴</div>
 </div>
 
 </div>
 
-<input
-id="searchInput"
-class="search"
-type="text"
-placeholder="Tìm khách hàng...">
+<div class="toolbar">
+
+<div class="search-box">
+  <input id="searchInput" type="text" placeholder="Tìm khách hàng hoặc mã KH...">
+</div>
+
+<div class="filter-group">
+  <button type="button" class="filter-btn selected" data-filter="ALL">Tất cả</button>
+  <button type="button" class="filter-btn" data-filter="OVERDUE">⚠️ Có nợ quá hạn</button>
+  <button type="button" class="filter-btn" data-filter="OVER60">🔴 Nợ trên 60 ngày</button>
+</div>
+
+<button type="button" class="btn-export" onclick="exportAgingCSV()">
+  📥 Xuất báo cáo Excel/CSV
+</button>
+
+</div>
 
 <div class="table-card">
 
@@ -450,57 +576,25 @@ placeholder="Tìm khách hàng...">
 <table>
 
 <thead>
-
 <tr>
-<th>Khách hàng</th>
-<th>Chưa đến hạn</th>
-<th>1 - 30 ngày</th>
-<th>31 - 60 ngày</th>
-<th>Trên 60 ngày</th>
-<th>Tổng cộng</th>
+  <th>Khách hàng</th>
+  <th class="num">Chưa đến hạn</th>
+  <th class="num">1 - 30 ngày</th>
+  <th class="num">31 - 60 ngày</th>
+  <th class="num">Trên 60 ngày</th>
+  <th class="num">Tổng công nợ</th>
+  <th>Cơ cấu rủi ro</th>
 </tr>
-
 </thead>
 
 <tbody id="agingTable">
-
 <tr>
-<td>Vinamilk</td>
-<td class="current-text">500,000,000</td>
-<td class="day30-text">200,000,000</td>
-<td class="day60-text">100,000,000</td>
-<td class="day90-text">0</td>
-<td class="total-text">800,000,000</td>
+  <td colspan="7">Đang tổng hợp dữ liệu tuổi nợ...</td>
 </tr>
-
-<tr>
-<td>Masan</td>
-<td class="current-text">300,000,000</td>
-<td class="day30-text">150,000,000</td>
-<td class="day60-text">0</td>
-<td class="day90-text">50,000,000</td>
-<td class="total-text">500,000,000</td>
-</tr>
-
-<tr>
-<td>Thiên Long</td>
-<td class="current-text">0</td>
-<td class="day30-text">300,000,000</td>
-<td class="day60-text">250,000,000</td>
-<td class="day90-text">150,000,000</td>
-<td class="total-text">700,000,000</td>
-</tr>
-
-<tr>
-<td>An Phát</td>
-<td class="current-text">0</td>
-<td class="day30-text">0</td>
-<td class="day60-text">150,000,000</td>
-<td class="day90-text">150,000,000</td>
-<td class="total-text">300,000,000</td>
-</tr>
-
 </tbody>
+
+<tfoot id="agingFooter">
+</tfoot>
 
 </table>
 
@@ -511,18 +605,14 @@ placeholder="Tìm khách hàng...">
 </div>
 
 <div class="footer">
-
 AR‑Smart v1.0 MVP
-
 <br><br>
-
 Powered by Google Sheets + Apps Script + Vercel
-
 </div>
 
 <script>
 
-// Xử lý đóng/mở menu "Khác" cho cả iPhone, Android và Laptop
+// Xử lý đóng/mở menu "Khác"
 const otherMenuBtn = document.getElementById("otherMenuBtn");
 const otherMenu = document.getElementById("otherMenu");
 
@@ -537,39 +627,233 @@ document.addEventListener("click", function(e){
     }
 });
 
-// Tìm kiếm báo cáo tuổi nợ
-document
-.getElementById(
-"searchInput"
-)
-.addEventListener(
-"input",
-function(){
+// Dữ liệu & API
+const API_URL =
+"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 
-const keyword =
-this.value.toLowerCase();
+let agingRows = [];
+let currentFilter = "ALL";
+let currentRenderedRows = [];
 
-const rows =
-document.querySelectorAll(
-"#agingTable tr"
-);
+function formatMoney(v){
+    return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+}
 
-rows.forEach(row=>{
+function shortMoney(v){
+    v = Number(v || 0);
+    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
+    if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
+    return formatMoney(v);
+}
 
-const text =
-row.innerText.toLowerCase();
+async function loadAgingReport(){
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    document.getElementById("reportDateSub").innerText =
+        `Phân tích cơ cấu công nợ theo kỳ quá hạn tính đến ngày ${today.toLocaleDateString("vi-VN")}`;
 
-row.style.display =
+    try {
+        const [invRes, custRes] = await Promise.all([
+            fetch(API_URL + "?action=invoices"),
+            fetch(API_URL + "?action=customers")
+        ]);
 
-text.includes(keyword)
-?
-""
-:
-"none";
+        const invoices = await invRes.json();
+        const customers = await custRes.json();
 
+        const custMap = {};
+        customers.forEach(c => {
+            custMap[c.customerId] = {
+                id: c.customerId,
+                code: c.customerCode || "",
+                name: c.customerName || `KH #${c.customerId}`
+            };
+        });
+
+        const grouped = {};
+
+        invoices.forEach(inv => {
+            const out = Number(inv.outstanding || 0);
+            if(out <= 0) return;
+
+            const cid = inv.customerId;
+            if(!grouped[cid]){
+                const info = custMap[cid] || { id: cid, code: cid, name: `Khách hàng #${cid}` };
+                grouped[cid] = {
+                    customerId: info.id,
+                    customerCode: info.code,
+                    customerName: info.name,
+                    current: 0,
+                    d30: 0,
+                    d60: 0,
+                    d90: 0,
+                    total: 0
+                };
+            }
+
+            const due = new Date(inv.dueDate);
+            due.setHours(0, 0, 0, 0);
+            const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
+
+            if(diffDays <= 0) grouped[cid].current += out;
+            else if(diffDays <= 30) grouped[cid].d30 += out;
+            else if(diffDays <= 60) grouped[cid].d60 += out;
+            else grouped[cid].d90 += out;
+
+            grouped[cid].total += out;
+        });
+
+        agingRows = Object.values(grouped).sort((a, b) => b.total - a.total);
+        updateKPI(agingRows);
+        applyFilters();
+    } catch (e) {
+        // Dữ liệu dự phòng nếu lỗi mạng
+        agingRows = [
+            { customerId: 1, customerCode: "KH001", customerName: "Vinamilk", current: 500000000, d30: 200000000, d60: 100000000, d90: 0, total: 800000000 },
+            { customerId: 2, customerCode: "KH002", customerName: "Masan", current: 300000000, d30: 150000000, d60: 0, d90: 50000000, total: 500000000 },
+            { customerId: 3, customerCode: "KH003", customerName: "Thiên Long", current: 0, d30: 300000000, d60: 250000000, d90: 150000000, total: 700000000 },
+            { customerId: 4, customerCode: "KH004", customerName: "An Phát", current: 0, d30: 0, d60: 150000000, d90: 150000000, total: 300000000 }
+        ];
+        updateKPI(agingRows);
+        applyFilters();
+    }
+}
+
+function updateKPI(rows){
+    const sumTotal = rows.reduce((a, b) => a + b.total, 0);
+    const sumCur = rows.reduce((a, b) => a + b.current, 0);
+    const sum30 = rows.reduce((a, b) => a + b.d30, 0);
+    const sum60 = rows.reduce((a, b) => a + b.d60, 0);
+    const sum90 = rows.reduce((a, b) => a + b.d90, 0);
+
+    const pct = (part) => sumTotal > 0 ? ((part / sumTotal) * 100).toFixed(1) + "% tổng nợ" : "0% tổng nợ";
+
+    document.getElementById("kpiTotal").innerText = shortMoney(sumTotal);
+    document.getElementById("kpiTotalPct").innerText = `${rows.length} khách hàng có dư nợ`;
+
+    document.getElementById("kpiCurrent").innerText = shortMoney(sumCur);
+    document.getElementById("kpiCurrentPct").innerText = pct(sumCur);
+
+    document.getElementById("kpi30").innerText = shortMoney(sum30);
+    document.getElementById("kpi30Pct").innerText = pct(sum30);
+
+    document.getElementById("kpi60").innerText = shortMoney(sum60);
+    document.getElementById("kpi60Pct").innerText = pct(sum60);
+
+    document.getElementById("kpi90").innerText = shortMoney(sum90);
+    document.getElementById("kpi90Pct").innerText = pct(sum90);
+}
+
+function renderTable(rows){
+    currentRenderedRows = rows;
+    const tbody = document.getElementById("agingTable");
+    const tfoot = document.getElementById("agingFooter");
+    tbody.innerHTML = "";
+    tfoot.innerHTML = "";
+
+    if(rows.length === 0){
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:24px;">Không có dữ liệu tuổi nợ phù hợp.</td></tr>`;
+        return;
+    }
+
+    let totCur = 0, tot30 = 0, tot60 = 0, tot90 = 0, totAll = 0;
+
+    rows.forEach(r => {
+        totCur += r.current;
+        tot30 += r.d30;
+        tot60 += r.d60;
+        tot90 += r.d90;
+        totAll += r.total;
+
+        const wCur = r.total > 0 ? (r.current / r.total) * 100 : 0;
+        const w30 = r.total > 0 ? (r.d30 / r.total) * 100 : 0;
+        const w60 = r.total > 0 ? (r.d60 / r.total) * 100 : 0;
+        const w90 = r.total > 0 ? (r.d90 / r.total) * 100 : 0;
+
+        tbody.innerHTML += `
+        <tr>
+            <td>
+                <a href="customer-detail.html?id=${r.customerId}" class="cust-link">
+                    ${r.customerName}
+                </a>
+                ${r.customerCode ? `<div style="font-size:12px;color:#6b7280;">Mã KH: ${r.customerCode}</div>` : ""}
+            </td>
+            <td class="num current-text">${formatMoney(r.current)}</td>
+            <td class="num day30-text">${formatMoney(r.d30)}</td>
+            <td class="num day60-text">${formatMoney(r.d60)}</td>
+            <td class="num day90-text">${formatMoney(r.d90)}</td>
+            <td class="num total-text">${formatMoney(r.total)}</td>
+            <td>
+                <div class="aging-bar" title="Xanh: Trong hạn | Vàng: 1-30N | Cam: 31-60N | Đỏ: >60N">
+                    <div class="seg-cur" style="width:${wCur}%"></div>
+                    <div class="seg-30" style="width:${w30}%"></div>
+                    <div class="seg-60" style="width:${w60}%"></div>
+                    <div class="seg-90" style="width:${w90}%"></div>
+                </div>
+            </td>
+        </tr>`;
+    });
+
+    tfoot.innerHTML = `
+    <tr>
+        <td>TỔNG CỘNG (${rows.length} KH)</td>
+        <td class="num current-text">${formatMoney(totCur)}</td>
+        <td class="num day30-text">${formatMoney(tot30)}</td>
+        <td class="num day60-text">${formatMoney(tot60)}</td>
+        <td class="num day90-text">${formatMoney(tot90)}</td>
+        <td class="num total-text">${formatMoney(totAll)}</td>
+        <td>-</td>
+    </tr>`;
+}
+
+function applyFilters(){
+    const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+    const filtered = agingRows.filter(r => {
+        const matchText =
+            r.customerName.toLowerCase().includes(keyword) ||
+            String(r.customerCode || "").toLowerCase().includes(keyword);
+        if(!matchText) return false;
+
+        if(currentFilter === "OVERDUE") return (r.d30 + r.d60 + r.d90) > 0;
+        if(currentFilter === "OVER60") return r.d90 > 0;
+        return true;
+    });
+    renderTable(filtered);
+}
+
+document.getElementById("searchInput").addEventListener("input", applyFilters);
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", function(){
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("selected"));
+        this.classList.add("selected");
+        currentFilter = this.dataset.filter;
+        applyFilters();
+    });
 });
 
-});
+function exportAgingCSV(){
+    if(!currentRenderedRows.length) return alert("Không có dữ liệu để xuất!");
+    const headers = ["Ma KH", "Khach Hang", "Chua Den Han", "1 - 30 Ngay", "31 - 60 Ngay", "Tren 60 Ngay", "Tong Cong No"];
+    const csvRows = currentRenderedRows.map(r => [
+        r.customerCode,
+        `"${r.customerName.replace(/"/g, '""')}"`,
+        r.current,
+        r.d30,
+        r.d60,
+        r.d90,
+        r.total
+    ].join(","));
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...csvRows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `Bao_cao_tuoi_no_${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+}
+
+loadAgingReport();
 
 </script>
 
