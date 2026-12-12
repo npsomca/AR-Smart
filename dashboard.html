@@ -19,6 +19,39 @@ body{
     background:#f4f6fa;
 }
 
+<nav class="navbar">
+
+    <a href="index.html" class="logo">
+        AR-Smart
+    </a>
+
+    <div class="menu">
+
+        <a href="dashboard.html"
+           class="active">
+           📊 Dashboard
+        </a>
+
+        <a href="customers.html">
+           👥 Khách hàng
+        </a>
+
+        <a href="invoices.html">
+           📄 Hóa đơn
+        </a>
+
+        <a href="collections.html">
+           💰 Thu tiền
+        </a>
+
+        <a href="index.html">
+           🏠 Trang chủ
+        </a>
+
+    </div>
+
+</nav>    
+    
 .header{
     background:#2563eb;
     color:white;
@@ -30,11 +63,169 @@ body{
     margin:25px auto;
 }
 
+body{
+    font-family:Segoe UI,sans-serif;
+    background:#f3f4f6;
+}
+
+.navbar{
+    background:#111827;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 30px;
+}
+
+.logo{
+    color:#60a5fa;
+    text-decoration:none;
+    font-size:26px;
+    font-weight:700;
+}
+
+.menu{
+    display:flex;
+    gap:25px;
+}
+
+.menu a{
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.menu a:hover{
+    color:#60a5fa;
+}
+
+.active{
+    color:#60a5fa !important;
+}
+
+.container{
+    width:min(1400px,95%);
+    margin:auto;
+    padding:25px 0;
+}
+
 .kpis{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
+
+    grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(
+        240px,
+        1fr
+      )
+    );
+
     gap:20px;
+
     margin-bottom:25px;
+}
+
+.card{
+
+    background:white;
+
+    border-radius:16px;
+
+    padding:24px;
+
+    box-shadow:
+    0 4px 20px
+    rgba(0,0,0,.08);
+}
+
+.card h3{
+
+    color:#6b7280;
+
+    margin-bottom:10px;
+}
+
+.card .value{
+
+    font-size:38px;
+
+    font-weight:700;
+}
+
+.section-grid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(
+        500px,
+        1fr
+      )
+    );
+
+    gap:20px;
+
+    margin-top:20px;
+}
+
+.section{
+
+    background:white;
+
+    border-radius:16px;
+
+    padding:20px;
+
+    box-shadow:
+    0 4px 20px
+    rgba(0,0,0,.08);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#eef4ff;
+    padding:14px;
+    text-align:left;
+}
+
+td{
+    padding:14px;
+    border-top:
+    1px solid #eee;
+}
+
+.overdue{
+    color:#dc2626;
+    font-weight:bold;
+}
+
+@media(max-width:768px){
+
+.menu{
+
+    flex-wrap:wrap;
+
+    justify-content:center;
+}
+
+.navbar{
+
+    flex-direction:column;
+
+    gap:15px;
+}
+
+.section-grid{
+
+    grid-template-columns:1fr;
+}
+
 }
 
 .card{
@@ -130,50 +321,55 @@ td{
 
     </div>
 
-    <div class="section">
+    <div class="section-grid">
 
-        <h2>🏆 Top khách hàng nợ cao nhất</h2>
+<div class="section">
 
-        <table>
+<h2>
+🏆 Top khách hàng nợ cao
+</h2>
 
-            <thead>
-            <tr>
-                <th>Khách hàng</th>
-                <th>Dư nợ</th>
-            </tr>
-            </thead>
+<table>
 
-            <tbody id="topCustomers">
-            </tbody>
+<thead>
+<tr>
+<th>Khách hàng</th>
+<th>Dư nợ</th>
+</tr>
+</thead>
 
-        </table>
+<tbody id="topCustomers">
+</tbody>
 
-    </div>
-
-    <div class="section">
-
-        <h2>⚠️ Hóa đơn quá hạn</h2>
-
-        <table>
-
-            <thead>
-            <tr>
-                <th>Invoice</th>
-                <th>Customer ID</th>
-                <th>Outstanding</th>
-                <th>Status</th>
-            </tr>
-            </thead>
-
-            <tbody id="overdueInvoices">
-            </tbody>
-
-        </table>
-
-    </div>
+</table>
 
 </div>
 
+<div class="section">
+
+<h2>
+🚨 Hóa đơn quá hạn
+</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Invoice</th>
+<th>Customer</th>
+<th>Outstanding</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="overdueInvoices">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
 <script>
 
 const API_URL =
