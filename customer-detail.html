@@ -360,44 +360,57 @@ AR‑Smart
 <div class="header">
 
 <h1>
-👤 Vinamilk
+👤
+<span id="customerName">
+Đang tải...
+</span>
 </h1>
 
 <p>
-Mã khách hàng: CUS001
+Mã khách hàng:
+<span id="customerCode">
+...
+</span>
 </p>
 
 </div>
-
 <div class="container">
 
 <div class="kpi">
 
 <div class="card limit">
 <h3>Hạn mức tín dụng</h3>
-<div class="value">
-2.0 Tỷ
+<div
+class="value"
+id="creditLimit">
+0
 </div>
 </div>
 
 <div class="card balance">
 <h3>Dư nợ hiện tại</h3>
-<div class="value">
-800 Tr
+<div
+class="value"
+id="currentBalance">
+0
 </div>
 </div>
 
 <div class="card overdue">
 <h3>Dư nợ quá hạn</h3>
-<div class="value">
-100 Tr
+<div
+class="value"
+id="overdueAmount">
+0
 </div>
 </div>
 
 <div class="card invoices">
 <h3>Số hóa đơn mở</h3>
-<div class="value">
-5
+<div
+class="value"
+id="invoiceCount">
+0
 </div>
 </div>
 
@@ -413,22 +426,22 @@ Mã khách hàng: CUS001
 
 <div class="info-item">
 <span>Tên khách hàng</span>
-<strong>Vinamilk</strong>
+<strong id="customerName2"></strong>
 </div>
 
 <div class="info-item">
 <span>Mã số thuế</span>
-<strong>0300588569</strong>
+<strong id="taxCode"></strong>
 </div>
 
 <div class="info-item">
 <span>Ngành nghề</span>
-<strong>Hàng tiêu dùng</strong>
+<strong id="industry"></strong>
 </div>
 
 <div class="info-item">
 <span>Trạng thái</span>
-<strong>Đang hoạt động</strong>
+<strong id="status"></strong>
 </div>
 
 <div class="info-item">
@@ -468,36 +481,8 @@ Mã khách hàng: CUS001
 
 </thead>
 
-<tbody>
-
-<tr>
-<td>INV24001</td>
-<td>01/12/2026</td>
-<td>31/12/2026</td>
-<td>300,000,000</td>
-<td>200,000,000</td>
-<td>
-<span class="badge open-status">
-Đang mở
-</span>
-</td>
-</tr>
-
-<tr>
-<td>INV24002</td>
-<td>15/11/2026</td>
-<td>15/12/2026</td>
-<td>250,000,000</td>
-<td>100,000,000</td>
-<td>
-<span class="badge overdue-status">
-Quá hạn
-</span>
-</td>
-</tr>
-
+<tbody id="invoiceBody">
 </tbody>
-
 </table>
 
 </div>
@@ -612,6 +597,266 @@ AR‑Smart v1.0 MVP
 Powered by Google Sheets + Apps Script + Vercel
 
 </div>
+<script>
 
+const API_URL =
+"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+
+const params =
+new URLSearchParams(
+window.location.search
+);
+
+const customerId =
+params.get("id");
+
+function money(value){
+
+return new Intl.NumberFormat(
+"vi-VN"
+).format(
+Number(value||0)
+);
+
+}
+
+function shortMoney(value){
+
+value =
+Number(value||0);
+
+if(value>=1000000000){
+
+return (
+value/1000000000
+).toFixed(2) + " Tỷ";
+
+}
+
+if(value>=1000000){
+
+return (
+value/1000000
+).toFixed(0) + " Tr";
+
+}
+
+return money(value);
+
+}
+
+async function loadCustomer(){
+
+const customerRes =
+await fetch(
+API_URL +
+"?action=customers"
+);
+
+const invoiceRes =
+await fetch(
+API_URL +
+"?action=invoices"
+);
+
+const customers =
+await customerRes.json();
+
+const invoices =
+await invoiceRes.json();
+
+const customer =
+
+customers.find(
+x =>
+String(x.customerId) ===
+String(customerId)
+);
+
+if(!customer){
+
+alert(
+"Không tìm thấy khách hàng"
+);
+
+return;
+
+}
+
+document.title =
+"AR‑Smart | " +
+customer.customerName;
+
+document.getElementById(
+"customerName"
+).innerText =
+customer.customerName;
+
+document.getElementById(
+"customerName2"
+).innerText =
+customer.customerName;
+
+document.getElementById(
+"customerCode"
+).innerText =
+customer.customerCode;
+
+document.getElementById(
+"taxCode"
+).innerText =
+customer.taxCode;
+
+document.getElementById(
+"industry"
+).innerText =
+customer.industry;
+
+document.getElementById(
+"status"
+).innerText =
+customer.status;
+
+document.getElementById(
+"creditLimit"
+).innerText =
+shortMoney(
+customer.creditLimit
+);
+
+document.getElementById(
+"currentBalance"
+).innerText =
+shortMoney(
+customer.currentBalance
+);
+
+const customerInvoices =
+
+invoices.filter(
+x =>
+String(x.customerId) ===
+String(customer.customerId)
+);
+
+document.getElementById(
+"invoiceCount"
+).innerText =
+customerInvoices.length;
+
+const overdueAmount =
+
+customerInvoices
+.filter(
+x =>
+x.status ===
+"Overdue"
+)
+.reduce(
+(a,b)=>
+a+
+Number(
+b.outstanding||0
+),
+0
+);
+
+document.getElementById(
+"overdueAmount"
+).innerText =
+shortMoney(
+overdueAmount
+);
+
+renderInvoices(
+customerInvoices
+);
+
+}
+
+function renderInvoices(data){
+
+const tbody =
+document.getElementById(
+"invoiceBody"
+);
+
+tbody.innerHTML = "";
+
+data.forEach(inv=>{
+
+let badge =
+
+'<span class="badge open-status">Đang mở</span>';
+
+if(
+inv.status==="Overdue"
+){
+
+badge =
+
+'<span class="badge overdue-status">Quá hạn</span>';
+
+}
+
+if(
+inv.status==="Paid"
+){
+
+badge =
+
+'<span class="badge paid-status">Đã thanh toán</span>';
+
+}
+
+tbody.innerHTML +=
+
+`<tr>
+
+<td>
+${inv.invoiceNo}
+</td>
+
+<td>
+${new Date(
+inv.invoiceDate
+).toLocaleDateString(
+"vi-VN"
+)}
+</td>
+
+<td>
+${new Date(
+inv.dueDate
+).toLocaleDateString(
+"vi-VN"
+)}
+</td>
+
+<td>
+${money(
+inv.invoiceAmount
+)}
+</td>
+
+<td>
+${money(
+inv.outstanding
+)}
+</td>
+
+<td>
+${badge}
+</td>
+
+</tr>`;
+
+});
+
+}
+
+loadCustomer();
+
+</script>
 </body>
 </html>
