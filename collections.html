@@ -137,20 +137,19 @@ body{
 .table-wrapper{
     background:white;
     border-radius:16px;
+    overflow:hidden;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
-    overflow:hidden;
 }
 
 .table-container{
     width:100%;
     overflow-x:auto;
-    -webkit-overflow-scrolling:touch;
 }
 
 table{
     width:100%;
-    min-width:1100px;
+    min-width:1000px;
     border-collapse:collapse;
 }
 
@@ -161,19 +160,18 @@ thead{
 th{
     text-align:left;
     padding:15px;
-    border-bottom:1px solid #e5e7eb;
 }
 
 td{
     padding:15px;
-    border-bottom:1px solid #f3f4f6;
+    border-top:1px solid #eee;
 }
 
 tr:hover{
     background:#f9fafb;
 }
 
-/* PAYMENT METHOD */
+/* METHOD */
 
 .method{
     padding:6px 14px;
@@ -201,8 +199,8 @@ tr:hover{
 
 .footer{
     text-align:center;
-    padding:30px;
     color:#6b7280;
+    padding:30px;
 }
 
 /* MOBILE */
@@ -217,7 +215,6 @@ tr:hover{
 .menu{
     flex-wrap:wrap;
     justify-content:center;
-    gap:15px;
 }
 
 .kpi{
@@ -242,7 +239,7 @@ tr:hover{
 }
 
 .header h1{
-    font-size:26px;
+    font-size:24px;
 }
 
 }
@@ -318,7 +315,7 @@ AR-Smart
 id="searchInput"
 class="search"
 type="text"
-placeholder="Tìm Receipt No hoặc Customer...">
+placeholder="Tìm Receipt No hoặc Customer ID...">
 
 <div class="table-wrapper">
 
@@ -327,16 +324,14 @@ placeholder="Tìm Receipt No hoặc Customer...">
 <table>
 
 <thead>
-
 <tr>
 <th>Receipt No</th>
-<th>Customer</th>
-<th>Invoice</th>
+<th>Customer ID</th>
+<th>Invoice ID</th>
 <th>Payment Date</th>
 <th>Amount</th>
 <th>Method</th>
 </tr>
-
 </thead>
 
 <tbody id="collectionTable">
@@ -417,6 +412,8 @@ async function loadCollections(){
         collections =
         await response.json();
 
+        console.log(collections);
+
         updateKPI();
 
         renderCollections(collections);
@@ -434,7 +431,7 @@ function updateKPI(){
     document.getElementById(
     "totalCollections"
     ).innerText =
-    collections.length;
+    collections.length || 0;
 
     const totalCollected =
 
@@ -444,7 +441,9 @@ function updateKPI(){
         sum +
 
         Number(
-            row.amount || 0
+        row.Amount ||
+        row.amount ||
+        0
         ),
 
         0
@@ -458,34 +457,37 @@ function updateKPI(){
     const now =
     new Date();
 
-    const currentMonth =
-    now.getMonth();
-
-    const currentYear =
-    now.getFullYear();
-
     const monthCollected =
 
-    collections
-    .filter(c => {
+    collections.filter(c => {
 
         const d =
+
         new Date(
+        c.PaymentDate ||
         c.paymentDate
         );
 
         return (
-            d.getMonth() === currentMonth &&
-            d.getFullYear() === currentYear
+            d.getMonth() ===
+            now.getMonth()
+            &&
+            d.getFullYear() ===
+            now.getFullYear()
         );
 
     })
     .reduce(
         (a,b)=>
+
         a +
+
         Number(
-        b.amount || 0
+        b.Amount ||
+        b.amount ||
+        0
         ),
+
         0
     );
 
@@ -503,10 +505,10 @@ function updateKPI(){
 
     const weekCollected =
 
-    collections
-    .filter(c =>
+    collections.filter(c =>
 
         new Date(
+        c.PaymentDate ||
         c.paymentDate
         ) >= weekAgo
 
@@ -517,7 +519,9 @@ function updateKPI(){
         a +
 
         Number(
-        b.amount || 0
+        b.Amount ||
+        b.amount ||
+        0
         ),
 
         0
@@ -541,13 +545,42 @@ function renderCollections(data){
 
     data.forEach(item => {
 
+        const receiptNo =
+
+        item.ReceiptNo ||
+        item.receiptNo;
+
+        const customerId =
+
+        item.CustomerID ||
+        item.customerId;
+
+        const invoiceId =
+
+        item.InvoiceID ||
+        item.invoiceId;
+
+        const paymentDate =
+
+        item.PaymentDate ||
+        item.paymentDate;
+
+        const amount =
+
+        item.Amount ||
+        item.amount;
+
+        const paymentMethod =
+
+        item.PaymentMethod ||
+        item.paymentMethod;
+
         let methodClass =
         "transfer";
 
         if(
-        String(
-        item.paymentMethod
-        ).toLowerCase()
+        String(paymentMethod)
+        .toLowerCase()
         .includes("cash")
         ){
 
@@ -556,9 +589,8 @@ function renderCollections(data){
         }
 
         if(
-        String(
-        item.paymentMethod
-        ).toLowerCase()
+        String(paymentMethod)
+        .toLowerCase()
         .includes("cheque")
         ){
 
@@ -571,29 +603,23 @@ function renderCollections(data){
         `<tr>
 
             <td>
-            ${item.receiptNo}
+            ${receiptNo}
             </td>
 
             <td>
-            ${item.customerId}
+            ${customerId}
             </td>
 
             <td>
-            ${item.invoiceId}
+            ${invoiceId}
             </td>
 
             <td>
-            ${new Date(
-            item.paymentDate
-            ).toLocaleDateString(
-            "vi-VN"
-            )}
+            ${paymentDate}
             </td>
 
             <td>
-            ${formatMoney(
-            item.amount
-            )}
+            ${formatMoney(amount)}
             </td>
 
             <td>
@@ -603,7 +629,7 @@ function renderCollections(data){
             ${methodClass}
             ">
 
-            ${item.paymentMethod}
+            ${paymentMethod}
 
             </span>
 
@@ -632,7 +658,9 @@ function(){
     collections.filter(c =>
 
         String(
-        c.receiptNo || ""
+        c.ReceiptNo ||
+        c.receiptNo ||
+        ""
         )
         .toLowerCase()
         .includes(keyword)
@@ -640,7 +668,9 @@ function(){
         ||
 
         String(
-        c.customerId || ""
+        c.CustomerID ||
+        c.customerId ||
+        ""
         )
         .toLowerCase()
         .includes(keyword)
