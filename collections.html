@@ -64,12 +64,18 @@ body{
 
 .dropdown{
     position:relative;
+    display:inline-block;
 }
 
 .dropdown-btn{
+    background:none;
+    border:none;
+    font:inherit;
     color:white;
     font-weight:600;
     cursor:pointer;
+    padding:8px 0;
+    -webkit-tap-highlight-color:transparent;
 }
 
 .dropdown-btn:hover{
@@ -79,17 +85,26 @@ body{
 .dropdown-menu{
     display:none;
     position:absolute;
-    top:40px;
+    top:100%;
     left:0;
     min-width:240px;
     background:white;
     border-radius:12px;
     overflow:hidden;
     box-shadow:0 10px 30px rgba(0,0,0,.15);
+    z-index:1001;
 }
 
-.dropdown:hover .dropdown-menu{
+/* Mở menu bằng JS (iPhone/Android/Laptop click) */
+.dropdown-menu.show{
     display:block;
+}
+
+/* Giữ tính năng rê chuột mở menu riêng cho thiết bị có chuột (Laptop/PC) */
+@media (hover: hover) and (pointer: fine){
+    .dropdown:hover .dropdown-menu{
+        display:block;
+    }
 }
 
 .dropdown-menu a{
@@ -297,6 +312,11 @@ tr:hover{
     font-size:28px;
 }
 
+.dropdown-menu{
+    left:50%;
+    transform:translateX(-50%);
+}
+
 }
 
 @media(max-width:480px){
@@ -338,11 +358,11 @@ AR‑Smart
 
 <div class="dropdown">
 
-<div class="dropdown-btn">
+<button type="button" class="dropdown-btn" id="otherMenuBtn">
 ⚙️ Khác ▾
-</div>
+</button>
 
-<div class="dropdown-menu">
+<div class="dropdown-menu" id="otherMenu">
 
 <a href="promisetopay.html">
 🤝 Cam kết thanh toán
@@ -515,6 +535,22 @@ Powered by Google Sheets + Apps Script + Vercel
 
 <script>
 
+// Xử lý đóng/mở menu "Khác" cho cả iPhone, Android và Laptop
+const otherMenuBtn = document.getElementById("otherMenuBtn");
+const otherMenu = document.getElementById("otherMenu");
+
+otherMenuBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    otherMenu.classList.toggle("show");
+});
+
+document.addEventListener("click", function(e){
+    if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)){
+        otherMenu.classList.remove("show");
+    }
+});
+
+// Tìm kiếm phiếu thu
 document
 .getElementById(
 "searchInput"
