@@ -81,10 +81,7 @@ body{
 .kpi{
     display:grid;
     grid-template-columns:
-    repeat(
-        auto-fit,
-        minmax(220px,1fr)
-    );
+    repeat(auto-fit,minmax(220px,1fr));
     gap:20px;
     margin-bottom:25px;
 }
@@ -94,8 +91,7 @@ body{
     padding:22px;
     border-radius:16px;
     box-shadow:
-    0 4px 20px
-    rgba(0,0,0,.08);
+    0 4px 20px rgba(0,0,0,.08);
 }
 
 .card h3{
@@ -142,8 +138,7 @@ body{
     background:white;
     border-radius:16px;
     box-shadow:
-    0 4px 20px
-    rgba(0,0,0,.08);
+    0 4px 20px rgba(0,0,0,.08);
     overflow:hidden;
 }
 
@@ -178,7 +173,7 @@ tr:hover{
     background:#f9fafb;
 }
 
-/* BADGES */
+/* STATUS */
 
 .status{
     padding:6px 14px;
@@ -373,31 +368,43 @@ let invoices = [];
 
 async function loadInvoices(){
 
-    const response =
-    await fetch(
-        API_URL +
-        "?action=invoices"
-    );
+    try{
 
-    invoices =
-    await response.json();
+        const response =
+        await fetch(
+            API_URL +
+            "?action=invoices"
+        );
 
-    renderInvoices(invoices);
+        invoices =
+        await response.json();
 
-    updateKPI();
+        renderInvoices(invoices);
+
+        updateKPI();
+
+    }catch(error){
+
+        console.error(error);
+
+    }
+
 }
 
 function formatMoney(value){
 
-    return new Intl
-    .NumberFormat("vi-VN")
-    .format(value);
+    return new Intl.NumberFormat(
+        "vi-VN"
+    ).format(
+        Number(value || 0)
+    );
+
 }
 
 function shortMoney(value){
 
     value =
-    Number(value);
+    Number(value || 0);
 
     if(value >= 1000000000){
 
@@ -405,6 +412,7 @@ function shortMoney(value){
             value /
             1000000000
         ).toFixed(2) + " Tỷ";
+
     }
 
     if(value >= 1000000){
@@ -413,9 +421,11 @@ function shortMoney(value){
             value /
             1000000
         ).toFixed(0) + " Tr";
+
     }
 
     return formatMoney(value);
+
 }
 
 function updateKPI(){
@@ -425,39 +435,43 @@ function updateKPI(){
     ).innerText =
     invoices.length;
 
+    const totalAmount =
+
+    invoices.reduce(
+        (sum,row)=>
+
+        sum +
+
+        Number(
+        row.invoiceAmount || 0
+        ),
+
+        0
+    );
+
+    const totalOutstanding =
+
+    invoices.reduce(
+        (sum,row)=>
+
+        sum +
+
+        Number(
+        row.outstanding || 0
+        ),
+
+        0
+    );
+
     document.getElementById(
     "totalAmount"
     ).innerText =
-
-    shortMoney(
-
-    invoices.reduce(
-        (a,b)=>
-        a +
-        Number(
-            b.invoiceAmount
-        ),
-        0
-    )
-
-    );
+    shortMoney(totalAmount);
 
     document.getElementById(
     "totalOutstanding"
     ).innerText =
-
-    shortMoney(
-
-    invoices.reduce(
-        (a,b)=>
-        a +
-        Number(
-            b.outstanding
-        ),
-        0
-    )
-
-    );
+    shortMoney(totalOutstanding);
 
     document.getElementById(
     "totalOverdue"
@@ -492,62 +506,77 @@ function renderInvoices(data){
 
             badge =
             "overdue";
-        }
 
-        if(
+        }else if(
+
         inv.status ===
         "Partially Paid"
+
         ){
 
             badge =
             "partially";
+
         }
 
         tbody.innerHTML +=
 
         `<tr>
 
-            <td>
-            ${inv.invoiceNo}
-            </td>
+        <td>
+        ${inv.invoiceNo}
+        </td>
 
-            <td>
-            ${inv.customerId}
-            </td>
+        <td>
+        ${inv.customerId}
+        </td>
 
-            <td>
-            ${new Date(
-            inv.invoiceDate
-            ).toLocaleDateString()}
-            </td>
+        <td>
 
-            <td>
-            ${new Date(
-            inv.dueDate
-            ).toLocaleDateString()}
-            </td>
+        ${new Date(
+        inv.invoiceDate
+        ).toLocaleDateString(
+        "vi-VN"
+        )}
 
-            <td>
-            ${formatMoney(
-            inv.invoiceAmount
-            )}
-            </td>
+        </td>
 
-            <td>
-            ${formatMoney(
-            inv.outstanding
-            )}
-            </td>
+        <td>
 
-            <td>
-                <span
-                class="
-                status
-                ${badge}
-                ">
-                ${inv.status}
-                </span>
-            </td>
+        ${new Date(
+        inv.dueDate
+        ).toLocaleDateString(
+        "vi-VN"
+        )}
+
+        </td>
+
+        <td>
+
+        ${formatMoney(
+        inv.invoiceAmount
+        )}
+
+        </td>
+
+        <td>
+
+        ${formatMoney(
+        inv.outstanding
+        )}
+
+        </td>
+
+        <td>
+
+        <span
+        class="status ${badge}">
+
+        ${inv.status}
+
+        </span>
+
+        </td>
 
         </tr>`;
 
@@ -563,4 +592,37 @@ document
 "input",
 function(){
 
-    const 
+    const value =
+    this.value
+    .toLowerCase();
+
+    const filtered =
+
+    invoices.filter(x =>
+
+        String(
+        x.invoiceNo || ""
+        )
+        .toLowerCase()
+        .includes(value)
+
+        ||
+
+        String(
+        x.customerId || ""
+        )
+        .toLowerCase()
+        .includes(value)
+
+    );
+
+    renderInvoices(filtered);
+
+});
+
+loadInvoices();
+
+</script>
+
+</body>
+</html>
