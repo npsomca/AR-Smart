@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>AR-Smart | Collection Activities</title>
+<title>AR‑Smart | Hoạt động thu hồi</title>
 
 <style>
 
@@ -20,39 +20,92 @@ body{
     color:#1f2937;
 }
 
+/* =======================
+   NAVBAR
+======================= */
+
 .navbar{
     background:#111827;
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:15px 30px;
+    padding:16px 35px;
+    position:sticky;
+    top:0;
+    z-index:1000;
 }
 
 .logo{
     color:#60a5fa;
     text-decoration:none;
-    font-size:24px;
+    font-size:26px;
     font-weight:700;
 }
 
-.menu{
+.nav-links{
     display:flex;
-    gap:25px;
+    align-items:center;
+    gap:28px;
 }
 
-.menu a{
-    color:#fff;
+.nav-links a{
+    color:white;
     text-decoration:none;
     font-weight:600;
 }
 
-.menu a:hover{
+.nav-links a:hover{
     color:#60a5fa;
 }
 
 .active{
     color:#60a5fa !important;
 }
+
+.dropdown{
+    position:relative;
+}
+
+.dropdown-btn{
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.dropdown-btn:hover{
+    color:#60a5fa;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:40px;
+    left:0;
+    min-width:240px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.dropdown:hover .dropdown-menu{
+    display:block;
+}
+
+.dropdown-menu a{
+    display:block;
+    color:#111827;
+    padding:14px 18px;
+}
+
+.dropdown-menu a:hover{
+    background:#eef4ff;
+    color:#2563eb;
+}
+
+/* =======================
+   HEADER
+======================= */
 
 .header{
     background:#2563eb;
@@ -64,11 +117,19 @@ body{
     font-size:40px;
 }
 
+/* =======================
+   CONTAINER
+======================= */
+
 .container{
     width:min(1400px,95%);
     margin:auto;
     padding:25px 0;
 }
+
+/* =======================
+   KPI
+======================= */
 
 .kpi{
     display:grid;
@@ -81,7 +142,7 @@ body{
 .card{
     background:white;
     padding:22px;
-    border-radius:16px;
+    border-radius:18px;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
 }
@@ -109,22 +170,30 @@ body{
     border-left:6px solid #10b981;
 }
 
-.ptp{
+.commitments{
     border-left:6px solid #f59e0b;
 }
+
+/* =======================
+   SEARCH
+======================= */
 
 .search{
     width:100%;
     padding:14px;
     border-radius:10px;
-    border:1px solid #ddd;
+    border:1px solid #d1d5db;
     margin-bottom:20px;
     font-size:15px;
 }
 
-.table-wrapper{
+/* =======================
+   TABLE
+======================= */
+
+.table-card{
     background:white;
-    border-radius:16px;
+    border-radius:18px;
     overflow:hidden;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
@@ -137,7 +206,7 @@ body{
 
 table{
     width:100%;
-    min-width:1100px;
+    min-width:1200px;
     border-collapse:collapse;
 }
 
@@ -155,11 +224,19 @@ td{
     border-top:1px solid #eee;
 }
 
-.activity{
+tr:hover{
+    background:#f9fafb;
+}
+
+/* =======================
+   BADGES
+======================= */
+
+.badge{
     padding:6px 14px;
     border-radius:20px;
     font-size:12px;
-    font-weight:600;
+    font-weight:700;
 }
 
 .call{
@@ -182,35 +259,47 @@ td{
     color:#991b1b;
 }
 
+/* =======================
+   FOOTER
+======================= */
+
 .footer{
     text-align:center;
     color:#6b7280;
     padding:30px;
 }
 
-@media(max-width:768px){
+/* =======================
+   MOBILE
+======================= */
+
+@media(max-width:992px){
 
 .navbar{
     flex-direction:column;
     gap:15px;
 }
 
-.menu{
+.nav-links{
     flex-wrap:wrap;
     justify-content:center;
 }
+
+}
+
+@media(max-width:768px){
 
 .kpi{
     grid-template-columns:
     repeat(2,1fr);
 }
 
-.header h1{
-    font-size:30px;
-}
-
 .card .value{
     font-size:24px;
+}
+
+.header h1{
+    font-size:28px;
 }
 
 }
@@ -231,13 +320,13 @@ td{
 <nav class="navbar">
 
 <a href="index.html" class="logo">
-AR-Smart
+AR‑Smart
 </a>
 
-<div class="menu">
+<div class="nav-links">
 
 <a href="dashboard.html">
-📊 Dashboard
+📊 Tổng quan
 </a>
 
 <a href="customers.html">
@@ -252,13 +341,33 @@ AR-Smart
 💰 Thu tiền
 </a>
 
+<div class="dropdown">
+
+<div class="dropdown-btn">
+⚙️ Khác ▾
+</div>
+
+<div class="dropdown-menu">
+
 <a href="promisetopay.html">
-🤝 Promise To Pay
+🤝 Cam kết thanh toán
 </a>
 
-<a href="collectionactivities.html" class="active">
-📞 Activities
+<a href="collectionactivities.html">
+📞 Hoạt động thu hồi
 </a>
+
+<a href="creditrequest.html">
+💳 Yêu cầu tín dụng
+</a>
+
+<a href="agingreport.html">
+📈 Báo cáo tuổi nợ
+</a>
+
+</div>
+
+</div>
 
 <a href="index.html">
 🏠 Trang chủ
@@ -269,7 +378,11 @@ AR-Smart
 </nav>
 
 <div class="header">
-<h1>📞 Collection Activities</h1>
+
+<h1>
+📞 Hoạt động thu hồi
+</h1>
+
 </div>
 
 <div class="container">
@@ -278,22 +391,22 @@ AR-Smart
 
 <div class="card total">
 <h3>Tổng hoạt động</h3>
-<div class="value" id="totalActivities">0</div>
+<div class="value">24</div>
 </div>
 
 <div class="card calls">
-<h3>Calls</h3>
-<div class="value" id="callCount">0</div>
+<h3>Cuộc gọi</h3>
+<div class="value">10</div>
 </div>
 
 <div class="card emails">
-<h3>Emails</h3>
-<div class="value" id="emailCount">0</div>
+<h3>Email</h3>
+<div class="value">8</div>
 </div>
 
-<div class="card ptp">
-<h3>Promise To Pay</h3>
-<div class="value" id="ptpCount">0</div>
+<div class="card commitments">
+<h3>Cam kết thanh toán</h3>
+<div class="value">6</div>
 </div>
 
 </div>
@@ -302,22 +415,24 @@ AR-Smart
 id="searchInput"
 class="search"
 type="text"
-placeholder="Tìm Customer hoặc Activity...">
+placeholder="Tìm khách hàng hoặc hoạt động...">
 
-<div class="table-wrapper">
+<div class="table-card">
 
 <div class="table-container">
 
 <table>
 
 <thead>
+
 <tr>
-<th>Date</th>
-<th>Customer</th>
-<th>Activity</th>
-<th>Result</th>
-<th>Collector</th>
+<th>Ngày</th>
+<th>Khách hàng</th>
+<th>Hoạt động</th>
+<th>Kết quả</th>
+<th>Nhân viên thu hồi</th>
 </tr>
+
 </thead>
 
 <tbody id="activityTable">
@@ -326,48 +441,72 @@ placeholder="Tìm Customer hoặc Activity...">
 <td>11/12/2026</td>
 <td>Vinamilk</td>
 <td>
-<span class="activity call">
-📞 Call
+<span class="badge call">
+📞 Cuộc gọi
 </span>
 </td>
-<td>Confirmed Payment</td>
-<td>Nguyen Van A</td>
+<td>Xác nhận thanh toán ngày 15/12</td>
+<td>Nguyễn Văn A</td>
 </tr>
 
 <tr>
 <td>10/12/2026</td>
 <td>Masan</td>
 <td>
-<span class="activity email">
+<span class="badge email">
 📧 Email
 </span>
 </td>
-<td>No Response</td>
-<td>Nguyen Van B</td>
+<td>Chưa phản hồi</td>
+<td>Nguyễn Văn B</td>
 </tr>
 
 <tr>
 <td>09/12/2026</td>
 <td>Thiên Long</td>
 <td>
-<span class="activity promise">
-🤝 Promise To Pay
+<span class="badge promise">
+🤝 Cam kết thanh toán
 </span>
 </td>
-<td>Commit 20/12/2026</td>
-<td>Nguyen Van C</td>
+<td>Cam kết trả 200 triệu</td>
+<td>Nguyễn Văn C</td>
 </tr>
 
 <tr>
 <td>08/12/2026</td>
 <td>An Phát</td>
 <td>
-<span class="activity visit">
-🏢 Visit
+<span class="badge visit">
+🏢 Gặp trực tiếp
 </span>
 </td>
-<td>Payment Plan Agreed</td>
-<td>Nguyen Van D</td>
+<td>Thống nhất kế hoạch trả nợ</td>
+<td>Nguyễn Văn D</td>
+</tr>
+
+<tr>
+<td>07/12/2026</td>
+<td>Vinamilk</td>
+<td>
+<span class="badge email">
+📧 Email
+</span>
+</td>
+<td>Đã gửi đối chiếu công nợ</td>
+<td>Nguyễn Văn A</td>
+</tr>
+
+<tr>
+<td>06/12/2026</td>
+<td>Masan</td>
+<td>
+<span class="badge call">
+📞 Cuộc gọi
+</span>
+</td>
+<td>Yêu cầu cung cấp lịch thanh toán</td>
+<td>Nguyễn Văn B</td>
 </tr>
 
 </tbody>
@@ -380,79 +519,17 @@ placeholder="Tìm Customer hoặc Activity...">
 
 </div>
 
-<footer class="footer">
+<div class="footer">
 
-AR-Smart MVP v0.3
+AR‑Smart v1.0 MVP
 
 <br><br>
 
 Powered by Google Sheets + Apps Script + Vercel
 
-</footer>
+</div>
 
 <script>
-
-const activities = [
-
-{
-date:"11/12/2026",
-customer:"Vinamilk",
-activity:"Call",
-result:"Confirmed Payment",
-collector:"Nguyen Van A"
-},
-
-{
-date:"10/12/2026",
-customer:"Masan",
-activity:"Email",
-result:"No Response",
-collector:"Nguyen Van B"
-},
-
-{
-date:"09/12/2026",
-customer:"Thiên Long",
-activity:"Promise To Pay",
-result:"Commit 20/12/2026",
-collector:"Nguyen Van C"
-},
-
-{
-date:"08/12/2026",
-customer:"An Phát",
-activity:"Visit",
-result:"Payment Plan Agreed",
-collector:"Nguyen Van D"
-}
-
-];
-
-document.getElementById(
-"totalActivities"
-).innerText =
-activities.length;
-
-document.getElementById(
-"callCount"
-).innerText =
-activities.filter(
-x=>x.activity==="Call"
-).length;
-
-document.getElementById(
-"emailCount"
-).innerText =
-activities.filter(
-x=>x.activity==="Email"
-).length;
-
-document.getElementById(
-"ptpCount"
-).innerText =
-activities.filter(
-x=>x.activity==="Promise To Pay"
-).length;
 
 document
 .getElementById(
@@ -476,7 +553,6 @@ const text =
 row.innerText.toLowerCase();
 
 row.style.display =
-
 text.includes(keyword)
 ?
 ""
