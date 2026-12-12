@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR-Smart | Promise To Pay</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#f3f4f6;
+    color:#1f2937;
+}
+
+.navbar{
+    background:#111827;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 30px;
+}
+
+.logo{
+    color:#60a5fa;
+    text-decoration:none;
+    font-size:24px;
+    font-weight:700;
+}
+
+.menu{
+    display:flex;
+    gap:25px;
+}
+
+.menu a{
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.menu a:hover{
+    color:#60a5fa;
+}
+
+.active{
+    color:#60a5fa !important;
+}
+
+.header{
+    background:#2563eb;
+    color:white;
+    padding:30px;
+}
+
+.header h1{
+    font-size:40px;
+}
+
+.container{
+    width:min(1400px,95%);
+    margin:auto;
+    padding:25px 0;
+}
+
+.kpi{
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:22px;
+    border-radius:16px;
+    box-shadow:
+    0 4px 20px rgba(0,0,0,.08);
+}
+
+.card h3{
+    color:#6b7280;
+    font-size:14px;
+    margin-bottom:12px;
+}
+
+.card .value{
+    font-size:32px;
+    font-weight:700;
+}
+
+.total{
+    border-left:6px solid #8b5cf6;
+}
+
+.pending{
+    border-left:6px solid #f59e0b;
+}
+
+.kept{
+    border-left:6px solid #10b981;
+}
+
+.broken{
+    border-left:6px solid #ef4444;
+}
+
+.search{
+    width:100%;
+    padding:14px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    margin-bottom:20px;
+    font-size:15px;
+}
+
+.table-wrapper{
+    background:white;
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:
+    0 4px 20px rgba(0,0,0,.08);
+}
+
+.table-container{
+    width:100%;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    min-width:1100px;
+    border-collapse:collapse;
+}
+
+thead{
+    background:#eef4ff;
+}
+
+th{
+    text-align:left;
+    padding:15px;
+}
+
+td{
+    padding:15px;
+    border-top:1px solid #eee;
+}
+
+.status{
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.status-pending{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.status-kept{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.status-broken{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.footer{
+    text-align:center;
+    color:#6b7280;
+    padding:30px;
+}
+
+@media(max-width:768px){
+
+.navbar{
+    flex-direction:column;
+    gap:15px;
+}
+
+.menu{
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.kpi{
+    grid-template-columns:
+    repeat(2,1fr);
+}
+
+.header h1{
+    font-size:30px;
+}
+
+.card .value{
+    font-size:24px;
+}
+
+}
+
+@media(max-width:480px){
+
+.kpi{
+    grid-template-columns:1fr;
+}
+
+}
+
+</style>
+
+</head>
+<body>
+
+<nav class="navbar">
+
+<a href="index.html" class="logo">
+AR-Smart
+</a>
+
+<div class="menu">
+
+<a href="dashboard.html">
+📊 Dashboard
+</a>
+
+<a href="customers.html">
+👥 Khách hàng
+</a>
+
+<a href="invoices.html">
+📄 Hóa đơn
+</a>
+
+<a href="collections.html">
+💰 Thu tiền
+</a>
+
+<a href="promisetopay.html" class="active">
+🤝 Promise To Pay
+</a>
+
+<a href="index.html">
+🏠 Trang chủ
+</a>
+
+</div>
+
+</nav>
+
+<div class="header">
+<h1>🤝 Promise To Pay</h1>
+</div>
+
+<div class="container">
+
+<div class="kpi">
+
+<div class="card total">
+<h3>Tổng PTP</h3>
+<div class="value" id="totalPTP">0</div>
+</div>
+
+<div class="card pending">
+<h3>Pending</h3>
+<div class="value" id="pendingPTP">0</div>
+</div>
+
+<div class="card kept">
+<h3>Kept</h3>
+<div class="value" id="keptPTP">0</div>
+</div>
+
+<div class="card broken">
+<h3>Broken</h3>
+<div class="value" id="brokenPTP">0</div>
+</div>
+
+</div>
+
+<input
+id="searchInput"
+class="search"
+type="text"
+placeholder="Tìm Customer hoặc Reference No...">
+
+<div class="table-wrapper">
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+<th>Reference No</th>
+<th>Customer</th>
+<th>Amount</th>
+<th>Promise Date</th>
+<th>Status</th>
+<th>Collector</th>
+</tr>
+</thead>
+
+<tbody id="ptpTable">
+
+<tr>
+<td>PTP24001</td>
+<td>Vinamilk</td>
+<td>500,000,000</td>
+<td>20/12/2026</td>
+<td>
+<span class="status status-pending">
+Pending
+</span>
+</td>
+<td>Nguyen Van A</td>
+</tr>
+
+<tr>
+<td>PTP24002</td>
+<td>Masan</td>
+<td>300,000,000</td>
+<td>18/12/2026</td>
+<td>
+<span class="status status-broken">
+Broken
+</span>
+</td>
+<td>Nguyen Van B</td>
+</tr>
+
+<tr>
+<td>PTP24003</td>
+<td>Thiên Long</td>
+<td>200,000,000</td>
+<td>25/12/2026</td>
+<td>
+<span class="status status-kept">
+Kept
+</span>
+</td>
+<td>Nguyen Van C</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<footer class="footer">
+
+AR-Smart MVP v0.3
+
+<br><br>
+
+Powered by Google Sheets + Apps Script + Vercel
+
+</footer>
+
+<script>
+
+const ptpData = [
+
+{
+referenceNo:"PTP24001",
+customer:"Vinamilk",
+amount:500000000,
+promiseDate:"20/12/2026",
+status:"Pending",
+collector:"Nguyen Van A"
+},
+
+{
+referenceNo:"PTP24002",
+customer:"Masan",
+amount:300000000,
+promiseDate:"18/12/2026",
+status:"Broken",
+collector:"Nguyen Van B"
+},
+
+{
+referenceNo:"PTP24003",
+customer:"Thiên Long",
+amount:200000000,
+promiseDate:"25/12/2026",
+status:"Kept",
+collector:"Nguyen Van C"
+}
+
+];
+
+document.getElementById(
+"totalPTP"
+).innerText =
+ptpData.length;
+
+document.getElementById(
+"pendingPTP"
+).innerText =
+ptpData.filter(
+x => x.status === "Pending"
+).length;
+
+document.getElementById(
+"keptPTP"
+).innerText =
+ptpData.filter(
+x => x.status === "Kept"
+).length;
+
+document.getElementById(
+"brokenPTP"
+).innerText =
+ptpData.filter(
+x => x.status === "Broken"
+).length;
+
+document
+.getElementById(
+"searchInput"
+)
+.addEventListener(
+"input",
+function(){
+
+const keyword =
+this.value.toLowerCase();
+
+const rows =
+document.querySelectorAll(
+"#ptpTable tr"
+);
+
+rows.forEach(row => {
+
+const text =
+row.innerText.toLowerCase();
+
+row.style.display =
+
+text.includes(keyword)
+?
+""
+:
+"none";
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
