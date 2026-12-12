@@ -126,27 +126,47 @@ body{
     rgba(0,0,0,.15);
 }
 
-.dropdown:hover .dropdown-menu{
-
-    display:block;
+.dropdown {
+  position: relative;
+  display: inline-block;
 }
 
-.dropdown-menu a{
-
-    display:block;
-
-    padding:14px 18px;
-
-    color:#111827;
+.dropdown-btn {
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer; /* Bắt buộc để iOS nhận diện thao tác chạm */
+  padding: 8px 12px;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.dropdown-menu a:hover{
-
-    background:#eff6ff;
-
-    color:#2563eb;
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%; /* Sát ngay dưới nút, không để khoảng hở */
+  left: 0;
+  min-width: 200px;
+  background-color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border-radius: 6px;
+  z-index: 1000;
 }
 
+/* Class kích hoạt mở menu bằng JS */
+.dropdown-menu.show {
+  display: block;
+}
+
+.dropdown-menu a {
+  display: block;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: #333;
+}
+
+.dropdown-menu a:hover {
+  background-color: #f2f2f2;
+}
 .active{
 
     color:#60a5fa !important;
@@ -504,31 +524,16 @@ AR‑Smart
 </a>
 
 <div class="dropdown">
+  <button type="button" class="dropdown-btn" id="otherMenuBtn">
+    ⚙️ Khác ▾
+  </button>
 
-<div class="dropdown-btn">
-⚙️ Khác ▾
-</div>
-
-<div class="dropdown-menu">
-
-<a href="promisetopay.html">
-🤝 Cam kết thanh toán
-</a>
-
-<a href="collectionactivities.html">
-📞 Hoạt động thu hồi
-</a>
-
-<a href="creditrequest.html">
-💳 Yêu cầu tín dụng
-</a>
-
-<a href="agingreport.html">
-📈 Báo cáo tuổi nợ
-</a>
-
-</div>
-
+  <div class="dropdown-menu" id="otherMenu">
+    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+  </div>
 </div>
 
 <a href="index.html" class="active">
@@ -750,6 +755,24 @@ placeholder="Mô tả nhu cầu của bạn"></textarea>
 © 2026 AR‑Smart | Quản lý nợ thông minh - Quản trị dòng tiền hiệu quả
 
 </footer>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const btn = document.getElementById("otherMenuBtn");
+  const menu = document.getElementById("otherMenu");
 
+  // Bấm vào nút "Khác" để bật/tắt menu
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation(); // Ngăn sự kiện lan ra document làm menu tự đóng ngay
+    menu.classList.toggle("show");
+  });
+
+  // Bấm ra ngoài vùng dropdown thì tự động đóng menu
+  document.addEventListener("click", function (e) {
+    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+      menu.classList.remove("show");
+    }
+  });
+});    
+</script>    
 </body>
 </html>
