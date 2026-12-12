@@ -66,37 +66,6 @@ body{
     background:#f4f6fa;
 }
 
-<nav class="navbar">
-
-    <a href="index.html" class="logo">
-        AR-Smart
-    </a>
-
-    <div class="menu">
-
-        <a href="dashboard.html" class="active">
-            📊 Dashboard
-        </a>
-
-        <a href="customers.html">
-            👥 Khách hàng
-        </a>
-
-        <a href="invoices.html">
-            📄 Hóa đơn
-        </a>
-
-        <a href="collections.html">
-            💰 Thu tiền
-        </a>
-
-        <a href="index.html">
-            🏠 Trang chủ
-        </a>
-
-    </div>
-
-</nav>    
     
 <nav class="navbar">
 
@@ -143,10 +112,42 @@ body{
 }
 
 body{
-    font-family:Segoe UI,sans-serif;
+    font-family:Segoe UI,sans-serif;<nav class="navbar">
+
+    <a href="index.html" class="logo">
+        AR-Smart
+    </a>
+
+    <div class="menu">
+
+        <a href="dashboard.html" class="active">
+            📊 Dashboard
+        </a>
+
+        <a href="customers.html">
+            👥 Khách hàng
+        </a>
+
+        <a href="invoices.html">
+            📄 Hóa đơn
+        </a>
+
+        <a href="collections.html">
+            💰 Thu tiền
+        </a>
+
+        <a href="index.html">
+            🏠 Trang chủ
+        </a>
+
+    </div>
+
+</nav>    
+
     background:#f3f4f6;
 }
 
+    
 .navbar{
     background:#111827;
     display:flex;
@@ -437,31 +438,30 @@ td{
 
 <div class="container">
 
-    <div class="kpis">
-    <div class="kpis">
+   <div class="kpis-aging">
 
-    <div class="card">
+    <div class="aging-card">
         <h3>🟢 Current</h3>
-        <div class="value" id="currentAR">0</div>
+        <div id="currentAR">0</div>
     </div>
 
-    <div class="card">
+    <div class="aging-card">
         <h3>🟡 1-30 Days</h3>
-        <div class="value" id="bucket30">0</div>
+        <div id="bucket30">0</div>
     </div>
 
-    <div class="card">
+    <div class="aging-card">
         <h3>🟠 31-60 Days</h3>
-        <div class="value" id="bucket60">0</div>
+        <div id="bucket60">0</div>
     </div>
 
-    <div class="card">
+    <div class="aging-card">
         <h3>🔴 60+ Days</h3>
-        <div class="value" id="bucket90">0</div>
+        <div id="bucket90">0</div>
     </div>
 
-</div>
-        <div class="card">
+</div>        
+    <div class="card">
             <h3>Tổng hóa đơn</h3>
             <div class="value" id="invoiceCount">0</div>
         </div>
@@ -487,6 +487,7 @@ td{
 
 <div class="section">
 
+    
 <h2>
 🏆 Top khách hàng nợ cao
 </h2>
