@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>AR-Smart | Credit Requests</title>
+<title>AR‑Smart | Yêu cầu tín dụng</title>
 
 <style>
 
@@ -20,39 +20,92 @@ body{
     color:#1f2937;
 }
 
+/* =======================
+   NAVBAR
+======================= */
+
 .navbar{
     background:#111827;
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:15px 30px;
+    padding:16px 35px;
+    position:sticky;
+    top:0;
+    z-index:1000;
 }
 
 .logo{
     color:#60a5fa;
     text-decoration:none;
-    font-size:24px;
+    font-size:26px;
     font-weight:700;
 }
 
-.menu{
+.nav-links{
     display:flex;
-    gap:25px;
+    align-items:center;
+    gap:28px;
 }
 
-.menu a{
+.nav-links a{
     color:white;
     text-decoration:none;
     font-weight:600;
 }
 
-.menu a:hover{
+.nav-links a:hover{
     color:#60a5fa;
 }
 
 .active{
     color:#60a5fa !important;
 }
+
+.dropdown{
+    position:relative;
+}
+
+.dropdown-btn{
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.dropdown-btn:hover{
+    color:#60a5fa;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:40px;
+    left:0;
+    min-width:240px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.dropdown:hover .dropdown-menu{
+    display:block;
+}
+
+.dropdown-menu a{
+    display:block;
+    color:#111827;
+    padding:14px 18px;
+}
+
+.dropdown-menu a:hover{
+    background:#eef4ff;
+    color:#2563eb;
+}
+
+/* =======================
+   HEADER
+======================= */
 
 .header{
     background:#2563eb;
@@ -64,11 +117,19 @@ body{
     font-size:40px;
 }
 
+/* =======================
+   CONTAINER
+======================= */
+
 .container{
     width:min(1400px,95%);
     margin:auto;
     padding:25px 0;
 }
+
+/* =======================
+   KPI
+======================= */
 
 .kpi{
     display:grid;
@@ -81,7 +142,7 @@ body{
 .card{
     background:white;
     padding:22px;
-    border-radius:16px;
+    border-radius:18px;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
 }
@@ -113,31 +174,39 @@ body{
     border-left:6px solid #ef4444;
 }
 
+/* =======================
+   SEARCH
+======================= */
+
 .search{
     width:100%;
     padding:14px;
     border-radius:10px;
-    border:1px solid #ddd;
+    border:1px solid #d1d5db;
     margin-bottom:20px;
     font-size:15px;
 }
 
-.table-wrapper{
+/* =======================
+   TABLE
+======================= */
+
+.table-card{
     background:white;
-    border-radius:16px;
+    border-radius:18px;
     overflow:hidden;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
 }
 
 .table-container{
-    overflow-x:auto;
     width:100%;
+    overflow-x:auto;
 }
 
 table{
     width:100%;
-    min-width:1200px;
+    min-width:1300px;
     border-collapse:collapse;
 }
 
@@ -155,11 +224,19 @@ td{
     border-top:1px solid #eee;
 }
 
+tr:hover{
+    background:#f9fafb;
+}
+
+/* =======================
+   STATUS
+======================= */
+
 .status{
     padding:6px 14px;
     border-radius:20px;
     font-size:12px;
-    font-weight:600;
+    font-weight:700;
 }
 
 .status-pending{
@@ -177,35 +254,47 @@ td{
     color:#991b1b;
 }
 
+/* =======================
+   FOOTER
+======================= */
+
 .footer{
     text-align:center;
     color:#6b7280;
     padding:30px;
 }
 
-@media(max-width:768px){
+/* =======================
+   MOBILE
+======================= */
+
+@media(max-width:992px){
 
 .navbar{
     flex-direction:column;
     gap:15px;
 }
 
-.menu{
+.nav-links{
     flex-wrap:wrap;
     justify-content:center;
 }
+
+}
+
+@media(max-width:768px){
 
 .kpi{
     grid-template-columns:
     repeat(2,1fr);
 }
 
-.header h1{
-    font-size:30px;
-}
-
 .card .value{
     font-size:24px;
+}
+
+.header h1{
+    font-size:28px;
 }
 
 }
@@ -226,13 +315,13 @@ td{
 <nav class="navbar">
 
 <a href="index.html" class="logo">
-AR-Smart
+AR‑Smart
 </a>
 
-<div class="menu">
+<div class="nav-links">
 
 <a href="dashboard.html">
-📊 Dashboard
+📊 Tổng quan
 </a>
 
 <a href="customers.html">
@@ -247,17 +336,33 @@ AR-Smart
 💰 Thu tiền
 </a>
 
+<div class="dropdown">
+
+<div class="dropdown-btn">
+⚙️ Khác ▾
+</div>
+
+<div class="dropdown-menu">
+
 <a href="promisetopay.html">
-🤝 Promise To Pay
+🤝 Cam kết thanh toán
 </a>
 
 <a href="collectionactivities.html">
-📞 Activities
+📞 Hoạt động thu hồi
 </a>
 
-<a href="creditrequest.html" class="active">
-💳 Credit Request
+<a href="creditrequest.html">
+💳 Yêu cầu tín dụng
 </a>
+
+<a href="agingreport.html">
+📈 Báo cáo tuổi nợ
+</a>
+
+</div>
+
+</div>
 
 <a href="index.html">
 🏠 Trang chủ
@@ -268,7 +373,11 @@ AR-Smart
 </nav>
 
 <div class="header">
-<h1>💳 Credit Requests</h1>
+
+<h1>
+💳 Yêu cầu tín dụng
+</h1>
+
 </div>
 
 <div class="container">
@@ -277,22 +386,22 @@ AR-Smart
 
 <div class="card total">
 <h3>Tổng yêu cầu</h3>
-<div class="value" id="totalRequests">0</div>
+<div class="value">12</div>
 </div>
 
 <div class="card pending">
-<h3>Pending</h3>
-<div class="value" id="pendingRequests">0</div>
+<h3>Đang chờ phê duyệt</h3>
+<div class="value">4</div>
 </div>
 
 <div class="card approved">
-<h3>Approved</h3>
-<div class="value" id="approvedRequests">0</div>
+<h3>Đã phê duyệt</h3>
+<div class="value">6</div>
 </div>
 
 <div class="card rejected">
-<h3>Rejected</h3>
-<div class="value" id="rejectedRequests">0</div>
+<h3>Từ chối</h3>
+<div class="value">2</div>
 </div>
 
 </div>
@@ -301,42 +410,44 @@ AR-Smart
 id="searchInput"
 class="search"
 type="text"
-placeholder="Tìm Customer hoặc Request No...">
+placeholder="Tìm mã yêu cầu hoặc khách hàng...">
 
-<div class="table-wrapper">
+<div class="table-card">
 
 <div class="table-container">
 
 <table>
 
 <thead>
+
 <tr>
-<th>Request No</th>
-<th>Customer</th>
-<th>Current Limit</th>
-<th>Requested Limit</th>
-<th>Reason</th>
-<th>Status</th>
-<th>Request Date</th>
-<th>Approver</th>
+<th>Mã yêu cầu</th>
+<th>Khách hàng</th>
+<th>Hạn mức hiện tại</th>
+<th>Hạn mức đề nghị</th>
+<th>Lý do</th>
+<th>Trạng thái</th>
+<th>Ngày yêu cầu</th>
+<th>Người phê duyệt</th>
 </tr>
+
 </thead>
 
-<tbody id="requestTable">
+<tbody id="creditTable">
 
 <tr>
 <td>CR24001</td>
 <td>Vinamilk</td>
 <td>1,000,000,000</td>
 <td>2,000,000,000</td>
-<td>Tăng doanh số Q4</td>
+<td>Tăng doanh số quý IV</td>
 <td>
 <span class="status status-pending">
-Pending
+Đang chờ
 </span>
 </td>
 <td>10/12/2026</td>
-<td>Nguyen Van A</td>
+<td>-</td>
 </tr>
 
 <tr>
@@ -347,11 +458,11 @@ Pending
 <td>Mở rộng hợp tác</td>
 <td>
 <span class="status status-approved">
-Approved
+Đã duyệt
 </span>
 </td>
 <td>08/12/2026</td>
-<td>Nguyen Van B</td>
+<td>Nguyễn Văn B</td>
 </tr>
 
 <tr>
@@ -359,14 +470,29 @@ Approved
 <td>Thiên Long</td>
 <td>800,000,000</td>
 <td>1,200,000,000</td>
-<td>Dự án mới</td>
+<td>Dự án khách hàng mới</td>
 <td>
 <span class="status status-rejected">
-Rejected
+Từ chối
 </span>
 </td>
 <td>05/12/2026</td>
-<td>Nguyen Van C</td>
+<td>Nguyễn Văn C</td>
+</tr>
+
+<tr>
+<td>CR24004</td>
+<td>An Phát</td>
+<td>600,000,000</td>
+<td>900,000,000</td>
+<td>Bổ sung vốn lưu động</td>
+<td>
+<span class="status status-approved">
+Đã duyệt
+</span>
+</td>
+<td>03/12/2026</td>
+<td>Nguyễn Văn A</td>
 </tr>
 
 </tbody>
@@ -379,65 +505,17 @@ Rejected
 
 </div>
 
-<footer class="footer">
+<div class="footer">
 
-AR-Smart MVP v0.3
+AR‑Smart v1.0 MVP
 
 <br><br>
 
 Powered by Google Sheets + Apps Script + Vercel
 
-</footer>
+</div>
 
 <script>
-
-const requests = [
-
-{
-requestNo:"CR24001",
-customer:"Vinamilk",
-status:"Pending"
-},
-
-{
-requestNo:"CR24002",
-customer:"Masan",
-status:"Approved"
-},
-
-{
-requestNo:"CR24003",
-customer:"Thiên Long",
-status:"Rejected"
-}
-
-];
-
-document.getElementById(
-"totalRequests"
-).innerText =
-requests.length;
-
-document.getElementById(
-"pendingRequests"
-).innerText =
-requests.filter(
-x=>x.status==="Pending"
-).length;
-
-document.getElementById(
-"approvedRequests"
-).innerText =
-requests.filter(
-x=>x.status==="Approved"
-).length;
-
-document.getElementById(
-"rejectedRequests"
-).innerText =
-requests.filter(
-x=>x.status==="Rejected"
-).length;
 
 document
 .getElementById(
@@ -452,7 +530,7 @@ this.value.toLowerCase();
 
 const rows =
 document.querySelectorAll(
-"#requestTable tr"
+"#creditTable tr"
 );
 
 rows.forEach(row=>{
