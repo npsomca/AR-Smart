@@ -677,7 +677,19 @@ function renderTable(data){
             </td>
 
             <td>
+
+            <a
+            href="customer-detail.html?id=${customer.customerId}"
+            style="
+            color:#2563eb;
+            font-weight:600;
+            text-decoration:none;
+            ">
+
             ${customer.customerName}
+
+            </a>
+
             </td>
 
             <td>
@@ -718,7 +730,6 @@ function renderTable(data){
     });
 
 }
-
 document
 .getElementById(
 "searchInput"
