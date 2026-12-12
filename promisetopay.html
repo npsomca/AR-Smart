@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AR-Smart | Promise To Pay</title>
+
+<title>AR‑Smart | Cam kết thanh toán</title>
 
 <style>
 
@@ -19,39 +20,92 @@ body{
     color:#1f2937;
 }
 
+/* =======================
+   NAVBAR
+======================= */
+
 .navbar{
     background:#111827;
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:15px 30px;
+    padding:16px 35px;
+    position:sticky;
+    top:0;
+    z-index:1000;
 }
 
 .logo{
     color:#60a5fa;
     text-decoration:none;
-    font-size:24px;
+    font-size:26px;
     font-weight:700;
 }
 
-.menu{
+.nav-links{
     display:flex;
-    gap:25px;
+    align-items:center;
+    gap:28px;
 }
 
-.menu a{
+.nav-links a{
     color:white;
     text-decoration:none;
     font-weight:600;
 }
 
-.menu a:hover{
+.nav-links a:hover{
     color:#60a5fa;
 }
 
 .active{
     color:#60a5fa !important;
 }
+
+.dropdown{
+    position:relative;
+}
+
+.dropdown-btn{
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.dropdown-btn:hover{
+    color:#60a5fa;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:40px;
+    left:0;
+    min-width:240px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.dropdown:hover .dropdown-menu{
+    display:block;
+}
+
+.dropdown-menu a{
+    display:block;
+    color:#111827;
+    padding:14px 18px;
+}
+
+.dropdown-menu a:hover{
+    background:#eef4ff;
+    color:#2563eb;
+}
+
+/* =======================
+   HEADER
+======================= */
 
 .header{
     background:#2563eb;
@@ -63,11 +117,19 @@ body{
     font-size:40px;
 }
 
+/* =======================
+   LAYOUT
+======================= */
+
 .container{
     width:min(1400px,95%);
     margin:auto;
     padding:25px 0;
 }
+
+/* =======================
+   KPI
+======================= */
 
 .kpi{
     display:grid;
@@ -80,7 +142,7 @@ body{
 .card{
     background:white;
     padding:22px;
-    border-radius:16px;
+    border-radius:18px;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
 }
@@ -112,26 +174,34 @@ body{
     border-left:6px solid #ef4444;
 }
 
+/* =======================
+   SEARCH
+======================= */
+
 .search{
     width:100%;
     padding:14px;
     border-radius:10px;
-    border:1px solid #ddd;
+    border:1px solid #d1d5db;
     margin-bottom:20px;
     font-size:15px;
 }
 
-.table-wrapper{
+/* =======================
+   TABLE
+======================= */
+
+.table-card{
     background:white;
-    border-radius:16px;
+    border-radius:18px;
     overflow:hidden;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
 }
 
 .table-container{
-    width:100%;
     overflow-x:auto;
+    width:100%;
 }
 
 table{
@@ -154,11 +224,19 @@ td{
     border-top:1px solid #eee;
 }
 
+tr:hover{
+    background:#f9fafb;
+}
+
+/* =======================
+   STATUS
+======================= */
+
 .status{
     padding:6px 14px;
     border-radius:20px;
     font-size:12px;
-    font-weight:600;
+    font-weight:700;
 }
 
 .status-pending{
@@ -176,35 +254,47 @@ td{
     color:#991b1b;
 }
 
+/* =======================
+   FOOTER
+======================= */
+
 .footer{
     text-align:center;
     color:#6b7280;
     padding:30px;
 }
 
-@media(max-width:768px){
+/* =======================
+   MOBILE
+======================= */
+
+@media(max-width:992px){
 
 .navbar{
     flex-direction:column;
     gap:15px;
 }
 
-.menu{
+.nav-links{
     flex-wrap:wrap;
     justify-content:center;
 }
+
+}
+
+@media(max-width:768px){
 
 .kpi{
     grid-template-columns:
     repeat(2,1fr);
 }
 
-.header h1{
-    font-size:30px;
-}
-
 .card .value{
     font-size:24px;
+}
+
+.header h1{
+    font-size:28px;
 }
 
 }
@@ -220,18 +310,19 @@ td{
 </style>
 
 </head>
+
 <body>
 
 <nav class="navbar">
 
 <a href="index.html" class="logo">
-AR-Smart
+AR‑Smart
 </a>
 
-<div class="menu">
+<div class="nav-links">
 
 <a href="dashboard.html">
-📊 Dashboard
+📊 Tổng quan
 </a>
 
 <a href="customers.html">
@@ -246,9 +337,33 @@ AR-Smart
 💰 Thu tiền
 </a>
 
-<a href="promisetopay.html" class="active">
-🤝 Promise To Pay
+<div class="dropdown">
+
+<div class="dropdown-btn">
+⚙️ Khác ▾
+</div>
+
+<div class="dropdown-menu">
+
+<a href="promisetopay.html">
+🤝 Cam kết thanh toán
 </a>
+
+<a href="collectionactivities.html">
+📞 Hoạt động thu hồi
+</a>
+
+<a href="creditrequest.html">
+💳 Yêu cầu tín dụng
+</a>
+
+<a href="agingreport.html">
+📈 Báo cáo tuổi nợ
+</a>
+
+</div>
+
+</div>
 
 <a href="index.html">
 🏠 Trang chủ
@@ -259,7 +374,11 @@ AR-Smart
 </nav>
 
 <div class="header">
-<h1>🤝 Promise To Pay</h1>
+
+<h1>
+🤝 Cam kết thanh toán
+</h1>
+
 </div>
 
 <div class="container">
@@ -267,23 +386,23 @@ AR-Smart
 <div class="kpi">
 
 <div class="card total">
-<h3>Tổng PTP</h3>
-<div class="value" id="totalPTP">0</div>
+<h3>Tổng cam kết</h3>
+<div class="value" id="totalPTP">3</div>
 </div>
 
 <div class="card pending">
-<h3>Pending</h3>
-<div class="value" id="pendingPTP">0</div>
+<h3>Đang chờ</h3>
+<div class="value" id="pendingPTP">1</div>
 </div>
 
 <div class="card kept">
-<h3>Kept</h3>
-<div class="value" id="keptPTP">0</div>
+<h3>Đã thực hiện</h3>
+<div class="value" id="keptPTP">1</div>
 </div>
 
 <div class="card broken">
-<h3>Broken</h3>
-<div class="value" id="brokenPTP">0</div>
+<h3>Thất hứa</h3>
+<div class="value" id="brokenPTP">1</div>
 </div>
 
 </div>
@@ -292,23 +411,25 @@ AR-Smart
 id="searchInput"
 class="search"
 type="text"
-placeholder="Tìm Customer hoặc Reference No...">
+placeholder="Tìm khách hàng hoặc mã cam kết...">
 
-<div class="table-wrapper">
+<div class="table-card">
 
 <div class="table-container">
 
 <table>
 
 <thead>
+
 <tr>
-<th>Reference No</th>
-<th>Customer</th>
-<th>Amount</th>
-<th>Promise Date</th>
-<th>Status</th>
-<th>Collector</th>
+<th>Mã cam kết</th>
+<th>Khách hàng</th>
+<th>Số tiền</th>
+<th>Ngày cam kết</th>
+<th>Trạng thái</th>
+<th>Nhân viên thu hồi</th>
 </tr>
+
 </thead>
 
 <tbody id="ptpTable">
@@ -320,10 +441,10 @@ placeholder="Tìm Customer hoặc Reference No...">
 <td>20/12/2026</td>
 <td>
 <span class="status status-pending">
-Pending
+Đang chờ
 </span>
 </td>
-<td>Nguyen Van A</td>
+<td>Nguyễn Văn A</td>
 </tr>
 
 <tr>
@@ -333,10 +454,10 @@ Pending
 <td>18/12/2026</td>
 <td>
 <span class="status status-broken">
-Broken
+Thất hứa
 </span>
 </td>
-<td>Nguyen Van B</td>
+<td>Nguyễn Văn B</td>
 </tr>
 
 <tr>
@@ -346,10 +467,10 @@ Broken
 <td>25/12/2026</td>
 <td>
 <span class="status status-kept">
-Kept
+Đã thực hiện
 </span>
 </td>
-<td>Nguyen Van C</td>
+<td>Nguyễn Văn C</td>
 </tr>
 
 </tbody>
@@ -362,74 +483,17 @@ Kept
 
 </div>
 
-<footer class="footer">
+<div class="footer">
 
-AR-Smart MVP v0.3
+AR‑Smart v1.0 MVP
 
 <br><br>
 
 Powered by Google Sheets + Apps Script + Vercel
 
-</footer>
+</div>
 
 <script>
-
-const ptpData = [
-
-{
-referenceNo:"PTP24001",
-customer:"Vinamilk",
-amount:500000000,
-promiseDate:"20/12/2026",
-status:"Pending",
-collector:"Nguyen Van A"
-},
-
-{
-referenceNo:"PTP24002",
-customer:"Masan",
-amount:300000000,
-promiseDate:"18/12/2026",
-status:"Broken",
-collector:"Nguyen Van B"
-},
-
-{
-referenceNo:"PTP24003",
-customer:"Thiên Long",
-amount:200000000,
-promiseDate:"25/12/2026",
-status:"Kept",
-collector:"Nguyen Van C"
-}
-
-];
-
-document.getElementById(
-"totalPTP"
-).innerText =
-ptpData.length;
-
-document.getElementById(
-"pendingPTP"
-).innerText =
-ptpData.filter(
-x => x.status === "Pending"
-).length;
-
-document.getElementById(
-"keptPTP"
-).innerText =
-ptpData.filter(
-x => x.status === "Kept"
-).length;
-
-document.getElementById(
-"brokenPTP"
-).innerText =
-ptpData.filter(
-x => x.status === "Broken"
-).length;
 
 document
 .getElementById(
@@ -447,7 +511,7 @@ document.querySelectorAll(
 "#ptpTable tr"
 );
 
-rows.forEach(row => {
+rows.forEach(row=>{
 
 const text =
 row.innerText.toLowerCase();
