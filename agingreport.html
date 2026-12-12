@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>AR-Smart | Aging Report</title>
+<title>AR‑Smart | Báo cáo tuổi nợ</title>
 
 <style>
 
@@ -20,39 +20,92 @@ body{
     color:#1f2937;
 }
 
+/* =======================
+   NAVBAR
+======================= */
+
 .navbar{
     background:#111827;
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:15px 30px;
+    padding:16px 35px;
+    position:sticky;
+    top:0;
+    z-index:1000;
 }
 
 .logo{
     color:#60a5fa;
     text-decoration:none;
-    font-size:24px;
+    font-size:26px;
     font-weight:700;
 }
 
-.menu{
+.nav-links{
     display:flex;
-    gap:25px;
+    align-items:center;
+    gap:28px;
 }
 
-.menu a{
+.nav-links a{
     color:white;
     text-decoration:none;
     font-weight:600;
 }
 
-.menu a:hover{
+.nav-links a:hover{
     color:#60a5fa;
 }
 
 .active{
     color:#60a5fa !important;
 }
+
+.dropdown{
+    position:relative;
+}
+
+.dropdown-btn{
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.dropdown-btn:hover{
+    color:#60a5fa;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:40px;
+    left:0;
+    min-width:240px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.dropdown:hover .dropdown-menu{
+    display:block;
+}
+
+.dropdown-menu a{
+    display:block;
+    color:#111827;
+    padding:14px 18px;
+}
+
+.dropdown-menu a:hover{
+    background:#eef4ff;
+    color:#2563eb;
+}
+
+/* =======================
+   HEADER
+======================= */
 
 .header{
     background:#2563eb;
@@ -64,11 +117,19 @@ body{
     font-size:40px;
 }
 
+/* =======================
+   CONTAINER
+======================= */
+
 .container{
     width:min(1400px,95%);
     margin:auto;
     padding:25px 0;
 }
+
+/* =======================
+   KPI
+======================= */
 
 .kpi{
     display:grid;
@@ -81,7 +142,7 @@ body{
 .card{
     background:white;
     padding:22px;
-    border-radius:16px;
+    border-radius:18px;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
 }
@@ -117,18 +178,26 @@ body{
     border-left:6px solid #ef4444;
 }
 
+/* =======================
+   SEARCH
+======================= */
+
 .search{
     width:100%;
     padding:14px;
     border-radius:10px;
-    border:1px solid #ddd;
+    border:1px solid #d1d5db;
     margin-bottom:20px;
     font-size:15px;
 }
 
-.table-wrapper{
+/* =======================
+   TABLE
+======================= */
+
+.table-card{
     background:white;
-    border-radius:16px;
+    border-radius:18px;
     overflow:hidden;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
@@ -159,25 +228,41 @@ td{
     border-top:1px solid #eee;
 }
 
-.red{
-    color:#dc2626;
+tr:hover{
+    background:#f9fafb;
+}
+
+/* =======================
+   COLORS
+======================= */
+
+.current-text{
+    color:#16a34a;
     font-weight:700;
 }
 
-.orange{
-    color:#ea580c;
-    font-weight:700;
-}
-
-.yellow{
+.day30-text{
     color:#ca8a04;
     font-weight:700;
 }
 
-.green{
-    color:#16a34a;
+.day60-text{
+    color:#ea580c;
     font-weight:700;
 }
+
+.day90-text{
+    color:#dc2626;
+    font-weight:700;
+}
+
+.total-text{
+    font-weight:700;
+}
+
+/* =======================
+   FOOTER
+======================= */
 
 .footer{
     text-align:center;
@@ -185,29 +270,37 @@ td{
     padding:30px;
 }
 
-@media(max-width:768px){
+/* =======================
+   MOBILE
+======================= */
+
+@media(max-width:992px){
 
 .navbar{
     flex-direction:column;
     gap:15px;
 }
 
-.menu{
+.nav-links{
     flex-wrap:wrap;
     justify-content:center;
 }
+
+}
+
+@media(max-width:768px){
 
 .kpi{
     grid-template-columns:
     repeat(2,1fr);
 }
 
-.header h1{
-    font-size:30px;
-}
-
 .card .value{
     font-size:24px;
+}
+
+.header h1{
+    font-size:28px;
 }
 
 }
@@ -228,13 +321,13 @@ td{
 <nav class="navbar">
 
 <a href="index.html" class="logo">
-AR-Smart
+AR‑Smart
 </a>
 
-<div class="menu">
+<div class="nav-links">
 
 <a href="dashboard.html">
-📊 Dashboard
+📊 Tổng quan
 </a>
 
 <a href="customers.html">
@@ -249,21 +342,33 @@ AR-Smart
 💰 Thu tiền
 </a>
 
+<div class="dropdown">
+
+<div class="dropdown-btn">
+⚙️ Khác ▾
+</div>
+
+<div class="dropdown-menu">
+
 <a href="promisetopay.html">
-🤝 Promise To Pay
+🤝 Cam kết thanh toán
 </a>
 
 <a href="collectionactivities.html">
-📞 Activities
+📞 Hoạt động thu hồi
 </a>
 
 <a href="creditrequest.html">
-💳 Credit Request
+💳 Yêu cầu tín dụng
 </a>
 
-<a href="agingreport.html" class="active">
-📈 Aging Report
+<a href="agingreport.html">
+📈 Báo cáo tuổi nợ
 </a>
+
+</div>
+
+</div>
 
 <a href="index.html">
 🏠 Trang chủ
@@ -274,7 +379,11 @@ AR-Smart
 </nav>
 
 <div class="header">
-<h1>📈 Aging Report</h1>
+
+<h1>
+📈 Báo cáo tuổi nợ
+</h1>
+
 </div>
 
 <div class="container">
@@ -282,28 +391,28 @@ AR-Smart
 <div class="kpi">
 
 <div class="card total">
-<h3>Tổng AR</h3>
-<div class="value" id="totalAR">2.30 Tỷ</div>
+<h3>Tổng công nợ</h3>
+<div class="value">2.30 Tỷ</div>
 </div>
 
 <div class="card current">
-<h3>Current</h3>
-<div class="value" id="currentAR">800 Tr</div>
+<h3>Chưa đến hạn</h3>
+<div class="value">800 Tr</div>
 </div>
 
 <div class="card days30">
-<h3>1-30 Days</h3>
-<div class="value" id="days30">650 Tr</div>
+<h3>1 - 30 ngày</h3>
+<div class="value">650 Tr</div>
 </div>
 
 <div class="card days60">
-<h3>31-60 Days</h3>
-<div class="value" id="days60">500 Tr</div>
+<h3>31 - 60 ngày</h3>
+<div class="value">500 Tr</div>
 </div>
 
 <div class="card days90">
-<h3>60+ Days</h3>
-<div class="value" id="days90">350 Tr</div>
+<h3>Trên 60 ngày</h3>
+<div class="value">350 Tr</div>
 </div>
 
 </div>
@@ -314,7 +423,7 @@ class="search"
 type="text"
 placeholder="Tìm khách hàng...">
 
-<div class="table-wrapper">
+<div class="table-card">
 
 <div class="table-container">
 
@@ -323,12 +432,12 @@ placeholder="Tìm khách hàng...">
 <thead>
 
 <tr>
-<th>Customer</th>
-<th>Current</th>
-<th>1-30 Days</th>
-<th>31-60 Days</th>
-<th>60+ Days</th>
-<th>Total</th>
+<th>Khách hàng</th>
+<th>Chưa đến hạn</th>
+<th>1 - 30 ngày</th>
+<th>31 - 60 ngày</th>
+<th>Trên 60 ngày</th>
+<th>Tổng cộng</th>
 </tr>
 
 </thead>
@@ -337,38 +446,38 @@ placeholder="Tìm khách hàng...">
 
 <tr>
 <td>Vinamilk</td>
-<td class="green">500,000,000</td>
-<td class="yellow">200,000,000</td>
-<td class="orange">100,000,000</td>
-<td class="red">0</td>
-<td>800,000,000</td>
+<td class="current-text">500,000,000</td>
+<td class="day30-text">200,000,000</td>
+<td class="day60-text">100,000,000</td>
+<td class="day90-text">0</td>
+<td class="total-text">800,000,000</td>
 </tr>
 
 <tr>
 <td>Masan</td>
-<td class="green">300,000,000</td>
-<td class="yellow">150,000,000</td>
-<td class="orange">0</td>
-<td class="red">50,000,000</td>
-<td>500,000,000</td>
+<td class="current-text">300,000,000</td>
+<td class="day30-text">150,000,000</td>
+<td class="day60-text">0</td>
+<td class="day90-text">50,000,000</td>
+<td class="total-text">500,000,000</td>
 </tr>
 
 <tr>
 <td>Thiên Long</td>
-<td class="green">0</td>
-<td class="yellow">300,000,000</td>
-<td class="orange">250,000,000</td>
-<td class="red">150,000,000</td>
-<td>700,000,000</td>
+<td class="current-text">0</td>
+<td class="day30-text">300,000,000</td>
+<td class="day60-text">250,000,000</td>
+<td class="day90-text">150,000,000</td>
+<td class="total-text">700,000,000</td>
 </tr>
 
 <tr>
 <td>An Phát</td>
-<td class="green">0</td>
-<td class="yellow">0</td>
-<td class="orange">150,000,000</td>
-<td class="red">150,000,000</td>
-<td>300,000,000</td>
+<td class="current-text">0</td>
+<td class="day30-text">0</td>
+<td class="day60-text">150,000,000</td>
+<td class="day90-text">150,000,000</td>
+<td class="total-text">300,000,000</td>
 </tr>
 
 </tbody>
@@ -381,15 +490,15 @@ placeholder="Tìm khách hàng...">
 
 </div>
 
-<footer class="footer">
+<div class="footer">
 
-AR-Smart MVP v0.3
+AR‑Smart v1.0 MVP
 
 <br><br>
 
 Powered by Google Sheets + Apps Script + Vercel
 
-</footer>
+</div>
 
 <script>
 
