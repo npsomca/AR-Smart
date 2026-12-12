@@ -625,8 +625,20 @@ function renderInvoices(data){
         `<tr>
 
             <td>
-            ${inv.invoiceNo}
-            </td>
+
+<a
+href="invoice-detail.html?id=${inv.invoiceId}"
+style="
+color:#2563eb;
+font-weight:600;
+text-decoration:none;
+">
+
+${inv.invoiceNo}
+
+</a>
+
+</td>
 
             <td>
             ${inv.customerId}
