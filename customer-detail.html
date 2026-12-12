@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AR‑Smart | Chi tiết khách hàng</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#f3f4f6;
+    color:#1f2937;
+}
+
+/* NAVBAR */
+
+.navbar{
+    background:#111827;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 35px;
+    position:sticky;
+    top:0;
+    z-index:1000;
+}
+
+.logo{
+    color:#60a5fa;
+    text-decoration:none;
+    font-size:26px;
+    font-weight:700;
+}
+
+.nav-links{
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.nav-links a{
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.nav-links a:hover{
+    color:#60a5fa;
+}
+
+.dropdown{
+    position:relative;
+}
+
+.dropdown-btn{
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:40px;
+    left:0;
+    min-width:240px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.dropdown:hover .dropdown-menu{
+    display:block;
+}
+
+.dropdown-menu a{
+    display:block;
+    color:#111827;
+    padding:14px 18px;
+}
+
+.dropdown-menu a:hover{
+    background:#eef4ff;
+}
+
+.active{
+    color:#60a5fa !important;
+}
+
+/* HEADER */
+
+.header{
+    background:#2563eb;
+    color:white;
+    padding:35px;
+}
+
+.header h1{
+    font-size:38px;
+}
+
+.header p{
+    margin-top:8px;
+    opacity:.9;
+}
+
+/* CONTAINER */
+
+.container{
+    width:min(1400px,95%);
+    margin:auto;
+    padding:25px 0;
+}
+
+/* KPI */
+
+.kpi{
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:22px;
+    border-radius:18px;
+    box-shadow:
+    0 4px 20px rgba(0,0,0,.08);
+}
+
+.card h3{
+    color:#6b7280;
+    font-size:14px;
+    margin-bottom:12px;
+}
+
+.card .value{
+    font-size:30px;
+    font-weight:700;
+}
+
+.limit{
+    border-left:6px solid #2563eb;
+}
+
+.balance{
+    border-left:6px solid #10b981;
+}
+
+.overdue{
+    border-left:6px solid #ef4444;
+}
+
+.invoices{
+    border-left:6px solid #8b5cf6;
+}
+
+/* PROFILE */
+
+.profile{
+    background:white;
+    border-radius:18px;
+    padding:25px;
+    margin-bottom:25px;
+    box-shadow:
+    0 4px 20px rgba(0,0,0,.08);
+}
+
+.profile-grid{
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.info-item span{
+    color:#6b7280;
+    display:block;
+    margin-bottom:6px;
+    font-size:14px;
+}
+
+.info-item strong{
+    font-size:16px;
+}
+
+/* TABLES */
+
+.section{
+    background:white;
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:25px;
+    box-shadow:
+    0 4px 20px rgba(0,0,0,.08);
+}
+
+.section h2{
+    margin-bottom:20px;
+}
+
+.table-container{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:900px;
+}
+
+thead{
+    background:#eef4ff;
+}
+
+th{
+    text-align:left;
+    padding:14px;
+}
+
+td{
+    padding:14px;
+    border-top:1px solid #eee;
+}
+
+.badge{
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+}
+
+.overdue-status{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.open-status{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.paid-status{
+    background:#dcfce7;
+    color:#166534;
+}
+
+/* FOOTER */
+
+.footer{
+    text-align:center;
+    color:#6b7280;
+    padding:30px;
+}
+
+/* MOBILE */
+
+@media(max-width:992px){
+
+.navbar{
+    flex-direction:column;
+    gap:15px;
+}
+
+.nav-links{
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+}
+
+@media(max-width:768px){
+
+.header h1{
+    font-size:28px;
+}
+
+.card .value{
+    font-size:24px;
+}
+
+}
+
+</style>
+
+</head>
+<body>
+
+<nav class="navbar">
+
+<a href="index.html" class="logo">
+AR‑Smart
+</a>
+
+<div class="nav-links">
+
+<a href="dashboard.html">
+📊 Tổng quan
+</a>
+
+<a href="customers.html" class="active">
+👥 Khách hàng
+</a>
+
+<a href="invoices.html">
+📄 Hóa đơn
+</a>
+
+<a href="collections.html">
+💰 Thu tiền
+</a>
+
+<div class="dropdown">
+
+<div class="dropdown-btn">
+⚙️ Khác ▾
+</div>
+
+<div class="dropdown-menu">
+
+<a href="promisetopay.html">
+🤝 Cam kết thanh toán
+</a>
+
+<a href="collectionactivities.html">
+📞 Hoạt động thu hồi
+</a>
+
+<a href="creditrequest.html">
+💳 Yêu cầu tín dụng
+</a>
+
+<a href="agingreport.html">
+📈 Báo cáo tuổi nợ
+</a>
+
+</div>
+
+</div>
+
+<a href="index.html">
+🏠 Trang chủ
+</a>
+
+</div>
+
+</nav>
+
+<div class="header">
+
+<h1>
+👤 Vinamilk
+</h1>
+
+<p>
+Mã khách hàng: CUS001
+</p>
+
+</div>
+
+<div class="container">
+
+<div class="kpi">
+
+<div class="card limit">
+<h3>Hạn mức tín dụng</h3>
+<div class="value">
+2.0 Tỷ
+</div>
+</div>
+
+<div class="card balance">
+<h3>Dư nợ hiện tại</h3>
+<div class="value">
+800 Tr
+</div>
+</div>
+
+<div class="card overdue">
+<h3>Dư nợ quá hạn</h3>
+<div class="value">
+100 Tr
+</div>
+</div>
+
+<div class="card invoices">
+<h3>Số hóa đơn mở</h3>
+<div class="value">
+5
+</div>
+</div>
+
+</div>
+
+<div class="profile">
+
+<h2>
+📋 Thông tin khách hàng
+</h2>
+
+<div class="profile-grid">
+
+<div class="info-item">
+<span>Tên khách hàng</span>
+<strong>Vinamilk</strong>
+</div>
+
+<div class="info-item">
+<span>Mã số thuế</span>
+<strong>0300588569</strong>
+</div>
+
+<div class="info-item">
+<span>Ngành nghề</span>
+<strong>Hàng tiêu dùng</strong>
+</div>
+
+<div class="info-item">
+<span>Trạng thái</span>
+<strong>Đang hoạt động</strong>
+</div>
+
+<div class="info-item">
+<span>Người phụ trách</span>
+<strong>Nguyễn Văn A</strong>
+</div>
+
+<div class="info-item">
+<span>Điện thoại</span>
+<strong>0901234567</strong>
+</div>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>
+📄 Hóa đơn đang mở
+</h2>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Số hóa đơn</th>
+<th>Ngày hóa đơn</th>
+<th>Hạn thanh toán</th>
+<th>Số tiền</th>
+<th>Dư nợ</th>
+<th>Trạng thái</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td>INV24001</td>
+<td>01/12/2026</td>
+<td>31/12/2026</td>
+<td>300,000,000</td>
+<td>200,000,000</td>
+<td>
+<span class="badge open-status">
+Đang mở
+</span>
+</td>
+</tr>
+
+<tr>
+<td>INV24002</td>
+<td>15/11/2026</td>
+<td>15/12/2026</td>
+<td>250,000,000</td>
+<td>100,000,000</td>
+<td>
+<span class="badge overdue-status">
+Quá hạn
+</span>
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>
+💰 Lịch sử thu tiền
+</h2>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Số phiếu thu</th>
+<th>Ngày thu</th>
+<th>Số tiền</th>
+<th>Phương thức</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td>RC24001</td>
+<td>05/12/2026</td>
+<td>100,000,000</td>
+<td>Chuyển khoản</td>
+</tr>
+
+<tr>
+<td>RC24002</td>
+<td>10/12/2026</td>
+<td>50,000,000</td>
+<td>Chuyển khoản</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>
+📞 Hoạt động thu hồi gần nhất
+</h2>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Ngày</th>
+<th>Hoạt động</th>
+<th>Kết quả</th>
+<th>Nhân viên</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+<td>11/12/2026</td>
+<td>📞 Cuộc gọi</td>
+<td>Xác nhận thanh toán ngày 15/12</td>
+<td>Nguyễn Văn A</td>
+</tr>
+
+<tr>
+<td>09/12/2026</td>
+<td>🤝 Cam kết thanh toán</td>
+<td>Thanh toán 100 triệu</td>
+<td>Nguyễn Văn A</td>
+</tr>
+
+<tr>
+<td>07/12/2026</td>
+<td>📧 Email</td>
+<td>Đã gửi đối chiếu công nợ</td>
+<td>Nguyễn Văn A</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+
+AR‑Smart v1.0 MVP
+
+<br><br>
+
+Powered by Google Sheets + Apps Script + Vercel
+
+</div>
+
+</body>
+</html>
