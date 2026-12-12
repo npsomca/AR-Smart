@@ -20,7 +20,9 @@ body{
     color:#1f2937;
 }
 
-/* NAVBAR */
+/* =======================
+   NAVBAR
+======================= */
 
 .navbar{
     background:#111827;
@@ -62,28 +64,45 @@ body{
 
 .dropdown{
     position:relative;
+    display:inline-block;
 }
 
 .dropdown-btn{
+    background:none;
+    border:none;
+    font:inherit;
     color:white;
     font-weight:600;
     cursor:pointer;
+    padding:8px 0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.dropdown-btn:hover{
+    color:#60a5fa;
 }
 
 .dropdown-menu{
     display:none;
     position:absolute;
-    top:40px;
+    top:100%;
     left:0;
     min-width:240px;
     background:white;
     border-radius:12px;
     overflow:hidden;
     box-shadow:0 10px 30px rgba(0,0,0,.15);
+    z-index:1001;
 }
 
-.dropdown:hover .dropdown-menu{
+.dropdown-menu.show{
     display:block;
+}
+
+@media (hover: hover) and (pointer: fine){
+    .dropdown:hover .dropdown-menu{
+        display:block;
+    }
 }
 
 .dropdown-menu a{
@@ -94,25 +113,64 @@ body{
 
 .dropdown-menu a:hover{
     background:#eef4ff;
+    color:#2563eb;
 }
 
-/* HEADER */
+/* =======================
+   HEADER
+======================= */
 
 .header{
-    background:#2563eb;
+    background:linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
     color:white;
-    padding:35px;
+    padding:26px 35px;
+}
+
+.header-inner{
+    width:min(1400px,95%);
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
 }
 
 .header h1{
-    font-size:38px;
+    font-size:32px;
 }
 
 .header p{
-    margin-top:8px;
+    margin-top:6px;
+    color:#dbeafe;
+    font-size:15px;
 }
 
-/* CONTAINER */
+.header p a{
+    color:white;
+    text-decoration:underline;
+    font-weight:600;
+}
+
+.back-btn{
+    background:rgba(255,255,255,0.16);
+    color:white;
+    text-decoration:none;
+    padding:10px 18px;
+    border-radius:10px;
+    font-weight:600;
+    font-size:14px;
+    border:1px solid rgba(255,255,255,0.3);
+    transition:background 0.2s;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.28);
+}
+
+/* =======================
+   CONTAINER
+======================= */
 
 .container{
     width:min(1400px,95%);
@@ -120,12 +178,13 @@ body{
     padding:25px 0;
 }
 
-/* KPI */
+/* =======================
+   KPI
+======================= */
 
 .kpi{
     display:grid;
-    grid-template-columns:
-    repeat(auto-fit,minmax(220px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
     gap:20px;
     margin-bottom:25px;
 }
@@ -134,71 +193,162 @@ body{
     background:white;
     border-radius:18px;
     padding:22px;
-    box-shadow:
-    0 4px 20px rgba(0,0,0,.08);
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    transition:transform 0.2s ease;
+}
+
+.card:hover{
+    transform:translateY(-3px);
 }
 
 .card h3{
     color:#6b7280;
     font-size:14px;
-    margin-bottom:12px;
+    margin-bottom:10px;
 }
 
 .card .value{
     font-size:30px;
     font-weight:700;
+    color:#111827;
 }
 
-.amount{
-    border-left:6px solid #2563eb;
+.card .sub-text{
+    font-size:12px;
+    color:#6b7280;
+    margin-top:6px;
 }
 
-.paid{
-    border-left:6px solid #10b981;
+.kpi-icon{
+    width:46px;
+    height:46px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    flex-shrink:0;
 }
 
-.outstanding{
-    border-left:6px solid #f59e0b;
-}
+.amount{ border-left:6px solid #2563eb; }
+.amount .kpi-icon{ background:#dbeafe; }
 
-.overdue{
-    border-left:6px solid #ef4444;
-}
+.paid{ border-left:6px solid #10b981; }
+.paid .kpi-icon{ background:#dcfce7; }
 
-/* INFO */
+.outstanding{ border-left:6px solid #f59e0b; }
+.outstanding .kpi-icon{ background:#fef3c7; }
+
+.overdue{ border-left:6px solid #ef4444; }
+.overdue .kpi-icon{ background:#fee2e2; }
+
+/* =======================
+   SECTIONS & INFO
+======================= */
 
 .section{
     background:white;
     border-radius:18px;
-    padding:22px;
+    padding:24px;
     margin-bottom:25px;
-    box-shadow:
-    0 4px 20px rgba(0,0,0,.08);
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
 }
 
-.section h2{
+.section-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
     margin-bottom:20px;
+    flex-wrap:wrap;
+    gap:10px;
 }
 
 .info-grid{
     display:grid;
-    grid-template-columns:
-    repeat(auto-fit,minmax(250px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
     gap:20px;
 }
 
 .info-item span{
     display:block;
     color:#6b7280;
-    font-size:14px;
+    font-size:13px;
     margin-bottom:5px;
 }
 
 .info-item strong{
     font-size:16px;
+    color:#111827;
 }
 
-/* TABLE */
+.cust-link{
+    color:#2563eb;
+    text-decoration:none;
+}
+
+.cust-link:hover{
+    text-decoration:underline;
+}
+
+/* Thanh tiến độ thanh toán */
+.prog-box{
+    margin-top:22px;
+    padding-top:18px;
+    border-top:1px solid #f3f4f6;
+}
+
+.prog-header{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:8px;
+}
+
+.prog-track{
+    width:100%;
+    height:10px;
+    background:#e5e7eb;
+    border-radius:99px;
+    overflow:hidden;
+}
+
+.prog-fill{
+    height:100%;
+    border-radius:99px;
+    background:#10b981;
+    transition:width 0.4s ease;
+}
+
+/* =======================
+   TABLE & BUTTONS
+======================= */
+
+.btn-small{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:9px 15px;
+    border-radius:9px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.btn-small:hover{
+    background:#1d4ed8;
+}
+
+.btn-green{
+    background:#10b981;
+}
+
+.btn-green:hover{
+    background:#059669;
+}
 
 .table-container{
     overflow-x:auto;
@@ -217,11 +367,18 @@ thead{
 th{
     text-align:left;
     padding:14px;
+    font-size:13px;
+    color:#374151;
 }
 
 td{
     padding:14px;
-    border-top:1px solid #eee;
+    border-top:1px solid #f3f4f6;
+    font-size:14px;
+}
+
+tr:hover{
+    background:#f9fafb;
 }
 
 .badge{
@@ -229,11 +386,17 @@ td{
     border-radius:20px;
     font-size:12px;
     font-weight:700;
+    display:inline-block;
 }
 
 .open{
     background:#dbeafe;
     color:#1d4ed8;
+}
+
+.partial-status{
+    background:#fef3c7;
+    color:#92400e;
 }
 
 .overdue-status{
@@ -246,38 +409,130 @@ td{
     color:#166534;
 }
 
-/* FOOTER */
+/* =======================
+   MODALS
+======================= */
+
+.modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(17,24,39,0.55);
+    z-index:2000;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+}
+
+.modal-overlay.open{
+    display:flex;
+}
+
+.modal-box{
+    background:white;
+    width:100%;
+    max-width:450px;
+    border-radius:20px;
+    padding:26px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.2);
+}
+
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.close-modal{
+    background:none;
+    border:none;
+    font-size:22px;
+    cursor:pointer;
+    color:#6b7280;
+}
+
+.modal-form{
+    display:grid;
+    gap:14px;
+}
+
+.modal-form label{
+    font-size:13px;
+    font-weight:600;
+    color:#374151;
+    display:block;
+    margin-bottom:4px;
+}
+
+.modal-form input, .modal-form select, .modal-form textarea{
+    width:100%;
+    padding:11px 14px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    font-size:14px;
+    font-family:inherit;
+}
+
+.modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:6px;
+}
+
+.btn-cancel{
+    background:#f3f4f6;
+    color:#374151;
+    border:none;
+    padding:10px 16px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+/* =======================
+   FOOTER
+======================= */
 
 .footer{
     text-align:center;
     color:#6b7280;
     padding:30px;
+    font-size:14px;
 }
 
 @media(max-width:992px){
-
-.navbar{
-    flex-direction:column;
-    gap:15px;
-}
-
-.nav-links{
-    flex-wrap:wrap;
-    justify-content:center;
-}
-
+    .navbar{
+        flex-direction:column;
+        gap:15px;
+    }
+    .nav-links{
+        flex-wrap:wrap;
+        justify-content:center;
+    }
 }
 
 @media(max-width:768px){
-
-.card .value{
-    font-size:24px;
+    .kpi{
+        grid-template-columns:repeat(2,1fr);
+    }
+    .card .value{
+        font-size:24px;
+    }
+    .header h1{
+        font-size:24px;
+    }
+    .dropdown-menu{
+        left:50%;
+        transform:translateX(-50%);
+    }
 }
 
-.header h1{
-    font-size:28px;
-}
-
+@media(max-width:480px){
+    .kpi{
+        grid-template-columns:1fr;
+    }
 }
 
 </style>
@@ -310,31 +565,16 @@ AR‑Smart
 </a>
 
 <div class="dropdown">
+  <button type="button" class="dropdown-btn" id="otherMenuBtn">
+    ⚙️ Khác ▾
+  </button>
 
-<div class="dropdown-btn">
-⚙️ Khác ▾
-</div>
-
-<div class="dropdown-menu">
-
-<a href="promisetopay.html">
-🤝 Cam kết thanh toán
-</a>
-
-<a href="collectionactivities.html">
-📞 Hoạt động thu hồi
-</a>
-
-<a href="creditrequest.html">
-💳 Yêu cầu tín dụng
-</a>
-
-<a href="agingreport.html">
-📈 Báo cáo tuổi nợ
-</a>
-
-</div>
-
+  <div class="dropdown-menu" id="otherMenu">
+    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+  </div>
 </div>
 
 <a href="index.html">
@@ -346,23 +586,13 @@ AR‑Smart
 </nav>
 
 <div class="header">
-
-<h1>
-📄
-<span id="invoiceNo">
-Đang tải...
-</span>
-</h1>
-
-<p>
-
-Khách hàng:
-<span id="customerName">
-...
-</span>
-
-</p>
-
+  <div class="header-inner">
+    <div>
+      <h1>📄 <span id="invoiceNo">Đang tải...</span></h1>
+      <p>Khách hàng: <span id="customerName">...</span></p>
+    </div>
+    <a href="invoices.html" class="back-btn">← Danh sách hóa đơn</a>
+  </div>
 </div>
 
 <div class="container">
@@ -370,74 +600,102 @@ Khách hàng:
 <div class="kpi">
 
 <div class="card amount">
-<h3>Giá trị hóa đơn</h3>
-<div class="value" id="invoiceAmount">0</div>
+  <div>
+    <h3>Giá trị hóa đơn</h3>
+    <div class="value" id="invoiceAmount">0</div>
+    <div class="sub-text">Tổng giá trị chứng từ</div>
+  </div>
+  <div class="kpi-icon">🧾</div>
 </div>
 
 <div class="card paid">
-<h3>Đã thanh toán</h3>
-<div class="value" id="paidAmount">0</div>
+  <div>
+    <h3>Đã thanh toán</h3>
+    <div class="value" id="paidAmount" style="color:#16a34a;">0</div>
+    <div class="sub-text" id="paidPctSub">Đạt 0% giá trị HĐ</div>
+  </div>
+  <div class="kpi-icon">✅</div>
 </div>
 
 <div class="card outstanding">
-<h3>Dư nợ</h3>
-<div class="value" id="outstandingAmount">0</div>
+  <div>
+    <h3>Dư nợ còn lại</h3>
+    <div class="value" id="outstandingAmount">0</div>
+    <div class="sub-text">Số tiền phải thu</div>
+  </div>
+  <div class="kpi-icon">⏳</div>
 </div>
 
 <div class="card overdue">
-<h3>Số ngày quá hạn</h3>
-<div class="value" id="daysOverdue">0</div>
+  <div>
+    <h3>Số ngày quá hạn</h3>
+    <div class="value" id="daysOverdue">0</div>
+    <div class="sub-text" id="dueStatusSub">Đang kiểm tra hạn</div>
+  </div>
+  <div class="kpi-icon">📅</div>
 </div>
 
 </div>
 
 <div class="section">
 
-<h2>
-📋 Thông tin hóa đơn
-</h2>
+<div class="section-header">
+  <h2>📋 Thông tin chứng từ hóa đơn</h2>
+  <span id="statusBadge" class="badge open">Đang tải...</span>
+</div>
 
 <div class="info-grid">
 
 <div class="info-item">
-<span>Số hóa đơn</span>
-<strong id="invoiceNo2"></strong>
+  <span>Số hóa đơn</span>
+  <strong id="invoiceNo2">-</strong>
 </div>
 
 <div class="info-item">
-<span>Khách hàng</span>
-<strong id="customerName2"></strong>
+  <span>Khách hàng</span>
+  <strong id="customerName2">-</strong>
 </div>
 
 <div class="info-item">
-<span>Ngày hóa đơn</span>
-<strong id="invoiceDate"></strong>
+  <span>Ngày phát hành hóa đơn</span>
+  <strong id="invoiceDate">-</strong>
 </div>
 
 <div class="info-item">
-<span>Ngày đến hạn</span>
-<strong id="dueDate"></strong>
+  <span>Ngày đến hạn thanh toán</span>
+  <strong id="dueDate">-</strong>
 </div>
 
 <div class="info-item">
-<span>Trạng thái</span>
-<strong id="invoiceStatus"></strong>
+  <span>Giá trị nguyên tệ (VNĐ)</span>
+  <strong id="invoiceAmountFull">-</strong>
 </div>
 
 <div class="info-item">
-<span>Dư nợ</span>
-<strong id="invoiceOutstanding"></strong>
+  <span>Dư nợ thực tế (VNĐ)</span>
+  <strong id="invoiceOutstanding">-</strong>
 </div>
 
+</div>
+
+<div class="prog-box">
+  <div class="prog-header">
+    <span>Tiến độ thanh toán hóa đơn</span>
+    <span id="progText">0% đã thu</span>
+  </div>
+  <div class="prog-track">
+    <div class="prog-fill" id="progFill" style="width:0%;"></div>
+  </div>
 </div>
 
 </div>
 
 <div class="section">
 
-<h2>
-💰 Lịch sử thu tiền
-</h2>
+<div class="section-header">
+  <h2>💰 Lịch sử thu tiền theo hóa đơn</h2>
+  <button type="button" class="btn-small btn-green" onclick="openPayModal()">+ Ghi nhận thanh toán</button>
+</div>
 
 <div class="table-container">
 
@@ -445,21 +703,17 @@ Khách hàng:
 
 <thead>
 <tr>
-<th>Số phiếu thu</th>
-<th>Ngày thanh toán</th>
-<th>Số tiền</th>
-<th>Phương thức</th>
+  <th>Số phiếu thu</th>
+  <th>Ngày thanh toán</th>
+  <th>Số tiền thu</th>
+  <th>Phương thức</th>
 </tr>
 </thead>
 
 <tbody id="paymentBody">
-
 <tr>
-<td colspan="4">
-Chưa có dữ liệu
-</td>
+  <td colspan="4" style="color:#6b7280;">Chưa ghi nhận phiếu thu trực tiếp cho hóa đơn này</td>
 </tr>
-
 </tbody>
 
 </table>
@@ -470,9 +724,10 @@ Chưa có dữ liệu
 
 <div class="section">
 
-<h2>
-📞 Hoạt động thu hồi
-</h2>
+<div class="section-header">
+  <h2>📞 Hoạt động thu hồi liên quan</h2>
+  <button type="button" class="btn-small" onclick="openActModal()">+ Ghi nhận nhắc nợ</button>
+</div>
 
 <div class="table-container">
 
@@ -480,29 +735,26 @@ Chưa có dữ liệu
 
 <thead>
 <tr>
-<th>Ngày</th>
-<th>Hoạt động</th>
-<th>Kết quả</th>
-<th>Nhân viên</th>
+  <th>Ngày</th>
+  <th>Hoạt động</th>
+  <th>Kết quả</th>
+  <th>Nhân viên</th>
 </tr>
 </thead>
 
-<tbody>
-
+<tbody id="invActivityBody">
 <tr>
-<td>11/12/2026</td>
-<td>📞 Cuộc gọi</td>
-<td>Xác nhận thanh toán</td>
-<td>Nguyễn Văn A</td>
+  <td>11/12/2026</td>
+  <td>📞 Cuộc gọi</td>
+  <td>Xác nhận thanh toán</td>
+  <td>Nguyễn Văn A</td>
 </tr>
-
 <tr>
-<td>10/12/2026</td>
-<td>📧 Email</td>
-<td>Đã gửi nhắc nợ</td>
-<td>Nguyễn Văn A</td>
+  <td>10/12/2026</td>
+  <td>📧 Email</td>
+  <td>Đã gửi nhắc nợ</td>
+  <td>Nguyễn Văn A</td>
 </tr>
-
 </tbody>
 
 </table>
@@ -513,212 +765,285 @@ Chưa có dữ liệu
 
 </div>
 
+<!-- MODAL GHI NHẬN THANH TOÁN -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>💰 Ghi nhận thanh toán hóa đơn</h2>
+      <button type="button" class="close-modal" onclick="closePayModal()">✕</button>
+    </div>
+    <form class="modal-form" id="invPayForm">
+      <div>
+        <label>Số phiếu thu *</label>
+        <input type="text" id="payRcNo" placeholder="VD: RC24008" required>
+      </div>
+      <div>
+        <label>Số tiền thanh toán (VNĐ) *</label>
+        <input type="number" id="payAmt" required>
+      </div>
+      <div>
+        <label>Phương thức thanh toán</label>
+        <select id="payMethod">
+          <option value="Chuyển khoản">Chuyển khoản</option>
+          <option value="Tiền mặt">Tiền mặt</option>
+          <option value="Séc">Séc</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closePayModal()">Hủy</button>
+        <button type="submit" class="btn-small btn-green">Xác nhận thu tiền</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL GHI NHẬN NHẮC NỢ -->
+<div class="modal-overlay" id="actModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📞 Ghi nhận nhắc nợ hóa đơn</h2>
+      <button type="button" class="close-modal" onclick="closeActModal()">✕</button>
+    </div>
+    <form class="modal-form" id="invActForm">
+      <div>
+        <label>Hình thức</label>
+        <select id="actType">
+          <option value="📞 Cuộc gọi">📞 Cuộc gọi</option>
+          <option value="📧 Email">📧 Email</option>
+          <option value="🤝 Cam kết thanh toán">🤝 Cam kết thanh toán</option>
+        </select>
+      </div>
+      <div>
+        <label>Kết quả trao đổi *</label>
+        <textarea id="actResult" rows="3" placeholder="Nhập kết quả trao đổi..." required></textarea>
+      </div>
+      <div>
+        <label>Nhân viên thực hiện *</label>
+        <input type="text" id="actOwner" value="Nguyễn Văn A" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeActModal()">Hủy</button>
+        <button type="submit" class="btn-small">Lưu hoạt động</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="footer">
-
 AR‑Smart v1.0 MVP
-
 <br><br>
-
 Powered by Google Sheets + Apps Script + Vercel
-
 </div>
 
 <script>
 
+// Xử lý đóng/mở menu "Khác"
+const otherMenuBtn = document.getElementById("otherMenuBtn");
+const otherMenu = document.getElementById("otherMenu");
+
+otherMenuBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    otherMenu.classList.toggle("show");
+});
+
+document.addEventListener("click", function(e){
+    if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)){
+        otherMenu.classList.remove("show");
+    }
+});
+
+// Dữ liệu & API
 const API_URL =
 "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 
-const params =
-new URLSearchParams(
-window.location.search
-);
+const params = new URLSearchParams(window.location.search);
+const invoiceId = params.get("id");
 
-const invoiceId =
-params.get("id");
+let currentInvoice = null;
+let hasCustomPayments = false;
 
 function money(value){
-
-return new Intl.NumberFormat(
-"vi-VN"
-).format(
-Number(value||0)
-);
-
+    return new Intl.NumberFormat("vi-VN").format(Number(value || 0));
 }
 
 function shortMoney(value){
-
-value =
-Number(value||0);
-
-if(value>=1000000000){
-
-return (
-value/1000000000
-).toFixed(2) + " Tỷ";
-
+    value = Number(value || 0);
+    if(value >= 1000000000) return (value / 1000000000).toFixed(2) + " Tỷ";
+    if(value >= 1000000) return (value / 1000000).toFixed(0) + " Tr";
+    return money(value);
 }
 
-if(value>=1000000){
+function refreshFinancialUI(inv){
+    const totalAmt = Number(inv.invoiceAmount || 0);
+    const outAmt = Number(inv.outstanding || 0);
+    const paidAmt = inv.paidAmount !== undefined && inv.paidAmount !== ""
+        ? Number(inv.paidAmount)
+        : Math.max(0, totalAmt - outAmt);
 
-return (
-value/1000000
-).toFixed(0) + " Tr";
+    const paidPct = totalAmt > 0 ? Math.min(100, Math.round((paidAmt / totalAmt) * 100)) : 0;
 
-}
+    document.getElementById("invoiceAmount").innerText = shortMoney(totalAmt);
+    document.getElementById("invoiceAmountFull").innerText = money(totalAmt);
 
-return money(value);
+    document.getElementById("paidAmount").innerText = shortMoney(paidAmt);
+    document.getElementById("paidPctSub").innerText = `Đạt ${paidPct}% giá trị HĐ`;
 
+    document.getElementById("outstandingAmount").innerText = shortMoney(outAmt);
+    document.getElementById("invoiceOutstanding").innerText = money(outAmt);
+
+    document.getElementById("progText").innerText = `${paidPct}% (${money(paidAmt)} / ${money(totalAmt)})`;
+    document.getElementById("progFill").style.width = paidPct + "%";
+
+    const due = new Date(inv.dueDate);
+    due.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let overdueDays = 0;
+    const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
+
+    const badge = document.getElementById("statusBadge");
+    if(outAmt <= 0 || inv.status === "Paid"){
+        overdueDays = 0;
+        badge.innerText = "Đã thanh toán";
+        badge.className = "badge paid-status";
+        document.getElementById("dueStatusSub").innerText = "Đã tất toán công nợ";
+        document.getElementById("daysOverdue").style.color = "#16a34a";
+    } else if(diffDays > 0 || inv.status === "Overdue"){
+        overdueDays = Math.max(1, diffDays);
+        badge.innerText = `Quá hạn ${overdueDays} ngày`;
+        badge.className = "badge overdue-status";
+        document.getElementById("dueStatusSub").innerText = "Cần ưu tiên đôn đốc thu hồi";
+        document.getElementById("daysOverdue").style.color = "#dc2626";
+    } else if(paidAmt > 0 || inv.status === "Partially Paid"){
+        badge.innerText = "Thu một phần";
+        badge.className = "badge partial-status";
+        document.getElementById("dueStatusSub").innerText = `Còn ${Math.abs(diffDays)} ngày đến hạn`;
+    } else {
+        badge.innerText = "Đang mở (Trong hạn)";
+        badge.className = "badge open";
+        document.getElementById("dueStatusSub").innerText = `Còn ${Math.abs(diffDays)} ngày đến hạn`;
+    }
+
+    document.getElementById("daysOverdue").innerText = overdueDays;
 }
 
 async function loadInvoice(){
+    if(!invoiceId){
+        document.getElementById("invoiceNo").innerText = "Chưa chọn hóa đơn";
+        return;
+    }
 
-const invoiceRes =
-await fetch(
-API_URL +
-"?action=invoices"
-);
+    try {
+        const [invoiceRes, customerRes] = await Promise.all([
+            fetch(API_URL + "?action=invoices"),
+            fetch(API_URL + "?action=customers")
+        ]);
 
-const customerRes =
-await fetch(
-API_URL +
-"?action=customers"
-);
+        const invoices = await invoiceRes.json();
+        const customers = await customerRes.json();
 
-const invoices =
-await invoiceRes.json();
+        const invoice = invoices.find(x => String(x.invoiceId) === String(invoiceId));
 
-const customers =
-await customerRes.json();
+        if(!invoice){
+            document.getElementById("invoiceNo").innerText = "Không tìm thấy hóa đơn";
+            return;
+        }
 
-const invoice =
+        currentInvoice = invoice;
+        const customer = customers.find(x => String(x.customerId) === String(invoice.customerId));
+        const custDisplayName = customer ? customer.customerName : `KH #${invoice.customerId}`;
 
-invoices.find(
-x =>
-String(x.invoiceId) ===
-String(invoiceId)
-);
+        document.title = "AR‑Smart | Hóa đơn " + invoice.invoiceNo;
+        document.getElementById("invoiceNo").innerText = invoice.invoiceNo;
+        document.getElementById("invoiceNo2").innerText = invoice.invoiceNo;
 
-if(!invoice){
+        document.getElementById("customerName").innerHTML =
+            `<a href="customer-detail.html?id=${invoice.customerId}">${custDisplayName}</a>`;
+        document.getElementById("customerName2").innerHTML =
+            `<a href="customer-detail.html?id=${invoice.customerId}" class="cust-link">${custDisplayName}</a>`;
 
-alert("Không tìm thấy hóa đơn");
+        document.getElementById("invoiceDate").innerText =
+            new Date(invoice.invoiceDate).toLocaleDateString("vi-VN");
+        document.getElementById("dueDate").innerText =
+            new Date(invoice.dueDate).toLocaleDateString("vi-VN");
 
-return;
-
+        refreshFinancialUI(invoice);
+    } catch (e) {
+        console.error(e);
+    }
 }
 
-const customer =
-
-customers.find(
-x =>
-String(x.customerId) ===
-String(invoice.customerId)
-);
-
-document.getElementById(
-"invoiceNo"
-).innerText =
-invoice.invoiceNo;
-
-document.getElementById(
-"invoiceNo2"
-).innerText =
-invoice.invoiceNo;
-
-document.getElementById(
-"customerName"
-).innerText =
-customer
-?
-customer.customerName
-:
-invoice.customerId;
-
-document.getElementById(
-"customerName2"
-).innerText =
-customer
-?
-customer.customerName
-:
-invoice.customerId;
-
-document.getElementById(
-"invoiceDate"
-).innerText =
-new Date(
-invoice.invoiceDate
-).toLocaleDateString(
-"vi-VN"
-);
-
-document.getElementById(
-"dueDate"
-).innerText =
-new Date(
-invoice.dueDate
-).toLocaleDateString(
-"vi-VN"
-);
-
-document.getElementById(
-"invoiceStatus"
-).innerText =
-invoice.status;
-
-document.getElementById(
-"invoiceOutstanding"
-).innerText =
-money(
-invoice.outstanding
-);
-
-document.getElementById(
-"invoiceAmount"
-).innerText =
-shortMoney(
-invoice.invoiceAmount
-);
-
-document.getElementById(
-"paidAmount"
-).innerText =
-shortMoney(
-invoice.paidAmount
-);
-
-document.getElementById(
-"outstandingAmount"
-).innerText =
-shortMoney(
-invoice.outstanding
-);
-
-const due =
-new Date(
-invoice.dueDate
-);
-
-const today =
-new Date();
-
-let overdueDays = 0;
-
-if(today > due){
-
-overdueDays = Math.floor(
-(today - due) /
-(1000*60*60*24)
-);
-
+// Modal Thanh toán
+function openPayModal(){
+    if(currentInvoice){
+        document.getElementById("payAmt").value = Number(currentInvoice.outstanding || 0);
+    }
+    document.getElementById("payModal").classList.add("open");
+}
+function closePayModal(){
+    document.getElementById("payModal").classList.remove("open");
 }
 
-document.getElementById(
-"daysOverdue"
-).innerText =
-overdueDays;
+document.getElementById("invPayForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const rcNo = document.getElementById("payRcNo").value.trim();
+    const amt = Number(document.getElementById("payAmt").value || 0);
+    const method = document.getElementById("payMethod").value;
 
+    if(currentInvoice && amt > 0){
+        const prevPaid = currentInvoice.paidAmount !== undefined && currentInvoice.paidAmount !== ""
+            ? Number(currentInvoice.paidAmount)
+            : Math.max(0, Number(currentInvoice.invoiceAmount || 0) - Number(currentInvoice.outstanding || 0));
+
+        currentInvoice.paidAmount = prevPaid + amt;
+        currentInvoice.outstanding = Math.max(0, Number(currentInvoice.outstanding || 0) - amt);
+        if(currentInvoice.outstanding === 0) currentInvoice.status = "Paid";
+        else currentInvoice.status = "Partially Paid";
+
+        refreshFinancialUI(currentInvoice);
+    }
+
+    const tbody = document.getElementById("paymentBody");
+    if(!hasCustomPayments){
+        tbody.innerHTML = "";
+        hasCustomPayments = true;
+    }
+    tbody.insertAdjacentHTML("afterbegin", `
+        <tr>
+            <td style="font-weight:700;color:#2563eb;">${rcNo}</td>
+            <td>${new Date().toLocaleDateString("vi-VN")}</td>
+            <td style="font-weight:700;color:#16a34a;">${money(amt)}</td>
+            <td>${method}</td>
+        </tr>
+    `);
+
+    this.reset();
+    closePayModal();
+});
+
+// Modal Nhắc nợ
+function openActModal(){
+    document.getElementById("actModal").classList.add("open");
 }
+function closeActModal(){
+    document.getElementById("actModal").classList.remove("open");
+}
+
+document.getElementById("invActForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const tbody = document.getElementById("invActivityBody");
+    tbody.insertAdjacentHTML("afterbegin", `
+        <tr>
+            <td>${new Date().toLocaleDateString("vi-VN")}</td>
+            <td>${document.getElementById("actType").value}</td>
+            <td>${document.getElementById("actResult").value.trim()}</td>
+            <td>${document.getElementById("actOwner").value.trim()}</td>
+        </tr>
+    `);
+    document.getElementById("actResult").value = "";
+    closeActModal();
+});
 
 loadInvoice();
 
