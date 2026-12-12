@@ -7,6 +7,20 @@
 <title>AR-Smart | Dashboard</title>
 
 <style>
+
+.badge-overdue{
+
+    background:#fee2e2;
+
+    color:#dc2626;
+
+    padding:6px 12px;
+
+    border-radius:20px;
+
+    font-weight:600;
+}    
+    
 .navbar{
     background:#111827;
     display:flex;
@@ -363,7 +377,29 @@ td{
 <div class="container">
 
     <div class="kpis">
+    <div class="kpis">
 
+    <div class="card">
+        <h3>🟢 Current</h3>
+        <div class="value" id="currentAR">0</div>
+    </div>
+
+    <div class="card">
+        <h3>🟡 1-30 Days</h3>
+        <div class="value" id="bucket30">0</div>
+    </div>
+
+    <div class="card">
+        <h3>🟠 31-60 Days</h3>
+        <div class="value" id="bucket60">0</div>
+    </div>
+
+    <div class="card">
+        <h3>🔴 60+ Days</h3>
+        <div class="value" id="bucket90">0</div>
+    </div>
+
+</div>
         <div class="card">
             <h3>Tổng hóa đơn</h3>
             <div class="value" id="invoiceCount">0</div>
@@ -682,18 +718,6 @@ function buildOverdueInvoices(
 
 }
 
-.badge-overdue{
-
-    background:#fee2e2;
-
-    color:#dc2626;
-
-    padding:6px 12px;
-
-    border-radius:20px;
-
-    font-weight:600;
-}    
 loadDashboard();
 
 </script>
