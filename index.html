@@ -6,9 +6,6 @@
 
 <title>AR-Smart | Nền tảng Quản lý Công nợ và Thu hồi nợ</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
 <style>
 
 *{
@@ -22,51 +19,58 @@ html{
 }
 
 body{
-<nav class="navbar">
-
-    <div class="logo">
-        AR-Smart
-    </div>
-
-    <div class="menu">
-
-        <a href="dashboard.html">
-            📊 Dashboard
-        </a>
-
-        <a href="customers.html">
-            👥 Khách hàng
-        </a>
-
-        <a href="invoices.html">
-            📄 Hóa đơn
-        </a>
-
-        <a href="index.html">
-            🏠 Trang chủ
-        </a>
-
-    </div>
-
-</nav>    
     font-family:Segoe UI,Arial,sans-serif;
     color:#1f2937;
-    background:#fff;
+    background:#ffffff;
     line-height:1.6;
+}
+
+/* NAVBAR */
+
+.navbar{
+    background:#111827;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 30px;
+}
+
+.logo{
+    color:#60a5fa;
+    text-decoration:none;
+    font-size:28px;
+    font-weight:700;
+}
+
+.menu{
+    display:flex;
+    gap:25px;
+}
+
+.menu a{
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.menu a:hover{
+    color:#60a5fa;
+}
+
+/* HEADER */
+
+header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    background:#ffffff;
+    border-bottom:1px solid #e5e7eb;
 }
 
 .container{
     width:90%;
     max-width:1200px;
     margin:auto;
-}
-
-header{
-    position:sticky;
-    top:0;
-    z-index:1000;
-    background:#fff;
-    border-bottom:1px solid #e5e7eb;
 }
 
 .header-inner{
@@ -76,23 +80,18 @@ header{
     padding:18px 0;
 }
 
-.logo{
-    font-size:28px;
-    font-weight:700;
-    color:#2563eb;
-    text-decoration:none;
-}
-
-nav{
+.top-nav{
     display:flex;
     gap:25px;
 }
 
-nav a{
+.top-nav a{
     text-decoration:none;
     color:#374151;
     font-weight:600;
 }
+
+/* HERO */
 
 .hero{
     background:linear-gradient(135deg,#eff6ff,#ffffff);
@@ -159,6 +158,8 @@ nav a{
     border:none;
 }
 
+/* SECTIONS */
+
 .section{
     padding:80px 0;
 }
@@ -202,6 +203,8 @@ nav a{
     padding-left:20px;
 }
 
+/* PRICING */
+
 .pricing{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
@@ -225,12 +228,16 @@ nav a{
     border:2px solid #2563eb;
 }
 
+/* ABOUT */
+
 .about{
     max-width:900px;
     margin:auto;
     text-align:center;
     font-size:18px;
 }
+
+/* CONTACT */
 
 .contact{
     background:#f9fafb;
@@ -261,7 +268,7 @@ textarea:focus{
 button{
     border:none;
     background:#2563eb;
-    color:#fff;
+    color:white;
     padding:15px;
     border-radius:10px;
     cursor:pointer;
@@ -278,6 +285,8 @@ button:hover{
     font-weight:600;
 }
 
+/* FOOTER */
+
 footer{
     background:#111827;
     color:white;
@@ -285,13 +294,17 @@ footer{
     padding:40px;
 }
 
+footer a{
+    color:#93c5fd;
+    text-decoration:none;
+}
+
+/* MOBILE */
+
 @media(max-width:900px){
 
 .hero-grid{
     grid-template-columns:1fr;
-}
-
-.hero{
     text-align:center;
 }
 
@@ -304,7 +317,17 @@ footer{
     gap:15px;
 }
 
-nav{
+.top-nav{
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.navbar{
+    flex-direction:column;
+    gap:15px;
+}
+
+.menu{
     flex-wrap:wrap;
     justify-content:center;
 }
@@ -317,53 +340,57 @@ nav{
 .btn-secondary{
     margin-left:0;
 }
-}
-<style>
 
-.navbar{
-    background:#111827;
-    color:white;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:15px 30px;
 }
 
-.navbar-logo{
-    font-size:24px;
-    font-weight:700;
-    color:#60a5fa;
-}
-
-.menu{
-    display:flex;
-    gap:25px;
-}
-
-.menu a{
-    color:white;
-    text-decoration:none;
-}
-
-body{
-    font-family:Segoe UI,Arial,sans-serif;
-}
-
-</style>
 </style>
 
 </head>
 <body>
 
+<nav class="navbar">
+
+<a href="index.html" class="logo">
+AR-Smart
+</a>
+
+<div class="menu">
+
+<a href="dashboard.html">
+📊 Dashboard
+</a>
+
+<a href="customers.html">
+👥 Khách hàng
+</a>
+
+<a href="invoices.html">
+📄 Hóa đơn
+</a>
+
+<a href="collections.html">
+💰 Thu tiền
+</a>
+
+<a href="index.html">
+🏠 Trang chủ
+</a>
+
+</div>
+
+</nav>
+
 <header>
+
 <div class="container">
+
 <div class="header-inner">
 
 <a href="index.html" class="logo">
 AR-Smart
 </a>
 
-<nav>
+<nav class="top-nav">
 
 <a href="#features">
 Tính năng
@@ -381,29 +408,16 @@ Giới thiệu
 Liên hệ
 </a>
 
-<a href="dashboard.html">
-    📊 Dashboard
-</a>
-
-<a href="customers.html">
-    👥 Khách hàng
-</a>
-
-<a href="invoices.html">
-    📄 Hóa đơn
-</a>
-
-<a href="index.html">
-    🏠 Trang chủ
-</a>
-    
 </nav>
 
 </div>
+
 </div>
+
 </header>
 
 <section class="hero">
+
 <div class="container">
 
 <div class="hero-grid">
@@ -415,12 +429,12 @@ Biến doanh số thành tiền mặt nhanh hơn
 </h1>
 
 <p>
-Nền tảng quản lý công nợ hiện đại giúp doanh nghiệp theo dõi công nợ, 
+Nền tảng quản lý công nợ hiện đại giúp doanh nghiệp theo dõi công nợ,
 tăng hiệu quả thu hồi nợ, kiểm soát rủi ro tín dụng và cải thiện dòng tiền.
 </p>
 
 <a href="#contact" class="btn btn-primary">
-Đăng kí dùng thử
+Đăng ký dùng thử
 </a>
 
 <a href="#features" class="btn btn-secondary">
@@ -450,17 +464,17 @@ Xem Demo Hệ Thống
 </div>
 
 <div class="metric">
-<span>Quá hạn 1–30 ngày</span>
+<span>Quá hạn 1-30 ngày</span>
 <strong>2.5 B</strong>
 </div>
 
 <div class="metric">
-<span>Quá hạn 31–60 ngày</span>
+<span>Quá hạn 31-60 ngày</span>
 <strong>1.2 B</strong>
 </div>
 
 <div class="metric">
-<span>>Quá hạn trên 60 ngày</span>
+<span>Quá hạn trên 60 ngày</span>
 <strong style="color:red">0.8 B</strong>
 </div>
 
@@ -471,6 +485,7 @@ Xem Demo Hệ Thống
 </div>
 
 </div>
+
 </section>
 
 <section id="features" class="section">
@@ -478,50 +493,67 @@ Xem Demo Hệ Thống
 <div class="container">
 
 <div class="section-title">
+
 <h2>Tại sao chọn AR-Smart?</h2>
-<p>Thay thế Excel rời rạc và email thủ công bằng một nền tảng tập trung.</p>
+
+<p>
+Thay thế Excel rời rạc và email thủ công bằng một nền tảng tập trung.
+</p>
+
 </div>
 
 <div class="cards">
 
 <div class="card">
+
 <h3>📊 Tổng quan công nợ</h3>
+
 <ul>
 <li>Báo cáo tuổi nợ thời gian thực</li>
 <li>Theo dõi DSO</li>
 <li>KPI thu hồi nợ</li>
 <li>Theo dõi nợ quá hạn</li>
 </ul>
+
 </div>
 
 <div class="card">
-<h3>👥 Quản lý khách hàng 365</h3>
+
+<h3>👥 Quản lý khách hàng</h3>
+
 <ul>
 <li>Hạn mức tín dụng</li>
 <li>Dư nợ hiện tại</li>
 <li>Lịch sử hóa đơn</li>
-<li>Nhật kí thu hồi nợ</li>
+<li>Nhật ký thu hồi nợ</li>
 </ul>
+
 </div>
 
 <div class="card">
+
 <h3>📞 Hoạt động thu hồi nợ</h3>
+
 <ul>
 <li>Điện thoại</li>
-<li>Emails</li>
+<li>Email</li>
 <li>Cam kết thanh toán</li>
 <li>Viếng thăm khách hàng</li>
 </ul>
+
 </div>
 
 <div class="card">
+
 <h3>💳 Quản lý tín dụng</h3>
+
 <ul>
 <li>Quy trình phê duyệt</li>
 <li>Đánh giá rủi ro</li>
 <li>Yêu cầu cấp tín dụng</li>
 <li>Lịch sử thay đổi</li>
 </ul>
+
 </div>
 
 </div>
@@ -535,30 +567,53 @@ Xem Demo Hệ Thống
 <div class="container">
 
 <div class="section-title">
+
 <h2>Bảng giá đơn giản</h2>
+
 <p>Lựa chọn gói phù hợp với doanh nghiệp của bạn.</p>
+
 </div>
 
 <div class="pricing">
 
 <div class="price-card">
+
 <h3>Cơ bản</h3>
-<div class="price">$49</div>
+
+<div class="price">
+$49
+</div>
+
 <p>/Tháng</p>
+
 <p>Tối đa 5 người dùng</p>
+
 </div>
 
 <div class="price-card highlight">
+
 <h3>Chuyên nghiệp</h3>
-<div class="price">$99</div>
+
+<div class="price">
+$99
+</div>
+
 <p>/Tháng</p>
+
 <p>Tối đa 20 người dùng</p>
+
 </div>
 
 <div class="price-card">
+
 <h3>Doanh nghiệp</h3>
-<div class="price">∞</div>
+
+<div class="price">
+∞
+</div>
+
 <p>Giải pháp theo yêu cầu</p>
+
 </div>
 
 </div>
@@ -572,13 +627,19 @@ Xem Demo Hệ Thống
 <div class="container">
 
 <div class="section-title">
-<h2>Được xây dựng bởi chuyên gia Tín dụng và Thu hồi nợ</h2>
+
+<h2>
+Được xây dựng bởi chuyên gia Tín dụng và Thu hồi nợ
+</h2>
+
 </div>
 
 <div class="about">
-AR-Smart được phát triển từ kinh nghiệm thực tế trong quản lý tín dụng và thu hồi nợ, 
+
+AR-Smart được phát triển từ kinh nghiệm thực tế trong quản lý tín dụng và thu hồi nợ,
 giúp doanh nghiệp cải thiện dòng tiền, đẩy nhanh thu hồi công nợ,
 giảm nợ xấu và tăng khả năng kiểm soát công nợ.
+
 </div>
 
 </div>
@@ -592,8 +653,14 @@ giảm nợ xấu và tăng khả năng kiểm soát công nợ.
 <div class="contact">
 
 <div class="section-title">
+
 <h2>Đăng ký dùng thử</h2>
-<p>Hãy cho chúng tôi biết nhu cầu của bạn, chúng tôi sẽ liên hệ sớm nhất.</p>
+
+<p>
+Hãy cho chúng tôi biết nhu cầu của bạn,
+chúng tôi sẽ liên hệ sớm nhất.
+</p>
+
 </div>
 
 <form id="demoForm">
@@ -625,12 +692,15 @@ required>
 <textarea
 id="challenge"
 rows="5"
-placeholder="Mô tả các khó khăn trong quản lý công nợ của bạn"></textarea>
+placeholder="Mô tả các khó khăn trong quản lý công nợ của bạn">
+</textarea>
 
 <button
 id="submitBtn"
 type="submit">
-Đăng kí bản dùng thử
+
+Đăng ký bản dùng thử
+
 </button>
 
 <div id="result"></div>
@@ -644,10 +714,24 @@ type="submit">
 </section>
 
 <footer>
+
 © 2026 AR-Smart |
-<a href="dashboard.html">Dashboard</a> |
-<a href="customers.html">Customers</a> |
-<a href="invoices.html">Invoices</a>
+
+<a href="dashboard.html">
+Dashboard
+</a>
+
+|
+
+<a href="customers.html">
+Customers
+</a>
+
+|
+
+<a href="invoices.html">
+Invoices
+</a>
 
 </footer>
 
@@ -655,7 +739,7 @@ type="submit">
 
 const SCRIPT_URL =
 "https://script.google.com/macros/s/AKfycbwAIq7UlOhPRFU6T-6AxLYkH6AL98csCrfLiERF24cOuZgEWJv4gMvg3qUs2MKYnDYG/exec";
-    
+
 const form =
 document.getElementById("demoForm");
 
@@ -663,77 +747,86 @@ form.addEventListener(
 "submit",
 async (e) => {
 
-    e.preventDefault();
+e.preventDefault();
 
-    const result =
-    document.getElementById("result");
+const result =
+document.getElementById(
+"result"
+);
 
-    const submitBtn =
-    document.getElementById("submitBtn");
+const submitBtn =
+document.getElementById(
+"submitBtn"
+);
 
-    submitBtn.disabled = true;
-    submitBtn.innerText = "Đang gửi...";
+submitBtn.disabled = true;
+submitBtn.innerText = "Đang gửi...";
 
-    const data = {
+const data = {
 
-        company:
-        document.getElementById(
-        "company").value,
+company:
+document.getElementById(
+"company"
+).value,
 
-        contact:
-        document.getElementById(
-        "contactPerson").value,
+contact:
+document.getElementById(
+"contactPerson"
+).value,
 
-        email:
-        document.getElementById(
-        "email").value,
+email:
+document.getElementById(
+"email"
+).value,
 
-        phone:
-        document.getElementById(
-        "phone").value,
+phone:
+document.getElementById(
+"phone"
+).value,
 
-        challenge:
-        document.getElementById(
-        "challenge").value
-    };
+challenge:
+document.getElementById(
+"challenge"
+).value
 
-    try {
+};
 
-        await fetch(
-            SCRIPT_URL,
-            {
-                method:"POST",
-                mode:"no-cors",
-                headers:{
-                    "Content-Type":
-                    "application/json"
-                },
-                body:
-                JSON.stringify(data)
-            }
-        );
+try{
 
-        result.innerHTML =
-        "<span style='color:green'>✅ Cảm ơn bạn! Thông tin đã được gửi thành công.</span>";
+await fetch(
+SCRIPT_URL,
+{
+method:"POST",
+mode:"no-cors",
+headers:{
+"Content-Type":
+"application/json"
+},
+body:
+JSON.stringify(data)
+}
+);
 
-        form.reset();
+result.innerHTML =
+"<span style='color:green'>✅ Cảm ơn bạn! Thông tin đã được gửi thành công.</span>";
 
-    }
-    catch(error){
+form.reset();
 
-        console.error(error);
+}catch(error){
 
-        result.innerHTML =
-        "<span style='color:red'>❌ Gửi thất bại. Vui lòng thử lại.</span>";
-    }
+result.innerHTML =
+"<span style='color:red'>❌ Gửi thất bại. Vui lòng thử lại.</span>";
 
-    submitBtn.disabled = false;
-    submitBtn.innerText =
-    "Đăng kí bản dùng thử";
+}
+
+submitBtn.disabled = false;
+
+submitBtn.innerText =
+"Đăng ký bản dùng thử";
 
 });
 
-</script>    
+</script>
 
 </body>
 </html>
