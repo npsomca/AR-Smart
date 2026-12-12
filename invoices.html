@@ -3,832 +3,449 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>AR‑Smart | Quản lý hóa đơn</title>
-
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-body{
-    font-family:Segoe UI,Arial,sans-serif;
-    background:#f3f4f6;
-    color:#1f2937;
-}
-
-/* =======================
-   NAVBAR
-======================= */
-
-.navbar{
-    background:#111827;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:16px 35px;
-    position:sticky;
-    top:0;
-    z-index:1000;
-}
-
-.logo{
-    color:#60a5fa;
-    text-decoration:none;
-    font-size:26px;
-    font-weight:700;
-}
-
-.nav-links{
-    display:flex;
-    align-items:center;
-    gap:28px;
-}
-
-.nav-links a{
-    color:white;
-    text-decoration:none;
-    font-weight:600;
-}
-
-.nav-links a:hover{
-    color:#60a5fa;
-}
-
-.active{
-    color:#60a5fa !important;
-}
-
-.dropdown{
-    position:relative;
-    display:inline-block;
-}
-
-.dropdown-btn{
-    background:none;
-    border:none;
-    font:inherit;
-    color:white;
-    font-weight:600;
-    cursor:pointer;
-    padding:8px 0;
-    -webkit-tap-highlight-color:transparent;
-}
-
-.dropdown-btn:hover{
-    color:#60a5fa;
-}
-
-.dropdown-menu{
-    display:none;
-    position:absolute;
-    top:100%;
-    left:0;
-    min-width:240px;
-    background:white;
-    border-radius:12px;
-    overflow:hidden;
-    box-shadow:0 10px 30px rgba(0,0,0,.15);
-    z-index:1001;
-}
-
-.dropdown-menu.show{
-    display:block;
-}
-
-@media (hover: hover) and (pointer: fine){
-    .dropdown:hover .dropdown-menu{
-        display:block;
-    }
-}
-
-.dropdown-menu a{
-    display:block;
-    color:#111827;
-    padding:14px 18px;
-}
-
-.dropdown-menu a:hover{
-    background:#eef4ff;
-    color:#2563eb;
-}
-
-/* =======================
-   HEADER
-======================= */
-
-.header{
-    background:linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-    color:white;
-    padding:24px 35px;
-}
-
-.header-inner{
-    width:min(1400px,95%);
-    margin:auto;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:12px;
-}
-
-.header h1{
-    font-size:30px;
-}
-
-.header-sub{
-    font-size:14px;
-    color:#dbeafe;
-    margin-top:4px;
-}
-
-/* =======================
-   LAYOUT
-======================= */
-
-.container{
-    width:min(1400px,95%);
-    margin:auto;
-    padding:25px 0;
-}
-
-/* =======================
-   KPI
-======================= */
-
-.kpi{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:20px;
-    margin-bottom:25px;
-}
-
-.card{
-    background:white;
-    padding:22px;
-    border-radius:18px;
-    box-shadow:0 4px 20px rgba(0,0,0,.06);
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    transition:transform 0.2s ease;
-}
-
-.card:hover{
-    transform:translateY(-3px);
-}
-
-.card h3{
-    color:#6b7280;
-    font-size:14px;
-    margin-bottom:10px;
-}
-
-.card .value{
-    font-size:32px;
-    font-weight:700;
-    color:#111827;
-}
-
-.card .sub-text{
-    font-size:12px;
-    color:#6b7280;
-    margin-top:6px;
-}
-
-.kpi-icon{
-    width:46px;
-    height:46px;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:22px;
-    flex-shrink:0;
-}
-
-.total{ border-left:6px solid #8b5cf6; }
-.total .kpi-icon{ background:#f3e8ff; }
-
-.amount{ border-left:6px solid #2563eb; }
-.amount .kpi-icon{ background:#dbeafe; }
-
-.outstanding{ border-left:6px solid #10b981; }
-.outstanding .kpi-icon{ background:#dcfce7; }
-
-.overdue{ border-left:6px solid #ef4444; }
-.overdue .kpi-icon{ background:#fee2e2; }
-
-/* =======================
-   TOOLBAR & FILTER
-======================= */
-
-.toolbar{
-    display:flex;
-    gap:12px;
-    margin-bottom:18px;
-    flex-wrap:wrap;
-    align-items:center;
-}
-
-.search-box{
-    flex:1;
-    min-width:260px;
-}
-
-.search-box input{
-    width:100%;
-    padding:13px 16px;
-    border-radius:10px;
-    border:1px solid #d1d5db;
-    font-size:15px;
-    background:white;
-}
-
-.search-box input:focus{
-    outline:none;
-    border-color:#2563eb;
-}
-
-.filter-group{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-}
-
-.filter-btn{
-    background:white;
-    border:1px solid #d1d5db;
-    color:#374151;
-    padding:11px 15px;
-    border-radius:10px;
-    font-size:13px;
-    font-weight:600;
-    cursor:pointer;
-    transition:all 0.15s;
-}
-
-.filter-btn:hover{
-    border-color:#2563eb;
-    color:#2563eb;
-}
-
-.filter-btn.selected{
-    background:#2563eb;
-    border-color:#2563eb;
-    color:white;
-}
-
-.btn-export{
-    background:#10b981;
-    color:white;
-    border:none;
-    border-radius:10px;
-    padding:12px 18px;
-    font-size:13px;
-    font-weight:600;
-    cursor:pointer;
-    transition:background 0.2s;
-}
-
-.btn-export:hover{
-    background:#059669;
-}
-
-/* =======================
-   TABLE
-======================= */
-
-.table-card{
-    background:white;
-    border-radius:18px;
-    overflow:hidden;
-    box-shadow:0 4px 20px rgba(0,0,0,.06);
-}
-
-.table-container{
-    width:100%;
-    overflow-x:auto;
-}
-
-table{
-    width:100%;
-    min-width:1180px;
-    border-collapse:collapse;
-}
-
-thead{
-    background:#eef4ff;
-}
-
-th{
-    text-align:left;
-    padding:14px 15px;
-    font-size:13px;
-    color:#374151;
-}
-
-td{
-    padding:14px 15px;
-    border-top:1px solid #f3f4f6;
-    font-size:14px;
-}
-
-tr:hover{
-    background:#f9fafb;
-}
-
-.link-item{
-    color:#2563eb;
-    font-weight:600;
-    text-decoration:none;
-}
-
-.link-item:hover{
-    text-decoration:underline;
-}
-
-.cust-sub{
-    display:block;
-    font-size:12px;
-    color:#6b7280;
-}
-
-/* =======================
-   STATUS & DUE BADGES
-======================= */
-
-.badge{
-    padding:5px 12px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:700;
-    display:inline-block;
-    white-space:nowrap;
-}
-
-.badge-open{
-    background:#dbeafe;
-    color:#1d4ed8;
-}
-
-.badge-overdue{
-    background:#fee2e2;
-    color:#991b1b;
-}
-
-.badge-partial{
-    background:#fef3c7;
-    color:#92400e;
-}
-
-.badge-paid{
-    background:#dcfce7;
-    color:#166534;
-}
-
-.due-note{
-    font-size:12px;
-    font-weight:600;
-    margin-top:3px;
-    display:block;
-}
-
-/* =======================
-   FOOTER
-======================= */
-
-.footer{
-    text-align:center;
-    color:#6b7280;
-    padding:30px;
-    font-size:14px;
-}
-
-/* =======================
-   MOBILE
-======================= */
-
-@media(max-width:992px){
-    .navbar{
-        flex-direction:column;
-        gap:15px;
-    }
-    .nav-links{
-        flex-wrap:wrap;
-        justify-content:center;
-    }
-}
-
-@media(max-width:768px){
-    .kpi{
-        grid-template-columns:repeat(2,1fr);
-    }
-    .toolbar{
-        flex-direction:column;
-        align-items:stretch;
-    }
-    .card .value{
-        font-size:24px;
-    }
-    .header h1{
-        font-size:24px;
-    }
-    .dropdown-menu{
-        left:50%;
-        transform:translateX(-50%);
-    }
-}
-
-@media(max-width:480px){
-    .kpi{
-        grid-template-columns:1fr;
-    }
-}
-
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#1f2937;}
+.navbar{background:#111827;display:flex;justify-content:space-between;align-items:center;padding:16px 35px;position:sticky;top:0;z-index:1000;}
+.logo{color:#60a5fa;text-decoration:none;font-size:26px;font-weight:700;}
+.nav-links{display:flex;align-items:center;gap:24px;}
+.nav-links a{color:white;text-decoration:none;font-weight:600;font-size:15px;}
+.nav-links a:hover,.active{color:#60a5fa !important;}
+.dropdown{position:relative;display:inline-block;}
+.dropdown-btn{background:none;border:none;font:inherit;color:white;font-weight:600;font-size:15px;cursor:pointer;padding:8px 0;-webkit-tap-highlight-color:transparent;}
+.dropdown-btn:hover{color:#60a5fa;}
+.dropdown-menu{display:none;position:absolute;top:100%;left:0;min-width:240px;background:white;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:1001;}
+.dropdown-menu.show{display:block;}
+@media (hover: hover) and (pointer: fine){.dropdown:hover .dropdown-menu{display:block;}}
+.dropdown-menu a{display:block;color:#111827;padding:14px 18px;}
+.dropdown-menu a:hover{background:#eef4ff;color:#2563eb;}
+.user-badge{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.08);padding:6px 12px;border-radius:99px;color:#e5e7eb;font-size:13px;}
+.logout-btn{background:#ef4444;color:white;border:none;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;}
+.logout-btn:hover{background:#dc2626;}
+
+.header{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);color:white;padding:24px 35px;}
+.header-inner{width:min(1400px,95%);margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.header h1{font-size:30px;}
+.header-sub{font-size:14px;color:#dbeafe;margin-top:4px;}
+.container{width:min(1400px,95%);margin:auto;padding:25px 0;}
+
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-bottom:25px;}
+.card{background:white;padding:22px;border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:flex-start;transition:transform 0.2s ease;}
+.card:hover{transform:translateY(-3px);}
+.card h3{color:#6b7280;font-size:14px;margin-bottom:10px;}
+.card .value{font-size:32px;font-weight:700;color:#111827;}
+.card .sub-text{font-size:12px;color:#6b7280;margin-top:6px;}
+.kpi-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.total{border-left:6px solid #8b5cf6;}.total .kpi-icon{background:#f3e8ff;}
+.open-inv{border-left:6px solid #2563eb;}.open-inv .kpi-icon{background:#dbeafe;}
+.overdue-inv{border-left:6px solid #ef4444;}.overdue-inv .kpi-icon{background:#fee2e2;}
+.paid-inv{border-left:6px solid #10b981;}.paid-inv .kpi-icon{background:#dcfce7;}
+
+.toolbar{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;align-items:center;}
+.search-box{flex:1;min-width:260px;}
+.search-box input{width:100%;padding:13px 16px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;background:white;}
+.search-box input:focus{outline:none;border-color:#2563eb;}
+.filter-group{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-btn{background:white;border:1px solid #d1d5db;color:#374151;padding:11px 15px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;}
+.filter-btn:hover{border-color:#2563eb;color:#2563eb;}
+.filter-btn.selected{background:#2563eb;border-color:#2563eb;color:white;}
+
+.table-card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.06);}
+.table-container{width:100%;overflow-x:auto;}
+table{width:100%;min-width:1250px;border-collapse:collapse;}
+thead{background:#eef4ff;}
+th{text-align:left;padding:14px 15px;font-weight:600;font-size:13px;color:#374151;}
+td{padding:14px 15px;border-top:1px solid #f3f4f6;font-size:14px;}
+tr:hover{background:#f9fafb;}
+.inv-link{color:#2563eb;font-weight:700;text-decoration:none;}
+.inv-link:hover{text-decoration:underline;}
+.cust-link{color:#1f2937;font-weight:600;text-decoration:none;}
+.cust-link:hover{color:#2563eb;text-decoration:underline;}
+.due-note{display:block;font-size:12px;font-weight:600;margin-top:3px;}
+
+.status{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;display:inline-block;}
+.status-open{background:#dbeafe;color:#1d4ed8;}
+.status-partial{background:#fef3c7;color:#92400e;}
+.status-overdue{background:#fee2e2;color:#991b1b;}
+.status-paid{background:#dcfce7;color:#166534;}
+
+.btn-zalo{background:#e0f2fe;color:#0369a1;border:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background 0.2s;}
+.btn-zalo:hover{background:#bae6fd;}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:2000;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:white;width:100%;max-width:520px;border-radius:20px;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,0.22);}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.close-modal{background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280;}
+.modal-box textarea{width:100%;padding:14px;border:1px solid #d1d5db;border-radius:12px;font-family:inherit;font-size:14px;line-height:1.55;color:#1f2937;}
+.modal-box textarea:focus{outline:none;border-color:#2563eb;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;}
+.btn-cancel{background:#f3f4f6;color:#374151;border:none;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;}
+.btn-copy-zalo{background:#0068ff;color:white;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;}
+.btn-copy-zalo:hover{background:#0054cc;}
+
+.footer{text-align:center;color:#6b7280;padding:30px;font-size:14px;}
+@media(max-width:992px){.navbar{flex-direction:column;gap:15px;}.nav-links{flex-wrap:wrap;justify-content:center;}}
+@media(max-width:768px){.kpi{grid-template-columns:repeat(2,1fr);}.toolbar{flex-direction:column;align-items:stretch;}.card .value{font-size:24px;}.header h1{font-size:24px;}.dropdown-menu{left:50%;transform:translateX(-50%);}}
+@media(max-width:480px){.kpi{grid-template-columns:1fr;}}
 </style>
-
 </head>
 <body>
 
 <nav class="navbar">
-
-<a href="index.html" class="logo">
-AR‑Smart
-</a>
-
-<div class="nav-links">
-
-<a href="dashboard.html">
-📊 Tổng quan
-</a>
-
-<a href="customers.html">
-👥 Khách hàng
-</a>
-
-<a href="invoices.html" class="active">
-📄 Hóa đơn
-</a>
-
-<a href="collections.html">
-💰 Thu tiền
-</a>
-
-<div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn">
-    ⚙️ Khác ▾
-  </button>
-
-  <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+  <a href="index.html" class="logo">AR‑Smart</a>
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html">👥 Khách hàng</a>
+    <a href="invoices.html" class="active">📄 Hóa đơn</a>
+    <a href="collections.html">💰 Thu tiền</a>
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
+      <div class="dropdown-menu" id="otherMenu">
+        <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+        <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+        <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+      </div>
+    </div>
+    <div class="user-badge">
+      <span>👤 <strong id="navUserName">Nhân viên</strong></span>
+      <button type="button" class="logout-btn" onclick="logoutARSmart()">Thoát</button>
+    </div>
   </div>
-</div>
-
-<a href="index.html">
-🏠 Trang chủ
-</a>
-
-</div>
-
 </nav>
 
 <div class="header">
   <div class="header-inner">
     <div>
-      <h1>📄 Quản lý hóa đơn</h1>
-      <div class="header-sub">Theo dõi chi tiết công nợ theo từng chứng từ, hạn thanh toán và trạng thái thu hồi</div>
+      <h1>📄 Quản lý hóa đơn & Công nợ</h1>
+      <div class="header-sub">Theo dõi hạn thanh toán, tuổi nợ từng hóa đơn và gửi thông báo nhắc nợ Zalo nhanh</div>
     </div>
   </div>
 </div>
 
 <div class="container">
-
-<div class="kpi">
-
-<div class="card total">
-  <div>
-    <h3>Tổng hóa đơn</h3>
-    <div class="value" id="totalInvoices">0</div>
-    <div class="sub-text" id="paidCountSub">0 đã thanh toán đủ</div>
+  <div class="kpi">
+    <div class="card total">
+      <div><h3>Tổng giá trị hóa đơn</h3><div class="value" id="kpiTotalAmt">0</div><div class="sub-text" id="kpiTotalCount">0 chứng từ trên hệ thống</div></div>
+      <div class="kpi-icon">🧾</div>
+    </div>
+    <div class="card open-inv">
+      <div><h3>Tổng dư nợ phải thu</h3><div class="value" id="kpiOutstanding">0</div><div class="sub-text" id="kpiOpenCount">0 hóa đơn chưa tất toán</div></div>
+      <div class="kpi-icon">⏳</div>
+    </div>
+    <div class="card overdue-inv">
+      <div><h3>Dư nợ quá hạn</h3><div class="value" id="kpiOverdueAmt" style="color:#dc2626;">0</div><div class="sub-text" id="kpiOverdueCount">0 hóa đơn cần ưu tiên</div></div>
+      <div class="kpi-icon">🚨</div>
+    </div>
+    <div class="card paid-inv">
+      <div><h3>Đã thu hồi</h3><div class="value" id="kpiPaidAmt" style="color:#16a34a;">0</div><div class="sub-text" id="kpiCollectRate">Tỷ lệ thu hồi: 0%</div></div>
+      <div class="kpi-icon">✅</div>
+    </div>
   </div>
-  <div class="kpi-icon">🧾</div>
-</div>
 
-<div class="card amount">
-  <div>
-    <h3>Tổng giá trị hóa đơn</h3>
-    <div class="value" id="totalAmount">0</div>
-    <div class="sub-text">Tổng doanh số phát hành</div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Tìm theo số hóa đơn hoặc tên khách hàng...">
+    </div>
+    <div class="filter-group">
+      <button type="button" class="filter-btn selected" data-status="ALL">Tất cả</button>
+      <button type="button" class="filter-btn" data-status="OVERDUE">🚨 Quá hạn</button>
+      <button type="button" class="filter-btn" data-status="OPEN">⏳ Trong hạn / Thu 1 phần</button>
+      <button type="button" class="filter-btn" data-status="PAID">✅ Đã thanh toán</button>
+    </div>
   </div>
-  <div class="kpi-icon">💵</div>
-</div>
 
-<div class="card outstanding">
-  <div>
-    <h3>Tổng dư nợ còn lại</h3>
-    <div class="value" id="totalOutstanding">0</div>
-    <div class="sub-text" id="collectedPctSub">Đã thu hồi 0%</div>
+  <div class="table-card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Số hóa đơn</th>
+            <th>Khách hàng</th>
+            <th>Ngày phát hành</th>
+            <th>Ngày đến hạn</th>
+            <th>Giá trị HĐ</th>
+            <th>Đã thu</th>
+            <th>Còn phải thu</th>
+            <th>Trạng thái</th>
+            <th>Nhắc nợ</th>
+          </tr>
+        </thead>
+        <tbody id="invoiceTable">
+          <tr><td colspan="9">Đang tải dữ liệu hóa đơn...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-  <div class="kpi-icon">⏳</div>
 </div>
 
-<div class="card overdue">
-  <div>
-    <h3>Hóa đơn quá hạn</h3>
-    <div class="value" id="totalOverdue">0</div>
-    <div class="sub-text" id="overdueValSub">Giá trị: 0</div>
+<div class="modal-overlay" id="zaloModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>💬 Mẫu tin nhắn nhắc nợ Zalo</h3>
+      <button type="button" class="close-modal" onclick="closeZaloModal()">✕</button>
+    </div>
+    <textarea id="zaloMsgText" rows="10"></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeZaloModal()">Đóng</button>
+      <button type="button" class="btn-copy-zalo" id="copyZaloBtn" onclick="copyZaloMessage()">📋 Sao chép gửi Zalo</button>
+    </div>
   </div>
-  <div class="kpi-icon">🚨</div>
 </div>
 
-</div>
-
-<div class="toolbar">
-
-<div class="search-box">
-  <input id="searchInput" type="text" placeholder="Tìm số hóa đơn, mã KH hoặc tên khách hàng...">
-</div>
-
-<div class="filter-group">
-  <button type="button" class="filter-btn selected" data-filter="ALL">Tất cả</button>
-  <button type="button" class="filter-btn" data-filter="OVERDUE">🚨 Quá hạn</button>
-  <button type="button" class="filter-btn" data-filter="OPEN">⏳ Chưa thu đủ</button>
-  <button type="button" class="filter-btn" data-filter="PAID">✅ Đã thanh toán</button>
-</div>
-
-<button type="button" class="btn-export" onclick="exportCSV()">
-  📥 Xuất CSV
-</button>
-
-</div>
-
-<div class="table-card">
-
-<div class="table-container">
-
-<table>
-
-<thead>
-<tr>
-  <th>Số hóa đơn</th>
-  <th>Khách hàng</th>
-  <th>Ngày hóa đơn</th>
-  <th>Ngày đến hạn</th>
-  <th>Giá trị HĐ</th>
-  <th>Dư nợ còn lại</th>
-  <th>Trạng thái</th>
-</tr>
-</thead>
-
-<tbody id="invoiceTable">
-<tr>
-  <td colspan="7">Đang tải dữ liệu...</td>
-</tr>
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="footer">
-AR‑Smart v1.0 MVP
-<br><br>
-Powered by Google Sheets + Apps Script + Vercel
-</div>
+<div class="footer">AR‑Smart v2.2 | 2-Way Sync with Google Sheets</div>
 
 <script>
+// 1. KIỂM TRA XÁC THỰC ĐĂNG NHẬP
+const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
+if (!currentUser) {
+  window.location.href = "login.html";
+} else {
+  document.getElementById("navUserName").innerText = currentUser.name || currentUser.username || "Nhân viên";
+}
 
-// Xử lý đóng/mở menu "Khác"
+function logoutARSmart() {
+  localStorage.removeItem("arsmart_user");
+  window.location.href = "login.html";
+}
+
+// 2. XỬ LÝ MENU DROPDOWN
 const otherMenuBtn = document.getElementById("otherMenuBtn");
 const otherMenu = document.getElementById("otherMenu");
+otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
+document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
 
-otherMenuBtn.addEventListener("click", function(e){
-    e.stopPropagation();
-    otherMenu.classList.toggle("show");
-});
-
-document.addEventListener("click", function(e){
-    if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)){
-        otherMenu.classList.remove("show");
-    }
-});
-
-// Code tải dữ liệu hóa đơn & ánh xạ tên khách hàng
-const API_URL =
-"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
-
+// 3. CẤU HÌNH API & BIẾN DỮ LIỆU
+const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 let invoices = [];
 let customerMap = {};
 let currentFilter = "ALL";
-let currentFilteredData = [];
 
-function formatMoney(value){
-    return new Intl.NumberFormat("vi-VN").format(Number(value || 0));
+function formatMoney(v) {
+  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
 }
 
-function shortMoney(value){
-    value = Number(value || 0);
-    if(value >= 1000000000) return (value / 1000000000).toFixed(2) + " Tỷ";
-    if(value >= 1000000) return (value / 1000000).toFixed(0) + " Tr";
-    return formatMoney(value);
+function shortMoney(v) {
+  v = Number(v || 0);
+  if (v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
+  if (v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
+  return formatMoney(v);
 }
 
-async function loadInvoices(){
-    try{
-        const [invRes, custRes] = await Promise.all([
-            fetch(API_URL + "?action=invoices"),
-            fetch(API_URL + "?action=customers")
-        ]);
-
-        invoices = await invRes.json();
-        const customers = await custRes.json();
-
-        customers.forEach(c => {
-            customerMap[c.customerId] = {
-                name: c.customerName,
-                code: c.customerCode
-            };
-        });
-
-        updateKPI();
-        applyFilters();
-    }catch(error){
-        console.error(error);
-        document.getElementById("invoiceTable").innerHTML =
-            `<tr><td colspan="7" style="color:#dc2626;">Không tải được dữ liệu hóa đơn.</td></tr>`;
-    }
+function formatDateVN(val) {
+  if (!val) return "-";
+  const d = new Date(val);
+  return isNaN(d) ? val : d.toLocaleDateString("vi-VN");
 }
 
-function updateKPI(){
-    document.getElementById("totalInvoices").innerText = invoices.length;
+function getComputedStatus(inv) {
+  const out = Number(inv.outstanding || 0);
+  const paid = Number(inv.paidAmount || 0);
+  if (out <= 0 || String(inv.status).toLowerCase() === "paid") {
+    return { code: "PAID", label: "Đã thanh toán", cls: "status-paid", diffDays: 0 };
+  }
 
-    const paidCount = invoices.filter(x => Number(x.outstanding || 0) <= 0 || x.status === "Paid").length;
-    document.getElementById("paidCountSub").innerText = `${paidCount} hóa đơn đã tất toán`;
+  const due = new Date(inv.dueDate);
+  due.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diffDays = isNaN(due) ? 0 : Math.floor((today - due) / (1000 * 60 * 60 * 24));
 
-    const totalAmount = invoices.reduce((a,b) => a + Number(b.invoiceAmount || 0), 0);
-    const totalOutstanding = invoices.reduce((a,b) => a + Number(b.outstanding || 0), 0);
-    const collectedPct = totalAmount > 0 ? Math.round(((totalAmount - totalOutstanding) / totalAmount) * 100) : 0;
-
-    document.getElementById("totalAmount").innerText = shortMoney(totalAmount);
-    document.getElementById("totalOutstanding").innerText = shortMoney(totalOutstanding);
-    document.getElementById("collectedPctSub").innerText = `Đã thu hồi ${collectedPct}% giá trị`;
-
-    const overdueList = invoices.filter(x => x.status === "Overdue");
-    const overdueVal = overdueList.reduce((a,b) => a + Number(b.outstanding || 0), 0);
-
-    document.getElementById("totalOverdue").innerText = overdueList.length;
-    document.getElementById("overdueValSub").innerText = `Giá trị quá hạn: ${shortMoney(overdueVal)}`;
+  if (diffDays > 0 || String(inv.status).toLowerCase() === "overdue") {
+    const days = Math.max(1, diffDays);
+    return { code: "OVERDUE", label: `Quá hạn ${days} ngày`, cls: "status-overdue", diffDays: days };
+  }
+  if (paid > 0 || String(inv.status).toLowerCase().includes("partial")) {
+    return { code: "OPEN", label: "Thu một phần", cls: "status-partial", diffDays };
+  }
+  return { code: "OPEN", label: "Trong hạn", cls: "status-open", diffDays };
 }
 
-function renderInvoices(data){
-    currentFilteredData = data;
-    const tbody = document.getElementById("invoiceTable");
-    tbody.innerHTML = "";
+async function fetchSafeJson(url) {
+  const res = await fetch(url);
+  const text = await res.text();
+  return JSON.parse(text);
+}
 
-    if(data.length === 0){
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:24px;">Không tìm thấy hóa đơn phù hợp.</td></tr>`;
-        return;
+async function loadInvoices() {
+  try {
+    const invData = await fetchSafeJson(API_URL + "?action=invoices");
+    if (!Array.isArray(invData)) throw new Error("Dữ liệu hóa đơn không hợp lệ");
+    invoices = invData;
+
+    const custData = await fetchSafeJson(API_URL + "?action=customers").catch(() => []);
+    customerMap = {};
+    if (Array.isArray(custData)) {
+      custData.forEach(c => {
+        customerMap[String(c.customerId)] = c.customerName;
+      });
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    data.forEach(inv => {
-        const out = Number(inv.outstanding || 0);
-        const cust = customerMap[inv.customerId];
-        const custName = cust ? cust.name : `KH #${inv.customerId}`;
-        const custCode = cust ? cust.code : inv.customerId;
-
-        const due = new Date(inv.dueDate);
-        due.setHours(0, 0, 0, 0);
-        const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
-
-        let badgeClass = "badge-open";
-        let statusLabel = "Đang mở";
-        let dueNoteHtml = "";
-
-        if(out <= 0 || inv.status === "Paid"){
-            badgeClass = "badge-paid";
-            statusLabel = "Đã thanh toán";
-        } else if(inv.status === "Overdue" || diffDays > 0){
-            badgeClass = "badge-overdue";
-            statusLabel = `Quá hạn ${Math.max(1, diffDays)} ngày`;
-            dueNoteHtml = `<span class="due-note" style="color:#dc2626;">Trễ ${Math.max(1, diffDays)} ngày</span>`;
-        } else if(inv.status === "Partially Paid"){
-            badgeClass = "badge-partial";
-            statusLabel = "Thu một phần";
-            dueNoteHtml = `<span class="due-note" style="color:#d97706;">Còn ${Math.abs(diffDays)} ngày</span>`;
-        } else {
-            dueNoteHtml = `<span class="due-note" style="color:#16a34a;">Còn ${Math.abs(diffDays)} ngày</span>`;
-        }
-
-        tbody.innerHTML += `
-        <tr>
-            <td>
-                <a href="invoice-detail.html?id=${inv.invoiceId}" class="link-item">
-                    ${inv.invoiceNo}
-                </a>
-            </td>
-            <td>
-                <a href="customer-detail.html?id=${inv.customerId}" class="link-item">
-                    ${custName}
-                </a>
-                <span class="cust-sub">Mã KH: ${custCode}</span>
-            </td>
-            <td>${new Date(inv.invoiceDate).toLocaleDateString("vi-VN")}</td>
-            <td>
-                ${new Date(inv.dueDate).toLocaleDateString("vi-VN")}
-                ${dueNoteHtml}
-            </td>
-            <td>${formatMoney(inv.invoiceAmount)}</td>
-            <td style="font-weight:700;color:${out > 0 ? '#111827' : '#16a34a'};">
-                ${formatMoney(out)}
-            </td>
-            <td>
-                <span class="badge ${badgeClass}">${statusLabel}</span>
-            </td>
-        </tr>`;
-    });
+    updateKPI();
+    applyFilters();
+  } catch (e) {
+    document.getElementById("invoiceTable").innerHTML = `
+      <tr>
+        <td colspan="9" style="color:#dc2626;padding:20px;">
+          Không tải được dữ liệu hóa đơn: ${e.message}
+        </td>
+      </tr>`;
+  }
 }
 
-function applyFilters(){
-    const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+function updateKPI() {
+  const totalAmt = invoices.reduce((a, b) => a + Number(b.invoiceAmount || 0), 0);
+  const totalOut = invoices.reduce((a, b) => a + Number(b.outstanding || 0), 0);
+  const totalPaid = invoices.reduce((a, b) => {
+    const p = b.paidAmount !== undefined && b.paidAmount !== ""
+      ? Number(b.paidAmount)
+      : Math.max(0, Number(b.invoiceAmount || 0) - Number(b.outstanding || 0));
+    return a + p;
+  }, 0);
 
-    const filtered = invoices.filter(inv => {
-        const cust = customerMap[inv.customerId];
-        const custName = cust ? cust.name.toLowerCase() : "";
-        const custCode = cust ? String(cust.code || "").toLowerCase() : "";
+  let openCount = 0;
+  let overdueCount = 0;
+  let overdueAmt = 0;
 
-        const matchText =
-            String(inv.invoiceNo || "").toLowerCase().includes(keyword) ||
-            String(inv.customerId || "").toLowerCase().includes(keyword) ||
-            custName.includes(keyword) ||
-            custCode.includes(keyword);
+  invoices.forEach(inv => {
+    const st = getComputedStatus(inv);
+    if (st.code !== "PAID") openCount++;
+    if (st.code === "OVERDUE") {
+      overdueCount++;
+      overdueAmt += Number(inv.outstanding || 0);
+    }
+  });
 
-        if(!matchText) return false;
+  const collectRate = totalAmt > 0 ? ((totalPaid / totalAmt) * 100).toFixed(1) : "0.0";
 
-        const out = Number(inv.outstanding || 0);
-        if(currentFilter === "OVERDUE") return inv.status === "Overdue" && out > 0;
-        if(currentFilter === "OPEN") return out > 0 && inv.status !== "Overdue";
-        if(currentFilter === "PAID") return out <= 0 || inv.status === "Paid";
-        return true;
-    });
+  document.getElementById("kpiTotalAmt").innerText = shortMoney(totalAmt);
+  document.getElementById("kpiTotalCount").innerText = `${invoices.length} chứng từ trên hệ thống`;
+  document.getElementById("kpiOutstanding").innerText = shortMoney(totalOut);
+  document.getElementById("kpiOpenCount").innerText = `${openCount} hóa đơn chưa tất toán`;
+  document.getElementById("kpiOverdueAmt").innerText = shortMoney(overdueAmt);
+  document.getElementById("kpiOverdueCount").innerText = `${overdueCount} hóa đơn cần ưu tiên`;
+  document.getElementById("kpiPaidAmt").innerText = shortMoney(totalPaid);
+  document.getElementById("kpiCollectRate").innerText = `Tỷ lệ thu hồi: ${collectRate}%`;
+}
 
-    renderInvoices(filtered);
+function renderTable(data) {
+  const tbody = document.getElementById("invoiceTable");
+  tbody.innerHTML = "";
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;padding:24px;">Không tìm thấy hóa đơn phù hợp.</td></tr>`;
+    return;
+  }
+
+  data.forEach(inv => {
+    const custName = customerMap[String(inv.customerId)] || `KH #${inv.customerId}`;
+    const invAmt = Number(inv.invoiceAmount || 0);
+    const outAmt = Number(inv.outstanding || 0);
+    const paidAmt = inv.paidAmount !== undefined && inv.paidAmount !== ""
+      ? Number(inv.paidAmount)
+      : Math.max(0, invAmt - outAmt);
+
+    const st = getComputedStatus(inv);
+    const dueVN = formatDateVN(inv.dueDate);
+
+    let dueSub = "";
+    if (st.code === "OPEN" && st.diffDays <= 0) {
+      const rem = Math.abs(st.diffDays);
+      dueSub = rem === 0
+        ? `<span class="due-note" style="color:#d97706;">Đến hạn hôm nay</span>`
+        : `<span class="due-note" style="color:#6b7280;">Còn ${rem} ngày</span>`;
+    }
+
+    const safeCust = custName.replace(/'/g, "\\'");
+    const safeInvNo = String(inv.invoiceNo || "").replace(/'/g, "\\'");
+
+    tbody.innerHTML += `
+      <tr>
+        <td><a href="invoice-detail.html?id=${inv.invoiceId}" class="inv-link">${inv.invoiceNo}</a></td>
+        <td><a href="customer-detail.html?id=${inv.customerId}" class="cust-link">${custName}</a></td>
+        <td>${formatDateVN(inv.invoiceDate)}</td>
+        <td>${dueVN}${dueSub}</td>
+        <td>${formatMoney(invAmt)}</td>
+        <td style="color:#16a34a;font-weight:600;">${formatMoney(paidAmt)}</td>
+        <td style="font-weight:700;color:${outAmt > 0 ? '#111827' : '#9ca3af'};">${formatMoney(outAmt)}</td>
+        <td><span class="status ${st.cls}">${st.label}</span></td>
+        <td>
+          ${outAmt > 0
+            ? `<button type="button" class="btn-zalo" onclick="openZaloReminder('${safeCust}', '${safeInvNo}', ${outAmt}, '${dueVN}', ${st.diffDays})">💬 Nhắc Zalo</button>`
+            : `<span style="color:#9ca3af;font-size:12px;">Đã tất toán</span>`}
+        </td>
+      </tr>`;
+  });
+}
+
+function applyFilters() {
+  const kw = document.getElementById("searchInput").value.toLowerCase().trim();
+  const filtered = invoices.filter(inv => {
+    const custName = String(customerMap[String(inv.customerId)] || inv.customerId).toLowerCase();
+    const matchText = String(inv.invoiceNo || "").toLowerCase().includes(kw) || custName.includes(kw);
+    if (!matchText) return false;
+
+    const st = getComputedStatus(inv);
+    if (currentFilter === "OVERDUE" && st.code !== "OVERDUE") return false;
+    if (currentFilter === "OPEN" && st.code !== "OPEN") return false;
+    if (currentFilter === "PAID" && st.code !== "PAID") return false;
+    return true;
+  });
+  renderTable(filtered);
 }
 
 document.getElementById("searchInput").addEventListener("input", applyFilters);
-
 document.querySelectorAll(".filter-btn").forEach(btn => {
-    btn.addEventListener("click", function(){
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("selected"));
-        this.classList.add("selected");
-        currentFilter = this.dataset.filter;
-        applyFilters();
-    });
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("selected"));
+    this.classList.add("selected");
+    currentFilter = this.dataset.status;
+    applyFilters();
+  });
 });
 
-// Xuất file CSV mở bằng Excel
-function exportCSV(){
-    if(!currentFilteredData.length) return alert("Không có dữ liệu để xuất!");
-    const headers = ["So Hoa Don", "Ma KH", "Ten Khach Hang", "Ngay Hoa Don", "Ngay Den Han", "Gia Tri", "Du No", "Trang Thai"];
-    const rows = currentFilteredData.map(inv => {
-        const cust = customerMap[inv.customerId];
-        return [
-            inv.invoiceNo,
-            cust ? cust.code : inv.customerId,
-            `"${(cust ? cust.name : inv.customerId).replace(/"/g, '""')}"`,
-            new Date(inv.invoiceDate).toLocaleDateString("vi-VN"),
-            new Date(inv.dueDate).toLocaleDateString("vi-VN"),
-            Number(inv.invoiceAmount || 0),
-            Number(inv.outstanding || 0),
-            inv.status
-        ].join(",");
-    });
+// 4. TẠO MẪU TIN NHẮN NHẮC NỢ ZALO
+function openZaloReminder(custName, invoiceNo, outstanding, dueDateVN, diffDays) {
+  const moneyFormatted = formatMoney(outstanding) + " VNĐ";
+  let statusSentence = `sẽ đến hạn thanh toán vào ngày ${dueDateVN}`;
 
-    const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `Danh_sach_hoa_don_${new Date().toISOString().slice(0,10)}.csv`;
-    link.click();
+  if (diffDays > 0) {
+    statusSentence = `đã quá hạn thanh toán ${diffDays} ngày (hạn chót: ${dueDateVN})`;
+  } else if (diffDays === 0) {
+    statusSentence = `đến hạn thanh toán trong hôm nay (${dueDateVN})`;
+  }
+
+  const senderName = currentUser ? (currentUser.name || currentUser.username) : "Phòng Kế toán Công nợ";
+
+  const template =
+`Kính gửi Quý khách hàng ${custName},
+
+Em là ${senderName} - Bộ phận Kế toán Công nợ xin trân trọng thông báo khoản công nợ theo hóa đơn số ${invoiceNo} với số tiền còn lại là ${moneyFormatted} ${statusSentence}.
+
+Quý khách vui lòng kiểm tra và sắp xếp thanh toán sớm giúp công ty để đảm bảo tiến độ giao hàng và duy trì hạn mức tín dụng.
+Nội dung chuyển khoản: Thanh toan HD ${invoiceNo}
+
+Nếu Quý khách đã thanh toán, vui lòng bỏ qua thông báo này hoặc gửi giúp em ủy nhiệm chi để đối chiếu. Trân trọng cảm ơn!`;
+
+  document.getElementById("zaloMsgText").value = template;
+  document.getElementById("copyZaloBtn").innerText = "📋 Sao chép gửi Zalo";
+  document.getElementById("zaloModal").classList.add("open");
+}
+
+function closeZaloModal() {
+  document.getElementById("zaloModal").classList.remove("open");
+}
+
+function copyZaloMessage() {
+  const textarea = document.getElementById("zaloMsgText");
+  textarea.select();
+  navigator.clipboard.writeText(textarea.value);
+  const btn = document.getElementById("copyZaloBtn");
+  btn.innerText = "✅ Đã chép! Dán vào Zalo ngay";
 }
 
 loadInvoices();
-
 </script>
-
 </body>
 </html>
