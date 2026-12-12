@@ -3,694 +3,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>AR‑Smart | Quản lý khách hàng</title>
-
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-body{
-    font-family:Segoe UI,Arial,sans-serif;
-    background:#f3f4f6;
-    color:#1f2937;
-}
-
-/* =======================
-   NAVBAR
-======================= */
-
-.navbar{
-    background:#111827;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:16px 35px;
-    position:sticky;
-    top:0;
-    z-index:1000;
-}
-
-.logo{
-    color:#60a5fa;
-    text-decoration:none;
-    font-size:26px;
-    font-weight:700;
-}
-
-.nav-links{
-    display:flex;
-    align-items:center;
-    gap:28px;
-}
-
-.nav-links a{
-    color:white;
-    text-decoration:none;
-    font-weight:600;
-}
-
-.nav-links a:hover{
-    color:#60a5fa;
-}
-
-.active{
-    color:#60a5fa !important;
-}
-
-.dropdown{
-    position:relative;
-    display:inline-block;
-}
-
-.dropdown-btn{
-    background:none;
-    border:none;
-    font:inherit;
-    color:white;
-    font-weight:600;
-    cursor:pointer;
-    padding:8px 0;
-    -webkit-tap-highlight-color:transparent;
-}
-
-.dropdown-btn:hover{
-    color:#60a5fa;
-}
-
-.dropdown-menu{
-    display:none;
-    position:absolute;
-    top:100%;
-    left:0;
-    min-width:240px;
-    background:white;
-    border-radius:12px;
-    overflow:hidden;
-    box-shadow:0 10px 30px rgba(0,0,0,.15);
-    z-index:1001;
-}
-
-.dropdown-menu.show{
-    display:block;
-}
-
-@media (hover: hover) and (pointer: fine){
-    .dropdown:hover .dropdown-menu{
-        display:block;
-    }
-}
-
-.dropdown-menu a{
-    display:block;
-    color:#111827;
-    padding:14px 18px;
-}
-
-.dropdown-menu a:hover{
-    background:#eef4ff;
-    color:#2563eb;
-}
-
-/* =======================
-   HEADER
-======================= */
-
-.header{
-    background:linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
-    color:white;
-    padding:24px 35px;
-}
-
-.header-inner{
-    width:min(1400px,95%);
-    margin:auto;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:12px;
-}
-
-.header h1{
-    font-size:30px;
-}
-
-.header-sub{
-    font-size:14px;
-    color:#dbeafe;
-    margin-top:4px;
-}
-
-/* =======================
-   LAYOUT
-======================= */
-
-.container{
-    width:min(1400px,95%);
-    margin:auto;
-    padding:25px 0;
-}
-
-/* =======================
-   KPI
-======================= */
-
-.kpi{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:20px;
-    margin-bottom:25px;
-}
-
-.card{
-    background:white;
-    padding:22px;
-    border-radius:18px;
-    box-shadow:0 4px 20px rgba(0,0,0,.06);
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    transition:transform 0.2s ease;
-}
-
-.card:hover{
-    transform:translateY(-3px);
-}
-
-.card h3{
-    color:#6b7280;
-    font-size:14px;
-    margin-bottom:10px;
-}
-
-.card .value{
-    font-size:32px;
-    font-weight:700;
-    color:#111827;
-}
-
-.card .sub-text{
-    font-size:12px;
-    color:#6b7280;
-    margin-top:6px;
-}
-
-.kpi-icon{
-    width:46px;
-    height:46px;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:22px;
-    flex-shrink:0;
-}
-
-.total{ border-left:6px solid #8b5cf6; }
-.total .kpi-icon{ background:#f3e8ff; }
-
-.active-customer{ border-left:6px solid #10b981; }
-.active-customer .kpi-icon{ background:#dcfce7; }
-
-.limit{ border-left:6px solid #2563eb; }
-.limit .kpi-icon{ background:#dbeafe; }
-
-.balance{ border-left:6px solid #f59e0b; }
-.balance .kpi-icon{ background:#fef3c7; }
-
-/* =======================
-   TOOLBAR & FILTER CHIPS
-======================= */
-
-.toolbar{
-    display:flex;
-    gap:12px;
-    margin-bottom:18px;
-    flex-wrap:wrap;
-    align-items:center;
-}
-
-.search-box{
-    flex:1;
-    min-width:260px;
-}
-
-.search-box input{
-    width:100%;
-    padding:13px 16px;
-    border:1px solid #d1d5db;
-    border-radius:10px;
-    font-size:15px;
-    background:white;
-}
-
-.search-box input:focus{
-    outline:none;
-    border-color:#2563eb;
-}
-
-.filter-group{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-}
-
-.filter-btn{
-    background:white;
-    border:1px solid #d1d5db;
-    color:#374151;
-    padding:11px 15px;
-    border-radius:10px;
-    font-size:13px;
-    font-weight:600;
-    cursor:pointer;
-    transition:all 0.15s;
-}
-
-.filter-btn:hover{
-    border-color:#2563eb;
-    color:#2563eb;
-}
-
-.filter-btn.selected{
-    background:#2563eb;
-    border-color:#2563eb;
-    color:white;
-}
-
-.btn{
-    background:#2563eb;
-    color:white;
-    border:none;
-    border-radius:10px;
-    padding:13px 20px;
-    font-weight:600;
-    cursor:pointer;
-    transition:background 0.2s;
-}
-
-.btn:hover{
-    background:#1d4ed8;
-}
-
-/* =======================
-   TABLE
-======================= */
-
-.table-card{
-    background:white;
-    border-radius:18px;
-    overflow:hidden;
-    box-shadow:0 4px 20px rgba(0,0,0,.06);
-}
-
-.table-container{
-    width:100%;
-    overflow-x:auto;
-}
-
-table{
-    width:100%;
-    min-width:1180px;
-    border-collapse:collapse;
-}
-
-thead{
-    background:#eef4ff;
-}
-
-th{
-    text-align:left;
-    padding:14px 15px;
-    font-weight:600;
-    font-size:13px;
-    color:#374151;
-}
-
-td{
-    padding:14px 15px;
-    border-top:1px solid #f3f4f6;
-    font-size:14px;
-}
-
-tr:hover{
-    background:#f9fafb;
-}
-
-.cust-link{
-    color:#2563eb;
-    font-weight:600;
-    text-decoration:none;
-}
-
-.cust-link:hover{
-    text-decoration:underline;
-}
-
-/* Thanh sử dụng hạn mức */
-.util-wrap{
-    width:130px;
-}
-
-.util-top{
-    display:flex;
-    justify-content:space-between;
-    font-size:12px;
-    font-weight:600;
-    margin-bottom:4px;
-}
-
-.util-bar{
-    width:100%;
-    height:6px;
-    background:#e5e7eb;
-    border-radius:99px;
-    overflow:hidden;
-}
-
-.util-fill{
-    height:100%;
-    border-radius:99px;
-}
-
-/* =======================
-   STATUS
-======================= */
-
-.status{
-    padding:6px 14px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:700;
-    display:inline-block;
-}
-
-.status-active{
-    background:#dcfce7;
-    color:#166534;
-}
-
-.status-inactive{
-    background:#fee2e2;
-    color:#991b1b;
-}
-
-/* =======================
-   MODAL KHÁCH HÀNG MỚI
-======================= */
-
-.modal-overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(17,24,39,0.55);
-    z-index:2000;
-    align-items:center;
-    justify-content:center;
-    padding:16px;
-}
-
-.modal-overlay.open{
-    display:flex;
-}
-
-.modal-box{
-    background:white;
-    width:100%;
-    max-width:500px;
-    border-radius:20px;
-    padding:28px;
-    box-shadow:0 20px 50px rgba(0,0,0,0.2);
-}
-
-.modal-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:20px;
-}
-
-.close-modal{
-    background:none;
-    border:none;
-    font-size:22px;
-    cursor:pointer;
-    color:#6b7280;
-}
-
-.modal-form{
-    display:grid;
-    gap:14px;
-}
-
-.modal-form label{
-    font-size:13px;
-    font-weight:600;
-    color:#374151;
-    display:block;
-    margin-bottom:4px;
-}
-
-.modal-form input, .modal-form select{
-    width:100%;
-    padding:11px 14px;
-    border:1px solid #d1d5db;
-    border-radius:10px;
-    font-size:14px;
-}
-
-.modal-actions{
-    display:flex;
-    justify-content:flex-end;
-    gap:10px;
-    margin-top:8px;
-}
-
-.btn-cancel{
-    background:#f3f4f6;
-    color:#374151;
-    border:none;
-    padding:11px 18px;
-    border-radius:10px;
-    font-weight:600;
-    cursor:pointer;
-}
-
-/* =======================
-   FOOTER
-======================= */
-
-.footer{
-    text-align:center;
-    color:#6b7280;
-    padding:30px;
-    font-size:14px;
-}
-
-/* =======================
-   MOBILE
-======================= */
-
-@media(max-width:992px){
-    .navbar{
-        flex-direction:column;
-        gap:15px;
-    }
-    .nav-links{
-        flex-wrap:wrap;
-        justify-content:center;
-    }
-}
-
-@media(max-width:768px){
-    .kpi{
-        grid-template-columns:repeat(2,1fr);
-    }
-    .toolbar{
-        flex-direction:column;
-        align-items:stretch;
-    }
-    .btn{
-        width:100%;
-    }
-    .card .value{
-        font-size:24px;
-    }
-    .header h1{
-        font-size:24px;
-    }
-    .dropdown-menu{
-        left:50%;
-        transform:translateX(-50%);
-    }
-}
-
-@media(max-width:480px){
-    .kpi{
-        grid-template-columns:1fr;
-    }
-}
-
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#1f2937;}
+.navbar{background:#111827;display:flex;justify-content:space-between;align-items:center;padding:16px 35px;position:sticky;top:0;z-index:1000;}
+.logo{color:#60a5fa;text-decoration:none;font-size:26px;font-weight:700;}
+.nav-links{display:flex;align-items:center;gap:28px;}
+.nav-links a{color:white;text-decoration:none;font-weight:600;}
+.nav-links a:hover,.active{color:#60a5fa !important;}
+.dropdown{position:relative;display:inline-block;}
+.dropdown-btn{background:none;border:none;font:inherit;color:white;font-weight:600;cursor:pointer;padding:8px 0;-webkit-tap-highlight-color:transparent;}
+.dropdown-btn:hover{color:#60a5fa;}
+.dropdown-menu{display:none;position:absolute;top:100%;left:0;min-width:240px;background:white;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:1001;}
+.dropdown-menu.show{display:block;}
+@media (hover: hover) and (pointer: fine){.dropdown:hover .dropdown-menu{display:block;}}
+.dropdown-menu a{display:block;color:#111827;padding:14px 18px;}
+.dropdown-menu a:hover{background:#eef4ff;color:#2563eb;}
+.header{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);color:white;padding:24px 35px;}
+.header-inner{width:min(1400px,95%);margin:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.header h1{font-size:30px;}
+.header-sub{font-size:14px;color:#dbeafe;margin-top:4px;}
+.container{width:min(1400px,95%);margin:auto;padding:25px 0;}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-bottom:25px;}
+.card{background:white;padding:22px;border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:flex-start;transition:transform 0.2s ease;}
+.card:hover{transform:translateY(-3px);}
+.card h3{color:#6b7280;font-size:14px;margin-bottom:10px;}
+.card .value{font-size:32px;font-weight:700;color:#111827;}
+.card .sub-text{font-size:12px;color:#6b7280;margin-top:6px;}
+.kpi-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.total{border-left:6px solid #8b5cf6;}.total .kpi-icon{background:#f3e8ff;}
+.active-customer{border-left:6px solid #10b981;}.active-customer .kpi-icon{background:#dcfce7;}
+.limit{border-left:6px solid #2563eb;}.limit .kpi-icon{background:#dbeafe;}
+.balance{border-left:6px solid #f59e0b;}.balance .kpi-icon{background:#fef3c7;}
+.toolbar{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;align-items:center;}
+.search-box{flex:1;min-width:260px;}
+.search-box input{width:100%;padding:13px 16px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;background:white;}
+.search-box input:focus{outline:none;border-color:#2563eb;}
+.filter-group{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-btn{background:white;border:1px solid #d1d5db;color:#374151;padding:11px 15px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;}
+.filter-btn:hover{border-color:#2563eb;color:#2563eb;}
+.filter-btn.selected{background:#2563eb;border-color:#2563eb;color:white;}
+.btn{background:#2563eb;color:white;border:none;border-radius:10px;padding:13px 20px;font-weight:600;cursor:pointer;}
+.btn:hover{background:#1d4ed8;}
+.btn:disabled{opacity:0.6;cursor:not-allowed;}
+.table-card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.06);}
+.table-container{width:100%;overflow-x:auto;}
+table{width:100%;min-width:1180px;border-collapse:collapse;}
+thead{background:#eef4ff;}
+th{text-align:left;padding:14px 15px;font-weight:600;font-size:13px;color:#374151;}
+td{padding:14px 15px;border-top:1px solid #f3f4f6;font-size:14px;}
+tr:hover{background:#f9fafb;}
+.cust-link{color:#2563eb;font-weight:600;text-decoration:none;}
+.cust-link:hover{text-decoration:underline;}
+.util-wrap{width:130px;}
+.util-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:4px;}
+.util-bar{width:100%;height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden;}
+.util-fill{height:100%;border-radius:99px;}
+.status{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;display:inline-block;}
+.status-active{background:#dcfce7;color:#166534;}
+.status-inactive{background:#fee2e2;color:#991b1b;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(17,24,39,0.55);z-index:2000;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:white;width:100%;max-width:500px;border-radius:20px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.2);}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.close-modal{background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280;}
+.modal-form{display:grid;gap:14px;}
+.modal-form label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:4px;}
+.modal-form input{width:100%;padding:11px 14px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;}
+.btn-cancel{background:#f3f4f6;color:#374151;border:none;padding:11px 18px;border-radius:10px;font-weight:600;cursor:pointer;}
+.footer{text-align:center;color:#6b7280;padding:30px;font-size:14px;}
+@media(max-width:992px){.navbar{flex-direction:column;gap:15px;}.nav-links{flex-wrap:wrap;justify-content:center;}}
+@media(max-width:768px){.kpi{grid-template-columns:repeat(2,1fr);}.toolbar{flex-direction:column;align-items:stretch;}.btn{width:100%;}.card .value{font-size:24px;}.header h1{font-size:24px;}.dropdown-menu{left:50%;transform:translateX(-50%);}}
+@media(max-width:480px){.kpi{grid-template-columns:1fr;}}
 </style>
-
 </head>
-
 <body>
 
 <nav class="navbar">
-
-<a href="index.html" class="logo">
-AR‑Smart
-</a>
-
-<div class="nav-links">
-
-<a href="dashboard.html">
-📊 Tổng quan
-</a>
-
-<a href="customers.html" class="active">
-👥 Khách hàng
-</a>
-
-<a href="invoices.html">
-📄 Hóa đơn
-</a>
-
-<a href="collections.html">
-💰 Thu tiền
-</a>
-
-<div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn">
-    ⚙️ Khác ▾
-  </button>
-
-  <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+  <a href="index.html" class="logo">AR‑Smart</a>
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html" class="active">👥 Khách hàng</a>
+    <a href="invoices.html">📄 Hóa đơn</a>
+    <a href="collections.html">💰 Thu tiền</a>
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
+      <div class="dropdown-menu" id="otherMenu">
+        <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+        <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+        <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+      </div>
+    </div>
+    <a href="index.html">🏠 Trang chủ</a>
   </div>
-</div>
-
-<a href="index.html">
-🏠 Trang chủ
-</a>
-
-</div>
-
 </nav>
 
 <div class="header">
   <div class="header-inner">
     <div>
       <h1>👥 Quản lý khách hàng</h1>
-      <div class="header-sub">Danh mục khách hàng, hạn mức tín dụng và mức độ sử dụng hạn mức</div>
+      <div class="header-sub">Danh mục khách hàng, hạn mức tín dụng và đồng bộ trực tiếp Google Sheets</div>
     </div>
   </div>
 </div>
 
 <div class="container">
-
-<div class="kpi">
-
-<div class="card total">
-  <div>
-    <h3>Tổng khách hàng</h3>
-    <div class="value" id="totalCustomers">0</div>
-    <div class="sub-text">Hồ sơ trong hệ thống</div>
+  <div class="kpi">
+    <div class="card total">
+      <div><h3>Tổng khách hàng</h3><div class="value" id="totalCustomers">0</div><div class="sub-text">Hồ sơ trong hệ thống</div></div>
+      <div class="kpi-icon">🏢</div>
+    </div>
+    <div class="card active-customer">
+      <div><h3>Đang hoạt động</h3><div class="value" id="activeCustomers">0</div><div class="sub-text" id="activePctSub">0% tổng danh mục</div></div>
+      <div class="kpi-icon">✅</div>
+    </div>
+    <div class="card limit">
+      <div><h3>Tổng hạn mức</h3><div class="value" id="totalLimit">0</div><div class="sub-text" id="availLimitSub">Khả dụng: 0</div></div>
+      <div class="kpi-icon">💳</div>
+    </div>
+    <div class="card balance">
+      <div><h3>Tổng dư nợ</h3><div class="value" id="totalBalance">0</div><div class="sub-text" id="utilPctSub">Sử dụng 0% hạn mức</div></div>
+      <div class="kpi-icon">📊</div>
+    </div>
   </div>
-  <div class="kpi-icon">🏢</div>
-</div>
 
-<div class="card active-customer">
-  <div>
-    <h3>Đang hoạt động</h3>
-    <div class="value" id="activeCustomers">0</div>
-    <div class="sub-text" id="activePctSub">0% tổng khách hàng</div>
+  <div class="toolbar">
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Tìm theo tên, mã KH, mã số thuế hoặc ngành nghề...">
+    </div>
+    <div class="filter-group">
+      <button type="button" class="filter-btn selected" data-filter="ALL">Tất cả</button>
+      <button type="button" class="filter-btn" data-filter="ACTIVE">Đang hoạt động</button>
+      <button type="button" class="filter-btn" data-filter="HIGH_RISK">⚠️ Dùng ≥80% hạn mức</button>
+      <button type="button" class="filter-btn" data-filter="INACTIVE">Ngừng hoạt động</button>
+    </div>
+    <button type="button" class="btn" onclick="openCustomerModal()">+ Khách hàng mới</button>
   </div>
-  <div class="kpi-icon">✅</div>
-</div>
 
-<div class="card limit">
-  <div>
-    <h3>Tổng hạn mức</h3>
-    <div class="value" id="totalLimit">0</div>
-    <div class="sub-text" id="availLimitSub">Khả dụng: 0</div>
+  <div class="table-card">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã KH</th>
+            <th>Tên khách hàng</th>
+            <th>Mã số thuế</th>
+            <th>Ngành nghề</th>
+            <th>Hạn mức</th>
+            <th>Dư nợ</th>
+            <th>Tỷ lệ dùng hạn mức</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody id="customerTable">
+          <tr><td colspan="8">Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-  <div class="kpi-icon">💳</div>
 </div>
 
-<div class="card balance">
-  <div>
-    <h3>Tổng dư nợ</h3>
-    <div class="value" id="totalBalance">0</div>
-    <div class="sub-text" id="utilPctSub">Sử dụng 0% hạn mức</div>
-  </div>
-  <div class="kpi-icon">📊</div>
-</div>
-
-</div>
-
-<div class="toolbar">
-
-<div class="search-box">
-  <input id="searchInput" type="text" placeholder="Tìm theo tên, mã KH, mã số thuế hoặc ngành nghề...">
-</div>
-
-<div class="filter-group" id="filterGroup">
-  <button type="button" class="filter-btn selected" data-filter="ALL">Tất cả</button>
-  <button type="button" class="filter-btn" data-filter="ACTIVE">Đang hoạt động</button>
-  <button type="button" class="filter-btn" data-filter="HIGH_RISK">⚠️ Dùng ≥80% hạn mức</button>
-  <button type="button" class="filter-btn" data-filter="INACTIVE">Ngừng hoạt động</button>
-</div>
-
-<button type="button" class="btn" onclick="openCustomerModal()">
-  + Khách hàng mới
-</button>
-
-</div>
-
-<div class="table-card">
-
-<div class="table-container">
-
-<table>
-
-<thead>
-<tr>
-  <th>Mã KH</th>
-  <th>Tên khách hàng</th>
-  <th>Mã số thuế</th>
-  <th>Ngành nghề</th>
-  <th>Hạn mức</th>
-  <th>Dư nợ</th>
-  <th>Tỷ lệ dùng hạn mức</th>
-  <th>Trạng thái</th>
-</tr>
-</thead>
-
-<tbody id="customerTable">
-<tr>
-  <td colspan="8">Đang tải dữ liệu...</td>
-</tr>
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- MODAL THÊM KHÁCH HÀNG MỚI -->
 <div class="modal-overlay" id="customerModal">
   <div class="modal-box">
     <div class="modal-header">
@@ -698,90 +173,61 @@ AR‑Smart
       <button type="button" class="close-modal" onclick="closeCustomerModal()">✕</button>
     </div>
     <form class="modal-form" id="newCustomerForm">
-      <div>
-        <label>Mã khách hàng *</label>
-        <input type="text" id="newCode" placeholder="VD: KH011" required>
-      </div>
-      <div>
-        <label>Tên doanh nghiệp / Khách hàng *</label>
-        <input type="text" id="newName" placeholder="VD: Công ty TNHH Nông Nghiệp Xanh" required>
-      </div>
-      <div>
-        <label>Mã số thuế</label>
-        <input type="text" id="newTax" placeholder="VD: 0312345678">
-      </div>
-      <div>
-        <label>Ngành nghề</label>
-        <input type="text" id="newIndustry" placeholder="VD: Vật tư nông nghiệp">
-      </div>
-      <div>
-        <label>Hạn mức tín dụng đề xuất (VNĐ) *</label>
-        <input type="number" id="newLimit" placeholder="VD: 500000000" required>
-      </div>
+      <div><label>Mã khách hàng *</label><input type="text" id="newCode" placeholder="VD: KH011" required></div>
+      <div><label>Tên doanh nghiệp / Khách hàng *</label><input type="text" id="newName" placeholder="VD: Công ty TNHH Nông Nghiệp Xanh" required></div>
+      <div><label>Mã số thuế</label><input type="text" id="newTax" placeholder="VD: 0312345678"></div>
+      <div><label>Ngành nghề</label><input type="text" id="newIndustry" placeholder="VD: Vật tư nông nghiệp"></div>
+      <div><label>Hạn mức tín dụng đề xuất (VNĐ) *</label><input type="number" id="newLimit" placeholder="VD: 500000000" required></div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closeCustomerModal()">Hủy</button>
-        <button type="submit" class="btn">Lưu khách hàng</button>
+        <button type="submit" class="btn" id="saveCustBtn">Lưu vào Google Sheets</button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="footer">
-AR‑Smart v1.0 MVP
-<br><br>
-Powered by Google Sheets + Apps Script + Vercel
-</div>
+<div class="footer">AR‑Smart v2.0 | 2-Way Sync with Google Sheets</div>
 
 <script>
-
-// Xử lý đóng/mở menu "Khác"
 const otherMenuBtn = document.getElementById("otherMenuBtn");
 const otherMenu = document.getElementById("otherMenu");
+otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
+document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
 
-otherMenuBtn.addEventListener("click", function(e){
-    e.stopPropagation();
-    otherMenu.classList.toggle("show");
-});
-
-document.addEventListener("click", function(e){
-    if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)){
-        otherMenu.classList.remove("show");
-    }
-});
-
-// Dữ liệu & API
-const API_URL =
-"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
-
+const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 let customers = [];
 let currentFilter = "ALL";
 
-function formatMoney(value){
-    return new Intl.NumberFormat("vi-VN").format(Number(value || 0));
+function formatMoney(v){ return new Intl.NumberFormat("vi-VN").format(Number(v || 0)); }
+function shortMoney(v){
+    v = Number(v || 0);
+    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
+    if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
+    return formatMoney(v);
 }
 
-function shortMoney(value){
-    value = Number(value || 0);
-    if(value >= 1000000000) return (value / 1000000000).toFixed(2) + " Tỷ";
-    if(value >= 1000000) return (value / 1000000).toFixed(0) + " Tr";
-    return formatMoney(value);
+async function postToSheet(action, data){
+    const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, data })
+    });
+    return await res.json();
 }
 
 async function loadCustomers(){
     try {
-        const response = await fetch(API_URL + "?action=customers");
-        customers = await response.json();
+        const res = await fetch(API_URL + "?action=customers");
+        customers = await res.json();
         updateKPI(customers);
         applyFilters();
     } catch (e) {
-        document.getElementById("customerTable").innerHTML =
-            `<tr><td colspan="8" style="color:#dc2626;">Không tải được dữ liệu khách hàng.</td></tr>`;
+        document.getElementById("customerTable").innerHTML = `<tr><td colspan="8" style="color:#dc2626;">Không tải được dữ liệu khách hàng.</td></tr>`;
     }
 }
 
 function updateKPI(data){
     document.getElementById("totalCustomers").innerText = data.length;
-
     const activeCount = data.filter(x => x.status === "Active").length;
     document.getElementById("activeCustomers").innerText = activeCount;
     const activePct = data.length ? Math.round((activeCount / data.length) * 100) : 0;
@@ -794,7 +240,6 @@ function updateKPI(data){
 
     document.getElementById("totalLimit").innerText = shortMoney(totalLimit);
     document.getElementById("availLimitSub").innerText = `Khả dụng: ${shortMoney(availLimit)}`;
-
     document.getElementById("totalBalance").innerText = shortMoney(totalBalance);
     document.getElementById("utilPctSub").innerText = `Đang dùng ${utilPct}% hạn mức`;
 }
@@ -802,33 +247,23 @@ function updateKPI(data){
 function renderTable(data){
     const tbody = document.getElementById("customerTable");
     tbody.innerHTML = "";
-
-    if(data.length === 0){
+    if(!data.length){
         tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#6b7280;padding:24px;">Không tìm thấy khách hàng phù hợp.</td></tr>`;
         return;
     }
-
-    data.forEach(customer => {
-        const isActive = customer.status === "Active";
-        const statusClass = isActive ? "status-active" : "status-inactive";
-        const statusLabel = isActive ? "Hoạt động" : (customer.status || "Ngừng");
-
-        const limit = Number(customer.creditLimit || 0);
-        const bal = Number(customer.currentBalance || 0);
+    data.forEach(c => {
+        const isActive = c.status === "Active";
+        const limit = Number(c.creditLimit || 0);
+        const bal = Number(c.currentBalance || 0);
         const pct = limit > 0 ? Math.round((bal / limit) * 100) : 0;
-        const barWidth = Math.min(pct, 100);
         const barColor = pct >= 85 ? "#ef4444" : (pct >= 60 ? "#f59e0b" : "#10b981");
 
         tbody.innerHTML += `
         <tr>
-            <td style="font-weight:600;color:#4b5563;">${customer.customerCode || "-"}</td>
-            <td>
-                <a href="customer-detail.html?id=${customer.customerId}" class="cust-link">
-                    ${customer.customerName}
-                </a>
-            </td>
-            <td>${customer.taxCode || "-"}</td>
-            <td>${customer.industry || "-"}</td>
+            <td style="font-weight:600;color:#4b5563;">${c.customerCode || "-"}</td>
+            <td><a href="customer-detail.html?id=${c.customerId}" class="cust-link">${c.customerName}</a></td>
+            <td>${c.taxCode || "-"}</td>
+            <td>${c.industry || "-"}</td>
             <td>${formatMoney(limit)}</td>
             <td style="font-weight:700;">${formatMoney(bal)}</td>
             <td>
@@ -837,45 +272,35 @@ function renderTable(data){
                         <span style="color:${barColor};">${limit > 0 ? pct + "%" : "N/A"}</span>
                         <span style="color:#6b7280;font-weight:400;">${limit > 0 ? shortMoney(Math.max(0, limit - bal)) + " trống" : ""}</span>
                     </div>
-                    <div class="util-bar">
-                        <div class="util-fill" style="width:${barWidth}%;background:${barColor};"></div>
-                    </div>
+                    <div class="util-bar"><div class="util-fill" style="width:${Math.min(pct, 100)}%;background:${barColor};"></div></div>
                 </div>
             </td>
-            <td>
-                <span class="status ${statusClass}">${statusLabel}</span>
-            </td>
+            <td><span class="status ${isActive ? 'status-active' : 'status-inactive'}">${isActive ? 'Hoạt động' : c.status}</span></td>
         </tr>`;
     });
 }
 
 function applyFilters(){
-    const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
-
+    const kw = document.getElementById("searchInput").value.toLowerCase().trim();
     const filtered = customers.filter(c => {
         const matchText =
-            String(c.customerName || "").toLowerCase().includes(keyword) ||
-            String(c.customerCode || "").toLowerCase().includes(keyword) ||
-            String(c.taxCode || "").toLowerCase().includes(keyword) ||
-            String(c.industry || "").toLowerCase().includes(keyword);
-
+            String(c.customerName || "").toLowerCase().includes(kw) ||
+            String(c.customerCode || "").toLowerCase().includes(kw) ||
+            String(c.taxCode || "").toLowerCase().includes(kw) ||
+            String(c.industry || "").toLowerCase().includes(kw);
         if(!matchText) return false;
-
         const limit = Number(c.creditLimit || 0);
         const bal = Number(c.currentBalance || 0);
         const pct = limit > 0 ? (bal / limit) * 100 : 0;
-
         if(currentFilter === "ACTIVE") return c.status === "Active";
         if(currentFilter === "INACTIVE") return c.status !== "Active";
         if(currentFilter === "HIGH_RISK") return pct >= 80;
         return true;
     });
-
     renderTable(filtered);
 }
 
 document.getElementById("searchInput").addEventListener("input", applyFilters);
-
 document.querySelectorAll(".filter-btn").forEach(btn => {
     btn.addEventListener("click", function(){
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("selected"));
@@ -885,36 +310,40 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
     });
 });
 
-// Modal Khách hàng mới
-function openCustomerModal(){
-    document.getElementById("customerModal").classList.add("open");
-}
-function closeCustomerModal(){
-    document.getElementById("customerModal").classList.remove("open");
-}
+function openCustomerModal(){ document.getElementById("customerModal").classList.add("open"); }
+function closeCustomerModal(){ document.getElementById("customerModal").classList.remove("open"); }
 
-document.getElementById("newCustomerForm").addEventListener("submit", function(e){
+document.getElementById("newCustomerForm").addEventListener("submit", async function(e){
     e.preventDefault();
-    const newCust = {
-        customerId: "NEW-" + Date.now(),
-        customerCode: document.getElementById("newCode").value.trim(),
-        customerName: document.getElementById("newName").value.trim(),
-        taxCode: document.getElementById("newTax").value.trim(),
-        industry: document.getElementById("newIndustry").value.trim(),
-        creditLimit: Number(document.getElementById("newLimit").value || 0),
-        currentBalance: 0,
-        status: "Active"
-    };
-    customers.unshift(newCust);
-    updateKPI(customers);
-    applyFilters();
-    this.reset();
-    closeCustomerModal();
+    const btn = document.getElementById("saveCustBtn");
+    btn.disabled = true;
+    btn.innerText = "Đang lưu...";
+
+    try {
+        const payload = {
+            customerCode: document.getElementById("newCode").value.trim(),
+            customerName: document.getElementById("newName").value.trim(),
+            taxCode: document.getElementById("newTax").value.trim(),
+            industry: document.getElementById("newIndustry").value.trim(),
+            creditLimit: Number(document.getElementById("newLimit").value || 0)
+        };
+        const res = await postToSheet("addCustomer", payload);
+        if(res.success){
+            this.reset();
+            closeCustomerModal();
+            await loadCustomers();
+        } else {
+            alert("Lỗi lưu dữ liệu: " + (res.error || "Không xác định"));
+        }
+    } catch (err) {
+        alert("Lỗi kết nối Apps Script: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Lưu vào Google Sheets";
+    }
 });
 
 loadCustomers();
-
 </script>
-
 </body>
 </html>
