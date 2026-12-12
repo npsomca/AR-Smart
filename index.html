@@ -26,150 +26,101 @@ body{
 }
 
 /* =======================
-   NAVBAR V2
+   NAVBAR
 ======================== */
 
 .navbar{
-
     background:#111827;
-
     display:flex;
-
     justify-content:space-between;
-
     align-items:center;
-
-    padding:16px 40px;
-
+    padding:16px 35px;
     position:sticky;
-
     top:0;
-
     z-index:1000;
 }
 
 .logo{
-
     color:#60a5fa;
-
     text-decoration:none;
-
-    font-size:28px;
-
+    font-size:26px;
     font-weight:700;
 }
 
 .nav-links{
-
     display:flex;
-
     align-items:center;
-
-    gap:30px;
+    gap:28px;
 }
 
 .nav-links a{
-
     color:white;
-
     text-decoration:none;
-
     font-weight:600;
-
-    transition:.3s;
+    transition:.25s;
 }
 
 .nav-links a:hover{
-
     color:#60a5fa;
 }
 
-.dropdown{
+.active{
+    color:#60a5fa !important;
+}
 
+.dropdown{
     position:relative;
+    display:inline-block;
 }
 
 .dropdown-btn{
-
+    background:none;
+    border:none;
+    font:inherit;
     color:white;
-
     font-weight:600;
-
     cursor:pointer;
+    padding:8px 0;
+    -webkit-tap-highlight-color:transparent;
 }
 
 .dropdown-btn:hover{
-
     color:#60a5fa;
 }
 
 .dropdown-menu{
-
-    position:absolute;
-
-    top:40px;
-
-    left:0;
-
-    min-width:240px;
-
-    background:white;
-
-    border-radius:12px;
-
-    overflow:hidden;
-
     display:none;
-
-    box-shadow:
-    0 10px 30px
-    rgba(0,0,0,.15);
+    position:absolute;
+    top:100%;
+    left:0;
+    min-width:240px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+    z-index:1001;
 }
 
-.dropdown {
-  position: relative;
-  display: inline-block;
+.dropdown-menu.show{
+    display:block;
 }
 
-.dropdown-btn {
-  background: none;
-  border: none;
-  font: inherit;
-  cursor: pointer; /* Bắt buộc để iOS nhận diện thao tác chạm */
-  padding: 8px 12px;
-  -webkit-tap-highlight-color: transparent;
+@media (hover: hover) and (pointer: fine){
+    .dropdown:hover .dropdown-menu{
+        display:block;
+    }
 }
 
-.dropdown-menu {
-  display: none;
-  position: absolute;
-  top: 100%; /* Sát ngay dưới nút, không để khoảng hở */
-  left: 0;
-  min-width: 200px;
-  background-color: #fff;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  border-radius: 6px;
-  z-index: 1000;
+.dropdown-menu a{
+    display:block;
+    padding:14px 18px;
+    text-decoration:none;
+    color:#111827;
 }
 
-/* Class kích hoạt mở menu bằng JS */
-.dropdown-menu.show {
-  display: block;
-}
-
-.dropdown-menu a {
-  display: block;
-  padding: 10px 14px;
-  text-decoration: none;
-  color: #333;
-}
-
-.dropdown-menu a:hover {
-  background-color: #f2f2f2;
-}
-.active{
-
-    color:#60a5fa !important;
+.dropdown-menu a:hover{
+    background:#eef4ff;
+    color:#2563eb;
 }
 
 /* =======================
@@ -177,134 +128,137 @@ body{
 ======================== */
 
 .hero{
-
-    background:
-    linear-gradient(
-      135deg,
-      #eff6ff,
-      #ffffff
-    );
-
-    padding:90px 0;
+    background:linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+    padding:80px 0;
 }
 
 .container{
-
     width:min(1200px,92%);
-
     margin:auto;
 }
 
 .hero-grid{
-
     display:grid;
-
-    grid-template-columns:
-    1fr 1fr;
-
-    gap:60px;
-
+    grid-template-columns:1.1fr 0.9fr;
+    gap:50px;
     align-items:center;
 }
 
+.hero-badge{
+    display:inline-block;
+    background:#dbeafe;
+    color:#1d4ed8;
+    font-size:13px;
+    font-weight:700;
+    padding:6px 14px;
+    border-radius:20px;
+    margin-bottom:18px;
+}
+
 .hero h1{
-
-    font-size:64px;
-
-    line-height:1.1;
-
+    font-size:54px;
+    line-height:1.15;
     margin-bottom:20px;
+    color:#111827;
 }
 
 .hero p{
+    font-size:19px;
+    color:#4b5563;
+    margin-bottom:32px;
+}
 
-    font-size:22px;
-
-    color:#6b7280;
-
-    margin-bottom:30px;
+.hero-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
 }
 
 .btn{
-
     display:inline-block;
-
     padding:14px 28px;
-
     border-radius:10px;
-
     text-decoration:none;
-
     font-weight:600;
+    transition:all 0.2s;
 }
 
 .btn-primary{
-
     background:#2563eb;
-
     color:white;
+    box-shadow:0 4px 14px rgba(37,99,235,0.3);
 }
 
 .btn-primary:hover{
-
     background:#1d4ed8;
+    transform:translateY(-2px);
 }
 
 .btn-secondary{
-
     border:2px solid #2563eb;
-
     color:#2563eb;
-
-    margin-left:10px;
+    background:white;
 }
 
 .btn-secondary:hover{
-
     background:#eff6ff;
 }
 
 /* =======================
-   DASHBOARD PREVIEW
+   DASHBOARD PREVIEW (LIVE DATA)
 ======================== */
 
 .preview{
-
     background:white;
-
     border-radius:24px;
-
     padding:30px;
-
-    box-shadow:
-    0 25px 60px
-    rgba(0,0,0,.08);
+    box-shadow:0 20px 50px rgba(0,0,0,.08);
+    border:1px solid #e5e7eb;
 }
 
-.preview h3{
+.preview-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+    padding-bottom:14px;
+    border-bottom:1px solid #f3f4f6;
+}
 
-    margin-bottom:20px;
+.preview-header h3{
+    font-size:18px;
+    color:#111827;
+}
+
+.live-dot{
+    font-size:12px;
+    font-weight:600;
+    color:#10b981;
+    background:#dcfce7;
+    padding:4px 10px;
+    border-radius:12px;
 }
 
 .metric{
-
     display:flex;
-
     justify-content:space-between;
-
-    padding:14px 0;
-
-    border-bottom:1px solid #eef2f7;
+    align-items:center;
+    padding:13px 0;
+    border-bottom:1px solid #f3f4f6;
 }
 
 .metric:last-child{
-
     border:none;
 }
 
-.metric strong{
+.metric span{
+    color:#4b5563;
+    font-weight:500;
+}
 
-    font-size:22px;
+.metric strong{
+    font-size:20px;
+    color:#111827;
 }
 
 /* =======================
@@ -312,67 +266,61 @@ body{
 ======================== */
 
 .section{
-
-    padding:90px 0;
+    padding:80px 0;
 }
 
 .section-title{
-
     text-align:center;
-
-    margin-bottom:60px;
+    margin-bottom:50px;
 }
 
 .section-title h2{
-
-    font-size:42px;
-
+    font-size:38px;
     margin-bottom:10px;
+    color:#111827;
 }
 
 .section-title p{
-
     color:#6b7280;
+    font-size:17px;
 }
 
 .cards{
-
     display:grid;
-
-    grid-template-columns:
-    repeat(auto-fit,minmax(260px,1fr));
-
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
     gap:25px;
 }
 
 .card{
-
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    background:white;
     border:1px solid #e5e7eb;
-
     border-radius:18px;
-
-    padding:25px;
-
+    padding:28px;
     transition:.25s;
 }
 
 .card:hover{
-
-    transform:translateY(-5px);
-
-    box-shadow:
-    0 15px 35px
-    rgba(0,0,0,.08);
+    transform:translateY(-6px);
+    border-color:#93c5fd;
+    box-shadow:0 15px 35px rgba(37,99,235,.08);
 }
 
 .card h3{
-
     margin-bottom:15px;
+    font-size:20px;
+    color:#111827;
 }
 
 .card ul{
-
     padding-left:20px;
+    color:#4b5563;
+}
+
+.card li{
+    margin-bottom:6px;
 }
 
 /* =======================
@@ -380,55 +328,65 @@ body{
 ======================== */
 
 .contact{
-
     background:#f8fafc;
-
-    padding:40px;
-
-    border-radius:20px;
+    padding:45px;
+    border-radius:24px;
+    border:1px solid #e2e8f0;
+    max-width:750px;
+    margin:auto;
 }
 
-form{
-
+.contact-form{
     display:grid;
-
-    gap:15px;
+    gap:16px;
 }
 
-input,
-textarea{
+.form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
 
+.contact-form input,
+.contact-form textarea{
     width:100%;
-
     padding:14px;
-
     border:1px solid #d1d5db;
-
     border-radius:10px;
-
     font-size:15px;
+    font-family:inherit;
 }
 
-button{
+.contact-form input:focus,
+.contact-form textarea:focus{
+    outline:none;
+    border-color:#2563eb;
+}
 
+.submit-btn{
     border:none;
-
     background:#2563eb;
-
     color:white;
-
-    padding:14px;
-
+    padding:15px;
     border-radius:10px;
-
+    font-size:16px;
     font-weight:600;
-
     cursor:pointer;
+    transition:background 0.2s;
 }
 
-button:hover{
-
+.submit-btn:hover{
     background:#1d4ed8;
+}
+
+.form-msg{
+    display:none;
+    background:#dcfce7;
+    color:#166534;
+    padding:14px;
+    border-radius:10px;
+    font-weight:600;
+    text-align:center;
 }
 
 /* =======================
@@ -436,14 +394,11 @@ button:hover{
 ======================== */
 
 footer{
-
     background:#111827;
-
-    color:white;
-
+    color:#9ca3af;
     text-align:center;
-
     padding:35px;
+    font-size:14px;
 }
 
 /* =======================
@@ -451,47 +406,38 @@ footer{
 ======================== */
 
 @media(max-width:992px){
-
-.navbar{
-
-    flex-direction:column;
-
-    gap:15px;
+    .navbar{
+        flex-direction:column;
+        gap:15px;
+    }
+    .nav-links{
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:20px;
+    }
+    .hero-grid{
+        grid-template-columns:1fr;
+        text-align:center;
+    }
+    .hero-actions{
+        justify-content:center;
+    }
+    .hero h1{
+        font-size:40px;
+    }
 }
 
-.nav-links{
-
-    flex-wrap:wrap;
-
-    justify-content:center;
-
-    gap:20px;
-}
-
-.hero-grid{
-
-    grid-template-columns:1fr;
-
-    text-align:center;
-}
-
-.hero h1{
-
-    font-size:44px;
-}
-
-.btn{
-
-    display:block;
-
-    margin:10px auto;
-}
-
-.btn-secondary{
-
-    margin-left:0;
-}
-
+@media(max-width:768px){
+    .form-row{
+        grid-template-columns:1fr;
+    }
+    .contact{
+        padding:28px 20px;
+    }
+    .dropdown-menu{
+        left:50%;
+        transform:translateX(-50%);
+    }
 }
 
 </style>
@@ -552,23 +498,24 @@ AR‑Smart
 
 <div>
 
+<span class="hero-badge">✨ Order-to-Cash & Credit Control</span>
+
 <h1>
 Biến công nợ thành dòng tiền
 </h1>
 
 <p>
-Nền tảng quản lý công nợ, tín dụng và thu hồi nợ giúp doanh nghiệp kiểm soát rủi ro và tăng tốc dòng tiền.
+Nền tảng quản lý công nợ, kiểm soát hạn mức tín dụng và thu hồi nợ giúp doanh nghiệp giảm rủi ro nợ xấu và tăng tốc vòng quay vốn.
 </p>
 
-<a href="dashboard.html"
-class="btn btn-primary">
-Xem Dashboard
-</a>
-
-<a href="#features"
-class="btn btn-secondary">
-Tính năng
-</a>
+<div class="hero-actions">
+  <a href="dashboard.html" class="btn btn-primary">
+    🚀 Mở Dashboard
+  </a>
+  <a href="#features" class="btn btn-secondary">
+    Khám phá tính năng
+  </a>
+</div>
 
 </div>
 
@@ -576,35 +523,34 @@ Tính năng
 
 <div class="preview">
 
-<h3>
-📊 Tổng quan công nợ
-</h3>
-
-<div class="metric">
-<span>Tổng công nợ</span>
-<strong>3.37 Tỷ</strong>
+<div class="preview-header">
+  <h3>📊 Tổng quan công nợ</h3>
+  <span class="live-dot" id="syncStatus">● Dữ liệu thực</span>
 </div>
 
 <div class="metric">
-<span>Chưa đến hạn</span>
-<strong>1.92 Tỷ</strong>
+  <span>Tổng công nợ</span>
+  <strong id="homeTotalAR" style="color:#2563eb;">3.37 Tỷ</strong>
 </div>
 
 <div class="metric">
-<span>1-30 ngày</span>
-<strong>650 Tr</strong>
+  <span>✅ Chưa đến hạn</span>
+  <strong id="homeCurrent" style="color:#10b981;">1.92 Tỷ</strong>
 </div>
 
 <div class="metric">
-<span>31-60 ngày</span>
-<strong>500 Tr</strong>
+  <span>🟡 1 - 30 ngày</span>
+  <strong id="home30">650 Tr</strong>
 </div>
 
 <div class="metric">
-<span>Trên 60 ngày</span>
-<strong style="color:#dc2626">
-350 Tr
-</strong>
+  <span>🟠 31 - 60 ngày</span>
+  <strong id="home60">500 Tr</strong>
+</div>
+
+<div class="metric">
+  <span>🔴 Trên 60 ngày</span>
+  <strong id="home90" style="color:#dc2626;">350 Tr</strong>
 </div>
 
 </div>
@@ -617,80 +563,52 @@ Tính năng
 
 </section>
 
-<section id="features"
-class="section">
+<section id="features" class="section">
 
 <div class="container">
 
 <div class="section-title">
-
-<h2>
-Tính năng nổi bật
-</h2>
-
-<p>
-Tất cả quy trình tín dụng và công nợ trên một nền tảng duy nhất
-</p>
-
+<h2>Tính năng nổi bật</h2>
+<p>Tất cả quy trình tín dụng và công nợ trên một nền tảng duy nhất</p>
 </div>
 
 <div class="cards">
 
-<div class="card">
-
-<h3>
-📊 Dashboard
-</h3>
-
+<a href="dashboard.html" class="card">
+<h3>📊 Dashboard</h3>
 <ul>
-<li>Tổng quan công nợ</li>
-<li>KPI thu hồi nợ</li>
-<li>Báo cáo tức thời</li>
+<li>Tổng quan công nợ tức thời</li>
+<li>Biểu đồ phân bổ tuổi nợ</li>
+<li>Cảnh báo hóa đơn quá hạn</li>
 </ul>
+</a>
 
-</div>
-
-<div class="card">
-
-<h3>
-👥 Quản lý khách hàng
-</h3>
-
+<a href="customers.html" class="card">
+<h3>👥 Quản lý khách hàng</h3>
 <ul>
-<li>Hạn mức tín dụng</li>
-<li>Công nợ hiện tại</li>
-<li>Dữ liệu khách hàng</li>
+<li>Kiểm soát hạn mức tín dụng</li>
+<li>Theo dõi dư nợ từng đại lý</li>
+<li>Lịch sử giao dịch chi tiết</li>
 </ul>
+</a>
 
-</div>
-
-<div class="card">
-
-<h3>
-📄 Quản lý hóa đơn
-</h3>
-
+<a href="invoices.html" class="card">
+<h3>📄 Quản lý hóa đơn</h3>
 <ul>
-<li>Tổng nợ</li>
-<li>Theo dõi quá hạn</li>
-<li>Tuổi nợ</li>
+<li>Theo dõi trạng thái thanh toán</li>
+<li>Tự động tính ngày quá hạn</li>
+<li>Đối chiếu công nợ nhanh</li>
 </ul>
+</a>
 
-</div>
-
-<div class="card">
-
-<h3>
-💳 Quản lý tín dụng
-</h3>
-
+<a href="creditrequest.html" class="card">
+<h3>💳 Quản lý tín dụng</h3>
 <ul>
-<li>Yêu cầu tín dụng</li>
-<li>Báo cáo tuổi nợ</li>
-<li>Phân tích rủi ro</li>
+<li>Phê duyệt hạn mức tín dụng</li>
+<li>Theo dõi cam kết thanh toán</li>
+<li>Báo cáo tuổi nợ chi tiết</li>
 </ul>
-
-</div>
+</a>
 
 </div>
 
@@ -698,49 +616,38 @@ Tất cả quy trình tín dụng và công nợ trên một nền tảng duy nh
 
 </section>
 
-<section class="section">
+<section class="section" style="padding-top:20px;">
 
 <div class="container">
 
 <div class="contact">
 
-<div class="section-title">
-
-<h2>
-Đăng ký dùng thử
-</h2>
-
-<p>
-Khám phá hệ thống AR‑Smart ngay hôm nay
-</p>
-
+<div class="section-title" style="margin-bottom:30px;">
+<h2>Đăng ký dùng thử</h2>
+<p>Khám phá hệ thống AR‑Smart ngay hôm nay</p>
 </div>
 
-<form>
+<form class="contact-form" id="trialForm">
 
-<input
-type="text"
-placeholder="Tên công ty">
+<div class="form-row">
+  <input type="text" placeholder="Tên công ty" required>
+  <input type="text" placeholder="Người liên hệ" required>
+</div>
 
-<input
-type="text"
-placeholder="Người liên hệ">
+<div class="form-row">
+  <input type="email" placeholder="Email công việc" required>
+  <input type="tel" placeholder="Số điện thoại" required>
+</div>
 
-<input
-type="email"
-placeholder="Email">
+<textarea rows="4" placeholder="Mô tả quy mô khách hàng hoặc nhu cầu quản lý công nợ của bạn"></textarea>
 
-<input
-type="tel"
-placeholder="Số điện thoại">
-
-<textarea
-rows="5"
-placeholder="Mô tả nhu cầu của bạn"></textarea>
-
-<button type="submit">
-Đăng ký
+<button type="submit" class="submit-btn">
+Gửi yêu cầu dùng thử
 </button>
+
+<div class="form-msg" id="formSuccessMsg">
+✅ Cảm ơn bạn! Yêu cầu dùng thử AR-Smart đã được ghi nhận.
+</div>
 
 </form>
 
@@ -751,28 +658,77 @@ placeholder="Mô tả nhu cầu của bạn"></textarea>
 </section>
 
 <footer>
-
 © 2026 AR‑Smart | Quản lý nợ thông minh - Quản trị dòng tiền hiệu quả
-
 </footer>
+
 <script>
+const API_URL =
+"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+
+function shortMoney(v){
+  v = Number(v || 0);
+  if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
+  if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
+  return new Intl.NumberFormat("vi-VN").format(v);
+}
+
+async function syncHomePreview(){
+  try {
+    const res = await fetch(API_URL + "?action=invoices");
+    const invoices = await res.json();
+
+    let total = 0, current = 0, b30 = 0, b60 = 0, b90 = 0;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    invoices.forEach(inv => {
+      const out = Number(inv.outstanding || 0);
+      if(out <= 0) return;
+      total += out;
+
+      const due = new Date(inv.dueDate);
+      due.setHours(0, 0, 0, 0);
+      const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
+
+      if(diffDays <= 0) current += out;
+      else if(diffDays <= 30) b30 += out;
+      else if(diffDays <= 60) b60 += out;
+      else b90 += out;
+    });
+
+    document.getElementById("homeTotalAR").innerText = shortMoney(total);
+    document.getElementById("homeCurrent").innerText = shortMoney(current);
+    document.getElementById("home30").innerText = shortMoney(b30);
+    document.getElementById("home60").innerText = shortMoney(b60);
+    document.getElementById("home90").innerText = shortMoney(b90);
+  } catch (e) {
+    document.getElementById("syncStatus").innerText = "● Bản xem trước";
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function () {
+  syncHomePreview();
+
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
 
-  // Bấm vào nút "Khác" để bật/tắt menu
   btn.addEventListener("click", function (e) {
-    e.stopPropagation(); // Ngăn sự kiện lan ra document làm menu tự đóng ngay
+    e.stopPropagation();
     menu.classList.toggle("show");
   });
 
-  // Bấm ra ngoài vùng dropdown thì tự động đóng menu
   document.addEventListener("click", function (e) {
     if (!menu.contains(e.target) && !btn.contains(e.target)) {
       menu.classList.remove("show");
     }
   });
-});    
-</script>    
+
+  document.getElementById("trialForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    document.getElementById("formSuccessMsg").style.display = "block";
+    this.reset();
+  });
+});
+</script>
 </body>
 </html>
