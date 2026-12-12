@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>AR-Smart | Hóa đơn</title>
+<title>AR‑Smart | Quản lý hóa đơn</title>
 
 <style>
 
@@ -20,35 +20,41 @@ body{
     color:#1f2937;
 }
 
-/* NAVBAR */
+/* =======================
+   NAVBAR
+======================= */
 
 .navbar{
     background:#111827;
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:15px 30px;
+    padding:16px 35px;
+    position:sticky;
+    top:0;
+    z-index:1000;
 }
 
 .logo{
     color:#60a5fa;
     text-decoration:none;
-    font-size:24px;
+    font-size:26px;
     font-weight:700;
 }
 
-.menu{
+.nav-links{
     display:flex;
-    gap:25px;
+    align-items:center;
+    gap:28px;
 }
 
-.menu a{
+.nav-links a{
     color:white;
     text-decoration:none;
     font-weight:600;
 }
 
-.menu a:hover{
+.nav-links a:hover{
     color:#60a5fa;
 }
 
@@ -56,7 +62,50 @@ body{
     color:#60a5fa !important;
 }
 
-/* HEADER */
+.dropdown{
+    position:relative;
+}
+
+.dropdown-btn{
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.dropdown-btn:hover{
+    color:#60a5fa;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:40px;
+    left:0;
+    min-width:240px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.dropdown:hover .dropdown-menu{
+    display:block;
+}
+
+.dropdown-menu a{
+    display:block;
+    color:#111827;
+    padding:14px 18px;
+}
+
+.dropdown-menu a:hover{
+    background:#eef4ff;
+    color:#2563eb;
+}
+
+/* =======================
+   HEADER
+======================= */
 
 .header{
     background:#2563eb;
@@ -68,7 +117,9 @@ body{
     font-size:40px;
 }
 
-/* LAYOUT */
+/* =======================
+   LAYOUT
+======================= */
 
 .container{
     width:min(1400px,95%);
@@ -76,7 +127,9 @@ body{
     padding:25px 0;
 }
 
-/* KPI */
+/* =======================
+   KPI
+======================= */
 
 .kpi{
     display:grid;
@@ -89,7 +142,7 @@ body{
 .card{
     background:white;
     padding:22px;
-    border-radius:16px;
+    border-radius:18px;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
 }
@@ -117,35 +170,38 @@ body{
     border-left:6px solid #10b981;
 }
 
-.overdue-card{
+.overdue{
     border-left:6px solid #ef4444;
 }
 
-/* SEARCH */
+/* =======================
+   SEARCH
+======================= */
 
 .search{
     width:100%;
     padding:14px;
     border-radius:10px;
-    border:1px solid #ddd;
-    font-size:15px;
+    border:1px solid #d1d5db;
     margin-bottom:20px;
+    font-size:15px;
 }
 
-/* TABLE */
+/* =======================
+   TABLE
+======================= */
 
-.table-wrapper{
+.table-card{
     background:white;
-    border-radius:16px;
+    border-radius:18px;
+    overflow:hidden;
     box-shadow:
     0 4px 20px rgba(0,0,0,.08);
-    overflow:hidden;
 }
 
 .table-container{
     width:100%;
     overflow-x:auto;
-    -webkit-overflow-scrolling:touch;
 }
 
 table{
@@ -161,43 +217,46 @@ thead{
 th{
     text-align:left;
     padding:15px;
-    border-bottom:1px solid #e5e7eb;
 }
 
 td{
     padding:15px;
-    border-bottom:1px solid #f3f4f6;
+    border-top:1px solid #eee;
 }
 
 tr:hover{
     background:#f9fafb;
 }
 
-/* STATUS */
+/* =======================
+   STATUS
+======================= */
 
-.status{
+.badge{
     padding:6px 14px;
     border-radius:20px;
     font-size:12px;
-    font-weight:600;
+    font-weight:700;
 }
 
-.open{
+.badge-open{
     background:#dbeafe;
     color:#1d4ed8;
 }
 
-.overdue{
+.badge-overdue{
     background:#fee2e2;
-    color:#b91c1c;
+    color:#991b1b;
 }
 
-.partially{
+.badge-partial{
     background:#fef3c7;
     color:#92400e;
 }
 
-/* FOOTER */
+/* =======================
+   FOOTER
+======================= */
 
 .footer{
     text-align:center;
@@ -205,32 +264,37 @@ tr:hover{
     padding:30px;
 }
 
-/* MOBILE */
+/* =======================
+   MOBILE
+======================= */
 
-@media(max-width:768px){
+@media(max-width:992px){
 
 .navbar{
     flex-direction:column;
     gap:15px;
 }
 
-.menu{
+.nav-links{
     flex-wrap:wrap;
     justify-content:center;
-    gap:15px;
 }
+
+}
+
+@media(max-width:768px){
 
 .kpi{
     grid-template-columns:
     repeat(2,1fr);
 }
 
-.header h1{
-    font-size:30px;
-}
-
 .card .value{
     font-size:24px;
+}
+
+.header h1{
+    font-size:28px;
 }
 
 }
@@ -239,10 +303,6 @@ tr:hover{
 
 .kpi{
     grid-template-columns:1fr;
-}
-
-.header h1{
-    font-size:26px;
 }
 
 }
@@ -255,13 +315,13 @@ tr:hover{
 <nav class="navbar">
 
 <a href="index.html" class="logo">
-AR-Smart
+AR‑Smart
 </a>
 
-<div class="menu">
+<div class="nav-links">
 
 <a href="dashboard.html">
-📊 Dashboard
+📊 Tổng quan
 </a>
 
 <a href="customers.html">
@@ -276,6 +336,34 @@ AR-Smart
 💰 Thu tiền
 </a>
 
+<div class="dropdown">
+
+<div class="dropdown-btn">
+⚙️ Khác ▾
+</div>
+
+<div class="dropdown-menu">
+
+<a href="promisetopay.html">
+🤝 Cam kết thanh toán
+</a>
+
+<a href="collectionactivities.html">
+📞 Hoạt động thu hồi
+</a>
+
+<a href="creditrequest.html">
+💳 Yêu cầu tín dụng
+</a>
+
+<a href="agingreport.html">
+📈 Báo cáo tuổi nợ
+</a>
+
+</div>
+
+</div>
+
 <a href="index.html">
 🏠 Trang chủ
 </a>
@@ -285,7 +373,11 @@ AR-Smart
 </nav>
 
 <div class="header">
-<h1>📄 Quản lý hóa đơn</h1>
+
+<h1>
+📄 Quản lý hóa đơn
+</h1>
+
 </div>
 
 <div class="container">
@@ -298,7 +390,7 @@ AR-Smart
 </div>
 
 <div class="card amount">
-<h3>Tổng giá trị</h3>
+<h3>Tổng giá trị hóa đơn</h3>
 <div class="value" id="totalAmount">0</div>
 </div>
 
@@ -307,7 +399,7 @@ AR-Smart
 <div class="value" id="totalOutstanding">0</div>
 </div>
 
-<div class="card overdue-card">
+<div class="card overdue">
 <h3>Hóa đơn quá hạn</h3>
 <div class="value" id="totalOverdue">0</div>
 </div>
@@ -318,27 +410,36 @@ AR-Smart
 id="searchInput"
 class="search"
 type="text"
-placeholder="Tìm hóa đơn...">
+placeholder="Tìm số hóa đơn hoặc mã khách hàng...">
 
-<div class="table-wrapper">
+<div class="table-card">
 
 <div class="table-container">
 
 <table>
 
 <thead>
+
 <tr>
-<th>Invoice No</th>
-<th>Customer ID</th>
-<th>Invoice Date</th>
-<th>Due Date</th>
-<th>Amount</th>
-<th>Outstanding</th>
-<th>Status</th>
+<th>Số hóa đơn</th>
+<th>Mã khách hàng</th>
+<th>Ngày hóa đơn</th>
+<th>Ngày đến hạn</th>
+<th>Giá trị</th>
+<th>Dư nợ</th>
+<th>Trạng thái</th>
 </tr>
+
 </thead>
 
 <tbody id="invoiceTable">
+
+<tr>
+<td colspan="7">
+Đang tải dữ liệu...
+</td>
+</tr>
+
 </tbody>
 
 </table>
@@ -349,15 +450,15 @@ placeholder="Tìm hóa đơn...">
 
 </div>
 
-<footer class="footer">
+<div class="footer">
 
-AR-Smart MVP v0.3
+AR‑Smart v1.0 MVP
 
 <br><br>
 
 Powered by Google Sheets + Apps Script + Vercel
 
-</footer>
+</div>
 
 <script>
 
@@ -365,31 +466,6 @@ const API_URL =
 "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 
 let invoices = [];
-
-async function loadInvoices(){
-
-    try{
-
-        const response =
-        await fetch(
-            API_URL +
-            "?action=invoices"
-        );
-
-        invoices =
-        await response.json();
-
-        renderInvoices(invoices);
-
-        updateKPI();
-
-    }catch(error){
-
-        console.error(error);
-
-    }
-
-}
 
 function formatMoney(value){
 
@@ -411,7 +487,8 @@ function shortMoney(value){
         return (
             value /
             1000000000
-        ).toFixed(2) + " Tỷ";
+        ).toFixed(2) +
+        " Tỷ";
 
     }
 
@@ -420,11 +497,37 @@ function shortMoney(value){
         return (
             value /
             1000000
-        ).toFixed(0) + " Tr";
+        ).toFixed(0) +
+        " Tr";
 
     }
 
     return formatMoney(value);
+
+}
+
+async function loadInvoices(){
+
+    try{
+
+        const response =
+        await fetch(
+            API_URL +
+            "?action=invoices"
+        );
+
+        invoices =
+        await response.json();
+
+        updateKPI();
+
+        renderInvoices(invoices);
+
+    }catch(error){
+
+        console.error(error);
+
+    }
 
 }
 
@@ -438,12 +541,11 @@ function updateKPI(){
     const totalAmount =
 
     invoices.reduce(
-        (sum,row)=>
+        (a,b)=>
 
-        sum +
-
+        a +
         Number(
-        row.invoiceAmount || 0
+        b.invoiceAmount || 0
         ),
 
         0
@@ -452,12 +554,11 @@ function updateKPI(){
     const totalOutstanding =
 
     invoices.reduce(
-        (sum,row)=>
+        (a,b)=>
 
-        sum +
-
+        a +
         Number(
-        row.outstanding || 0
+        b.outstanding || 0
         ),
 
         0
@@ -478,9 +579,9 @@ function updateKPI(){
     ).innerText =
 
     invoices.filter(
-        x =>
-        x.status ===
-        "Overdue"
+    x =>
+    x.status ===
+    "Overdue"
     ).length;
 
 }
@@ -494,18 +595,18 @@ function renderInvoices(data){
 
     tbody.innerHTML = "";
 
-    data.forEach(inv=>{
+    data.forEach(inv => {
 
-        let badge =
-        "open";
+        let badgeClass =
+        "badge-open";
 
         if(
         inv.status ===
         "Overdue"
         ){
 
-            badge =
-            "overdue";
+            badgeClass =
+            "badge-overdue";
 
         }else if(
 
@@ -514,8 +615,8 @@ function renderInvoices(data){
 
         ){
 
-            badge =
-            "partially";
+            badgeClass =
+            "badge-partial";
 
         }
 
@@ -523,60 +624,54 @@ function renderInvoices(data){
 
         `<tr>
 
-        <td>
-        ${inv.invoiceNo}
-        </td>
+            <td>
+            ${inv.invoiceNo}
+            </td>
 
-        <td>
-        ${inv.customerId}
-        </td>
+            <td>
+            ${inv.customerId}
+            </td>
 
-        <td>
+            <td>
+            ${new Date(
+            inv.invoiceDate
+            ).toLocaleDateString(
+            "vi-VN"
+            )}
+            </td>
 
-        ${new Date(
-        inv.invoiceDate
-        ).toLocaleDateString(
-        "vi-VN"
-        )}
+            <td>
+            ${new Date(
+            inv.dueDate
+            ).toLocaleDateString(
+            "vi-VN"
+            )}
+            </td>
 
-        </td>
+            <td>
+            ${formatMoney(
+            inv.invoiceAmount
+            )}
+            </td>
 
-        <td>
+            <td>
+            ${formatMoney(
+            inv.outstanding
+            )}
+            </td>
 
-        ${new Date(
-        inv.dueDate
-        ).toLocaleDateString(
-        "vi-VN"
-        )}
+            <td>
 
-        </td>
+            <span class="
+            badge
+            ${badgeClass}
+            ">
 
-        <td>
+            ${inv.status}
 
-        ${formatMoney(
-        inv.invoiceAmount
-        )}
+            </span>
 
-        </td>
-
-        <td>
-
-        ${formatMoney(
-        inv.outstanding
-        )}
-
-        </td>
-
-        <td>
-
-        <span
-        class="status ${badge}">
-
-        ${inv.status}
-
-        </span>
-
-        </td>
+            </td>
 
         </tr>`;
 
@@ -592,31 +687,31 @@ document
 "input",
 function(){
 
-    const value =
-    this.value
-    .toLowerCase();
+const keyword =
+this.value
+.toLowerCase();
 
-    const filtered =
+const filtered =
 
-    invoices.filter(x =>
+invoices.filter(inv =>
 
-        String(
-        x.invoiceNo || ""
-        )
-        .toLowerCase()
-        .includes(value)
+String(
+inv.invoiceNo || ""
+)
+.toLowerCase()
+.includes(keyword)
 
-        ||
+||
 
-        String(
-        x.customerId || ""
-        )
-        .toLowerCase()
-        .includes(value)
+String(
+inv.customerId || ""
+)
+.toLowerCase()
+.includes(keyword)
 
-    );
+);
 
-    renderInvoices(filtered);
+renderInvoices(filtered);
 
 });
 
