@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AR‑Smart | Chi tiết hóa đơn</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#f3f4f6;
+    color:#1f2937;
+}
+
+/* NAVBAR */
+
+.navbar{
+    background:#111827;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 35px;
+    position:sticky;
+    top:0;
+    z-index:1000;
+}
+
+.logo{
+    color:#60a5fa;
+    text-decoration:none;
+    font-size:26px;
+    font-weight:700;
+}
+
+.nav-links{
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.nav-links a{
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.nav-links a:hover{
+    color:#60a5fa;
+}
+
+.active{
+    color:#60a5fa !important;
+}
+
+.dropdown{
+    position:relative;
+}
+
+.dropdown-btn{
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.dropdown-menu{
+    display:none;
+    position:absolute;
+    top:40px;
+    left:0;
+    min-width:240px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.dropdown:hover .dropdown-menu{
+    display:block;
+}
+
+.dropdown-menu a{
+    display:block;
+    color:#111827;
+    padding:14px 18px;
+}
+
+.dropdown-menu a:hover{
+    background:#eef4ff;
+}
+
+/* HEADER */
+
+.header{
+    background:#2563eb;
+    color:white;
+    padding:35px;
+}
+
+.header h1{
+    font-size:38px;
+}
+
+.header p{
+    margin-top:8px;
+}
+
+/* CONTAINER */
+
+.container{
+    width:min(1400px,95%);
+    margin:auto;
+    padding:25px 0;
+}
+
+/* KPI */
+
+.kpi{
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:
+    0 4px 20px rgba(0,0,0,.08);
+}
+
+.card h3{
+    color:#6b7280;
+    font-size:14px;
+    margin-bottom:12px;
+}
+
+.card .value{
+    font-size:30px;
+    font-weight:700;
+}
+
+.amount{
+    border-left:6px solid #2563eb;
+}
+
+.paid{
+    border-left:6px solid #10b981;
+}
+
+.outstanding{
+    border-left:6px solid #f59e0b;
+}
+
+.overdue{
+    border-left:6px solid #ef4444;
+}
+
+/* INFO */
+
+.section{
+    background:white;
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:25px;
+    box-shadow:
+    0 4px 20px rgba(0,0,0,.08);
+}
+
+.section h2{
+    margin-bottom:20px;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.info-item span{
+    display:block;
+    color:#6b7280;
+    font-size:14px;
+    margin-bottom:5px;
+}
+
+.info-item strong{
+    font-size:16px;
+}
+
+/* TABLE */
+
+.table-container{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    min-width:800px;
+    border-collapse:collapse;
+}
+
+thead{
+    background:#eef4ff;
+}
+
+th{
+    text-align:left;
+    padding:14px;
+}
+
+td{
+    padding:14px;
+    border-top:1px solid #eee;
+}
+
+.badge{
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+}
+
+.open{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.overdue-status{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.paid-status{
+    background:#dcfce7;
+    color:#166534;
+}
+
+/* FOOTER */
+
+.footer{
+    text-align:center;
+    color:#6b7280;
+    padding:30px;
+}
+
+@media(max-width:992px){
+
+.navbar{
+    flex-direction:column;
+    gap:15px;
+}
+
+.nav-links{
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+}
+
+@media(max-width:768px){
+
+.card .value{
+    font-size:24px;
+}
+
+.header h1{
+    font-size:28px;
+}
+
+}
+
+</style>
+
+</head>
+<body>
+
+<nav class="navbar">
+
+<a href="index.html" class="logo">
+AR‑Smart
+</a>
+
+<div class="nav-links">
+
+<a href="dashboard.html">
+📊 Tổng quan
+</a>
+
+<a href="customers.html">
+👥 Khách hàng
+</a>
+
+<a href="invoices.html" class="active">
+📄 Hóa đơn
+</a>
+
+<a href="collections.html">
+💰 Thu tiền
+</a>
+
+<div class="dropdown">
+
+<div class="dropdown-btn">
+⚙️ Khác ▾
+</div>
+
+<div class="dropdown-menu">
+
+<a href="promisetopay.html">
+🤝 Cam kết thanh toán
+</a>
+
+<a href="collectionactivities.html">
+📞 Hoạt động thu hồi
+</a>
+
+<a href="creditrequest.html">
+💳 Yêu cầu tín dụng
+</a>
+
+<a href="agingreport.html">
+📈 Báo cáo tuổi nợ
+</a>
+
+</div>
+
+</div>
+
+<a href="index.html">
+🏠 Trang chủ
+</a>
+
+</div>
+
+</nav>
+
+<div class="header">
+
+<h1>
+📄
+<span id="invoiceNo">
+Đang tải...
+</span>
+</h1>
+
+<p>
+
+Khách hàng:
+<span id="customerName">
+...
+</span>
+
+</p>
+
+</div>
+
+<div class="container">
+
+<div class="kpi">
+
+<div class="card amount">
+<h3>Giá trị hóa đơn</h3>
+<div class="value" id="invoiceAmount">0</div>
+</div>
+
+<div class="card paid">
+<h3>Đã thanh toán</h3>
+<div class="value" id="paidAmount">0</div>
+</div>
+
+<div class="card outstanding">
+<h3>Dư nợ</h3>
+<div class="value" id="outstandingAmount">0</div>
+</div>
+
+<div class="card overdue">
+<h3>Số ngày quá hạn</h3>
+<div class="value" id="daysOverdue">0</div>
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>
+📋 Thông tin hóa đơn
+</h2>
+
+<div class="info-grid">
+
+<div class="info-item">
+<span>Số hóa đơn</span>
+<strong id="invoiceNo2"></strong>
+</div>
+
+<div class="info-item">
+<span>Khách hàng</span>
+<strong id="customerName2"></strong>
+</div>
+
+<div class="info-item">
+<span>Ngày hóa đơn</span>
+<strong id="invoiceDate"></strong>
+</div>
+
+<div class="info-item">
+<span>Ngày đến hạn</span>
+<strong id="dueDate"></strong>
+</div>
+
+<div class="info-item">
+<span>Trạng thái</span>
+<strong id="invoiceStatus"></strong>
+</div>
+
+<div class="info-item">
+<span>Dư nợ</span>
+<strong id="invoiceOutstanding"></strong>
+</div>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>
+💰 Lịch sử thu tiền
+</h2>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+<th>Số phiếu thu</th>
+<th>Ngày thanh toán</th>
+<th>Số tiền</th>
+<th>Phương thức</th>
+</tr>
+</thead>
+
+<tbody id="paymentBody">
+
+<tr>
+<td colspan="4">
+Chưa có dữ liệu
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>
+📞 Hoạt động thu hồi
+</h2>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Hoạt động</th>
+<th>Kết quả</th>
+<th>Nhân viên</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<td>11/12/2026</td>
+<td>📞 Cuộc gọi</td>
+<td>Xác nhận thanh toán</td>
+<td>Nguyễn Văn A</td>
+</tr>
+
+<tr>
+<td>10/12/2026</td>
+<td>📧 Email</td>
+<td>Đã gửi nhắc nợ</td>
+<td>Nguyễn Văn A</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+
+AR‑Smart v1.0 MVP
+
+<br><br>
+
+Powered by Google Sheets + Apps Script + Vercel
+
+</div>
+
+<script>
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+
+const params =
+new URLSearchParams(
+window.location.search
+);
+
+const invoiceId =
+params.get("id");
+
+function money(value){
+
+return new Intl.NumberFormat(
+"vi-VN"
+).format(
+Number(value||0)
+);
+
+}
+
+function shortMoney(value){
+
+value =
+Number(value||0);
+
+if(value>=1000000000){
+
+return (
+value/1000000000
+).toFixed(2) + " Tỷ";
+
+}
+
+if(value>=1000000){
+
+return (
+value/1000000
+).toFixed(0) + " Tr";
+
+}
+
+return money(value);
+
+}
+
+async function loadInvoice(){
+
+const invoiceRes =
+await fetch(
+API_URL +
+"?action=invoices"
+);
+
+const customerRes =
+await fetch(
+API_URL +
+"?action=customers"
+);
+
+const invoices =
+await invoiceRes.json();
+
+const customers =
+await customerRes.json();
+
+const invoice =
+
+invoices.find(
+x =>
+String(x.invoiceId) ===
+String(invoiceId)
+);
+
+if(!invoice){
+
+alert("Không tìm thấy hóa đơn");
+
+return;
+
+}
+
+const customer =
+
+customers.find(
+x =>
+String(x.customerId) ===
+String(invoice.customerId)
+);
+
+document.getElementById(
+"invoiceNo"
+).innerText =
+invoice.invoiceNo;
+
+document.getElementById(
+"invoiceNo2"
+).innerText =
+invoice.invoiceNo;
+
+document.getElementById(
+"customerName"
+).innerText =
+customer
+?
+customer.customerName
+:
+invoice.customerId;
+
+document.getElementById(
+"customerName2"
+).innerText =
+customer
+?
+customer.customerName
+:
+invoice.customerId;
+
+document.getElementById(
+"invoiceDate"
+).innerText =
+new Date(
+invoice.invoiceDate
+).toLocaleDateString(
+"vi-VN"
+);
+
+document.getElementById(
+"dueDate"
+).innerText =
+new Date(
+invoice.dueDate
+).toLocaleDateString(
+"vi-VN"
+);
+
+document.getElementById(
+"invoiceStatus"
+).innerText =
+invoice.status;
+
+document.getElementById(
+"invoiceOutstanding"
+).innerText =
+money(
+invoice.outstanding
+);
+
+document.getElementById(
+"invoiceAmount"
+).innerText =
+shortMoney(
+invoice.invoiceAmount
+);
+
+document.getElementById(
+"paidAmount"
+).innerText =
+shortMoney(
+invoice.paidAmount
+);
+
+document.getElementById(
+"outstandingAmount"
+).innerText =
+shortMoney(
+invoice.outstanding
+);
+
+const due =
+new Date(
+invoice.dueDate
+);
+
+const today =
+new Date();
+
+let overdueDays = 0;
+
+if(today > due){
+
+overdueDays = Math.floor(
+(today - due) /
+(1000*60*60*24)
+);
+
+}
+
+document.getElementById(
+"daysOverdue"
+).innerText =
+overdueDays;
+
+}
+
+loadInvoice();
+
+</script>
+
+</body>
+</html>
