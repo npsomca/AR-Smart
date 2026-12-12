@@ -1,60 +1,15 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>AR-Smart | Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>AR-Smart Dashboard</title>
 
 <style>
 
-.badge-overdue{
-
-    background:#fee2e2;
-
-    color:#dc2626;
-
-    padding:6px 12px;
-
-    border-radius:20px;
-
-    font-weight:600;
-}    
-    
-.navbar{
-    background:#111827;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:15px 30px;
-}
-
-.logo{
-    color:#60a5fa;
-    text-decoration:none;
-    font-size:24px;
-    font-weight:700;
-}
-
-.menu{
-    display:flex;
-    gap:25px;
-}
-
-.menu a{
-    color:white;
-    text-decoration:none;
-    font-weight:600;
-}
-
-.menu a:hover{
-    color:#60a5fa;
-}
-
-.active{
-    color:#60a5fa !important;
-}
-    
 *{
     margin:0;
     padding:0;
@@ -62,131 +17,89 @@
 }
 
 body{
-    font-family:Segoe UI,sans-serif;
-    background:#f4f6fa;
-}
-
-    
-<nav class="navbar">
-
-    <a href="index.html" class="logo">
-        AR-Smart
-    </a>
-
-    <div class="menu">
-
-        <a href="dashboard.html"
-           class="active">
-           📊 Dashboard
-        </a>
-
-        <a href="customers.html">
-           👥 Khách hàng
-        </a>
-
-        <a href="invoices.html">
-           📄 Hóa đơn
-        </a>
-
-        <a href="collections.html">
-           💰 Thu tiền
-        </a>
-
-        <a href="index.html">
-           🏠 Trang chủ
-        </a>
-
-    </div>
-
-</nav>    
-    
-.header{
-    background:#2563eb;
-    color:white;
-    padding:24px;
-}
-
-.container{
-    width:95%;
-    margin:25px auto;
-}
-
-body{
-    font-family:Segoe UI,sans-serif;<nav class="navbar">
-
-    <a href="index.html" class="logo">
-        AR-Smart
-    </a>
-
-    <div class="menu">
-
-        <a href="dashboard.html" class="active">
-            📊 Dashboard
-        </a>
-
-        <a href="customers.html">
-            👥 Khách hàng
-        </a>
-
-        <a href="invoices.html">
-            📄 Hóa đơn
-        </a>
-
-        <a href="collections.html">
-            💰 Thu tiền
-        </a>
-
-        <a href="index.html">
-            🏠 Trang chủ
-        </a>
-
-    </div>
-
-</nav>    
-
+    font-family:Segoe UI,Arial,sans-serif;
     background:#f3f4f6;
 }
 
-    
+/* =======================
+   NAVBAR
+======================= */
+
 .navbar{
+
     background:#111827;
+
     display:flex;
+
     justify-content:space-between;
+
     align-items:center;
+
     padding:15px 30px;
 }
 
 .logo{
+
     color:#60a5fa;
-    text-decoration:none;
-    font-size:26px;
+
+    font-size:24px;
+
     font-weight:700;
+
+    text-decoration:none;
 }
 
 .menu{
+
     display:flex;
+
     gap:25px;
 }
 
 .menu a{
+
     color:white;
+
     text-decoration:none;
+
     font-weight:600;
 }
 
 .menu a:hover{
+
     color:#60a5fa;
 }
 
 .active{
+
     color:#60a5fa !important;
 }
 
+/* =======================
+   PAGE
+======================= */
+
+.header{
+
+    background:#2563eb;
+
+    color:white;
+
+    padding:25px 30px;
+}
+
 .container{
+
     width:min(1400px,95%);
+
     margin:auto;
+
     padding:25px 0;
 }
+
+/* =======================
+   KPI MAIN
+======================= */
 
 .kpis-main{
 
@@ -194,34 +107,61 @@ body{
 
     grid-template-columns:
     repeat(
-      auto-fit,
-      minmax(
-        260px,
-        1fr
-      )
+        auto-fit,
+        minmax(260px,1fr)
     );
 
     gap:20px;
 
-    margin-bottom:25px;
-}    
+    margin-bottom:20px;
+}
+
+.card{
+
+    background:white;
+
+    padding:24px;
+
+    border-radius:16px;
+
+    box-shadow:
+    0 4px 20px
+    rgba(0,0,0,.08);
+}
+
+.card h3{
+
+    color:#6b7280;
+
+    margin-bottom:12px;
+}
+
+.card .value{
+
+    font-size:38px;
+
+    font-weight:700;
+}
+
+/* =======================
+   AGING
+======================= */
+
 .kpis-aging{
 
     display:grid;
 
     grid-template-columns:
     repeat(
-      auto-fit,
-      minmax(
-        180px,
-        1fr
-      )
+        auto-fit,
+        minmax(180px,1fr)
     );
 
     gap:15px;
 
     margin-bottom:25px;
 }
+
 .aging-card{
 
     background:white;
@@ -236,62 +176,24 @@ body{
     0 2px 10px
     rgba(0,0,0,.08);
 }
+
 .aging-card h3{
 
-    margin-bottom:10px;
+    margin-bottom:12px;
 
     font-size:16px;
 }
+
 .aging-card div{
 
     font-size:24px;
 
     font-weight:700;
 }
-    
-.kpis{
-    display:grid;
 
-    grid-template-columns:
-    repeat(
-      auto-fit,
-      minmax(
-        240px,
-        1fr
-      )
-    );
-
-    gap:20px;
-
-    margin-bottom:25px;
-}
-
-.card{
-
-    background:white;
-
-    border-radius:16px;
-
-    padding:24px;
-
-    box-shadow:
-    0 4px 20px
-    rgba(0,0,0,.08);
-}
-
-.card h3{
-
-    color:#6b7280;
-
-    margin-bottom:10px;
-}
-
-.card .value{
-
-    font-size:38px;
-
-    font-weight:700;
-}
+/* =======================
+   TABLE SECTIONS
+======================= */
 
 .section-grid{
 
@@ -299,61 +201,73 @@ body{
 
     grid-template-columns:
     repeat(
-      auto-fit,
-      minmax(
-        500px,
-        1fr
-      )
+        auto-fit,
+        minmax(500px,1fr)
     );
 
     gap:20px;
-
-    margin-top:20px;
 }
 
 .section{
 
     background:white;
 
-    border-radius:16px;
-
     padding:20px;
+
+    border-radius:16px;
 
     box-shadow:
     0 4px 20px
     rgba(0,0,0,.08);
 }
 
+.section h2{
+
+    margin-bottom:20px;
+}
+
 table{
+
     width:100%;
+
     border-collapse:collapse;
 }
 
 th{
+
     background:#eef4ff;
+
     padding:14px;
+
     text-align:left;
 }
 
 td{
+
     padding:14px;
+
     border-top:
     1px solid #eee;
 }
 
-.overdue{
+.badge-overdue{
+
+    background:#fee2e2;
+
     color:#dc2626;
-    font-weight:bold;
+
+    padding:6px 12px;
+
+    border-radius:20px;
+
+    font-weight:600;
 }
+
+/* =======================
+   MOBILE
+======================= */
 
 @media(max-width:768px){
-
-.menu{
-
-    flex-wrap:wrap;
-
-    justify-content:center;
-}
 
 .navbar{
 
@@ -362,67 +276,21 @@ td{
     gap:15px;
 }
 
+.menu{
+
+    flex-wrap:wrap;
+
+    justify-content:center;
+}
+
 .section-grid{
 
     grid-template-columns:1fr;
 }
 
-}
-
-.card{
-    background:white;
-    padding:20px;
-    border-radius:12px;
-    box-shadow:0 2px 10px rgba(0,0,0,.08);
-}
-
-.card h3{
-    color:#666;
-    margin-bottom:10px;
-}
-
 .card .value{
-    font-size:32px;
-    font-weight:bold;
-}
 
-.section{
-    background:white;
-    border-radius:12px;
-    padding:20px;
-    margin-bottom:20px;
-    box-shadow:0 2px 10px rgba(0,0,0,.08);
-}
-
-.section h2{
-    margin-bottom:20px;
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-}
-
-th{
-    background:#eef4ff;
-    text-align:left;
-    padding:14px;
-}
-
-td{
-    padding:14px;
-    border-top:1px solid #eee;
-}
-
-.overdue{
-    color:#dc2626;
-    font-weight:bold;
-}
-
-@media(max-width:900px){
-
-.kpis{
-    grid-template-columns:repeat(2,1fr);
+    font-size:30px;
 }
 
 }
@@ -430,64 +298,117 @@ td{
 </style>
 
 </head>
+
 <body>
 
+<nav class="navbar">
+
+<a href="index.html"
+class="logo">
+
+AR-Smart
+
+</a>
+
+<div class="menu">
+
+<a href="dashboard.html"
+class="active">
+
+📊 Dashboard
+
+</a>
+
+<a href="customers.html">
+
+👥 Khách hàng
+
+</a>
+
+<a href="invoices.html">
+
+📄 Hóa đơn
+
+</a>
+
+<a href="collections.html">
+
+💰 Thu tiền
+
+</a>
+
+<a href="index.html">
+
+🏠 Trang chủ
+
+</a>
+
+</div>
+
+</nav>
+
 <div class="header">
-    <h1>📊 AR-Smart Dashboard</h1>
+
+<h1>
+📊 AR-Smart Dashboard
+</h1>
+
 </div>
 
 <div class="container">
 
-   <div class="kpis-aging">
+<div class="kpis-main">
 
-    <div class="aging-card">
-        <h3>🟢 Current</h3>
-        <div id="currentAR">0</div>
-    </div>
+<div class="card">
+<h3>📄 Tổng hóa đơn</h3>
+<div class="value" id="invoiceCount">0</div>
+</div>
 
-    <div class="aging-card">
-        <h3>🟡 1-30 Days</h3>
-        <div id="bucket30">0</div>
-    </div>
+<div class="card">
+<h3>💰 Tổng công nợ</h3>
+<div class="value" id="totalAR">0</div>
+</div>
 
-    <div class="aging-card">
-        <h3>🟠 31-60 Days</h3>
-        <div id="bucket60">0</div>
-    </div>
+<div class="card">
+<h3>⚠️ Quá hạn</h3>
+<div class="value" id="overdueCount">0</div>
+</div>
 
-    <div class="aging-card">
-        <h3>🔴 60+ Days</h3>
-        <div id="bucket90">0</div>
-    </div>
+<div class="card">
+<h3>📈 Tỷ lệ quá hạn</h3>
+<div class="value" id="overdueRate">0%</div>
+</div>
 
-</div>        
-    <div class="card">
-            <h3>Tổng hóa đơn</h3>
-            <div class="value" id="invoiceCount">0</div>
-        </div>
+</div>
 
-        <div class="card">
-            <h3>Tổng công nợ</h3>
-            <div class="value" id="totalAR">0</div>
-        </div>
+<div class="kpis-aging">
 
-        <div class="card">
-            <h3>Hóa đơn quá hạn</h3>
-            <div class="value" id="overdueCount">0</div>
-        </div>
+<div class="aging-card">
+<h3>🟢 Current</h3>
+<div id="currentAR">0</div>
+</div>
 
-        <div class="card">
-            <h3>Tỷ lệ quá hạn</h3>
-            <div class="value" id="overdueRate">0%</div>
-        </div>
+<div class="aging-card">
+<h3>🟡 1-30 Days</h3>
+<div id="bucket30">0</div>
+</div>
 
-    </div>
+<div class="aging-card">
+<h3>🟠 31-60 Days</h3>
+<div id="bucket60">0</div>
+</div>
 
-    <div class="section-grid">
+<div class="aging-card">
+<h3>🔴 60+ Days</h3>
+<div id="bucket90">0</div>
+</div>
+
+</div>
+
+<div class="section-grid">
 
 <div class="section">
 
-    
 <h2>
 🏆 Top khách hàng nợ cao
 </h2>
@@ -519,8 +440,8 @@ td{
 <thead>
 <tr>
 <th>Invoice</th>
-<th>Customer</th>
-<th>Outstanding</th>
+<th>Khách hàng</th>
+<th>Dư nợ</th>
 <th>Status</th>
 </tr>
 </thead>
@@ -533,6 +454,9 @@ td{
 </div>
 
 </div>
+
+</div>
+
 <script>
 
 const API_URL =
@@ -540,9 +464,11 @@ const API_URL =
 
 function money(value){
 
-    return new Intl.NumberFormat(
+    return new Intl
+    .NumberFormat(
         "vi-VN"
-    ).format(value);
+    )
+    .format(value);
 }
 
 async function loadDashboard(){
@@ -570,149 +496,165 @@ async function loadDashboard(){
     buildTopCustomers(customers);
 
     buildOverdueInvoices(
-    invoices,
-    customers
-);
+        invoices,
+        customers
+    );
+
 }
 
 function buildKPI(invoices){
 
     document.getElementById(
-        "invoiceCount"
+    "invoiceCount"
     ).innerText =
     invoices.length;
 
     const totalAR =
     invoices.reduce(
-      (sum,row)=>
-      sum + Number(
-        row.outstanding
-      ),
-      0
+        (sum,row)=>
+        sum +
+        Number(
+            row.outstanding
+        ),
+        0
     );
 
     document.getElementById(
-      "totalAR"
+    "totalAR"
     ).innerText =
     money(totalAR);
 
     const overdue =
     invoices.filter(
-      x =>
-      x.status ===
-      "Overdue"
+        x =>
+        x.status ===
+        "Overdue"
     );
 
     document.getElementById(
-      "overdueCount"
+    "overdueCount"
     ).innerText =
     overdue.length;
 
-    const rate =
-
-      (
-        overdue.length
-        /
-        invoices.length
-      ) * 100;
-
     document.getElementById(
-      "overdueRate"
+    "overdueRate"
     ).innerText =
-    rate.toFixed(1) + "%";
-let current = 0;
-let days30 = 0;
-let days60 = 0;
-let days90 = 0;
+    (
+      overdue.length
+      /
+      invoices.length
+      *
+      100
+    ).toFixed(1) + "%";
 
-const today = new Date();
+    let current = 0;
+    let days30 = 0;
+    let days60 = 0;
+    let days90 = 0;
 
-invoices.forEach(inv => {
+    const today =
+    new Date();
 
-    const due =
-    new Date(inv.dueDate);
+    invoices.forEach(inv=>{
 
-    const diff =
-    Math.floor(
+        const due =
+        new Date(
+            inv.dueDate
+        );
+
+        const diff =
+        Math.floor(
         (today - due)
         /
         (1000*60*60*24)
-    );
+        );
 
-    const amount =
-    Number(inv.outstanding);
+        const amount =
+        Number(
+            inv.outstanding
+        );
 
-    if(diff <= 0){
+        if(diff <= 0){
 
-        current += amount;
+            current += amount;
 
-    } else if(diff <= 30){
+        }else if(diff <= 30){
 
-        days30 += amount;
+            days30 += amount;
 
-    } else if(diff <= 60){
+        }else if(diff <= 60){
 
-        days60 += amount;
+            days60 += amount;
 
-    } else {
+        }else{
 
-        days90 += amount;
-    }
+            days90 += amount;
+        }
 
-});
+    });
 
-document.getElementById(
-"currentAR"
-).innerText =
-money(current);
+    document
+    .getElementById(
+    "currentAR"
+    ).innerText =
+    money(current);
 
-document.getElementById(
-"bucket30"
-).innerText =
-money(days30);
+    document
+    .getElementById(
+    "bucket30"
+    ).innerText =
+    money(days30);
 
-document.getElementById(
-"bucket60"
-).innerText =
-money(days60);
+    document
+    .getElementById(
+    "bucket60"
+    ).innerText =
+    money(days60);
 
-document.getElementById(
-"bucket90"
-).innerText =
-money(days90);
+    document
+    .getElementById(
+    "bucket90"
+    ).innerText =
+    money(days90);
+
 }
 
 function buildTopCustomers(customers){
 
     const tbody =
     document.getElementById(
-      "topCustomers"
+    "topCustomers"
     );
 
     tbody.innerHTML = "";
 
     customers
-      .sort(
+    .sort(
         (a,b)=>
         b.currentBalance -
         a.currentBalance
-      )
-      .slice(0,5)
-      .forEach(c=>{
+    )
+    .slice(0,5)
+    .forEach(c => {
 
         tbody.innerHTML +=
 
         `<tr>
+
             <td>
-              ${c.customerName}
+            ${c.customerName}
             </td>
+
             <td>
-              ${money(
-                c.currentBalance
-              )}
+            ${money(
+              c.currentBalance
+            )}
             </td>
+
         </tr>`;
-      });
+
+    });
+
 }
 
 function buildOverdueInvoices(
@@ -722,7 +664,7 @@ function buildOverdueInvoices(
 
     const customerMap = {};
 
-    customers.forEach(c => {
+    customers.forEach(c=>{
 
         customerMap[
             c.customerId
@@ -733,50 +675,56 @@ function buildOverdueInvoices(
 
     const tbody =
     document.getElementById(
-      "overdueInvoices"
+    "overdueInvoices"
     );
 
     tbody.innerHTML = "";
 
     invoices
-      .filter(
+    .filter(
         x =>
-        x.status === "Overdue"
-      )
-      .forEach(inv => {
+        x.status ===
+        "Overdue"
+    )
+    .forEach(inv=>{
 
-        tbody.innerHTML += `
+        tbody.innerHTML +=
 
-        <tr>
-
-            <td>
-                ${inv.invoiceNo}
-            </td>
+        `<tr>
 
             <td>
-                ${
-                  customerMap[
-                    inv.customerId
-                  ]
-                }
-            </td>
-
-            <td class="overdue">
-                ${money(
-                  inv.outstanding
-                )}
+            ${inv.invoiceNo}
             </td>
 
             <td>
-                <span class="badge-overdue">
-                    🔴 Overdue
-                </span>
+            ${
+              customerMap[
+                inv.customerId
+              ]
+            }
             </td>
 
-        </tr>
+            <td>
+            ${money(
+              inv.outstanding
+            )}
+            </td>
 
-        `;
-      });
+            <td>
+
+            <span
+            class=
+            "badge-overdue">
+
+            🔴 Overdue
+
+            </span>
+
+            </td>
+
+        </tr>`;
+
+    });
 
 }
 
