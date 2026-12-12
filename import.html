@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR‑Smart | Import dữ liệu Excel / CSV</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#1f2937;}
+.navbar{background:#111827;display:flex;justify-content:space-between;align-items:center;padding:16px 35px;position:sticky;top:0;z-index:1000;}
+.logo{color:#60a5fa;text-decoration:none;font-size:26px;font-weight:700;}
+.nav-links{display:flex;align-items:center;gap:24px;}
+.nav-links a{color:white;text-decoration:none;font-weight:600;font-size:15px;}
+.nav-links a:hover{color:#60a5fa;}
+
+.header{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);color:white;padding:24px 35px;}
+.header-inner{width:min(1200px,95%);margin:auto;}
+.header h1{font-size:28px;}
+.header-sub{font-size:14px;color:#dbeafe;margin-top:4px;}
+.container{width:min(1200px,95%);margin:auto;padding:25px 0;}
+
+.card{background:white;border-radius:18px;padding:26px;box-shadow:0 4px 20px rgba(0,0,0,.06);margin-bottom:22px;}
+.tabs{display:flex;gap:12px;margin-bottom:20px;}
+.tab-btn{padding:12px 20px;border-radius:12px;border:2px solid #e5e7eb;background:white;font-weight:700;font-size:14px;cursor:pointer;color:#374151;}
+.tab-btn.active{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;}
+
+.upload-zone{border:2px dashed #93c5fd;background:#f8fafc;border-radius:16px;padding:34px 20px;text-align:center;cursor:pointer;transition:0.2s;}
+.upload-zone:hover{background:#eff6ff;border-color:#2563eb;}
+.upload-zone p{color:#4b5563;margin-top:8px;font-size:14px;}
+
+.actions-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px;}
+.btn-template{background:#f3f4f6;color:#1f2937;border:1px solid #d1d5db;padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;}
+.btn-template:hover{background:#e5e7eb;}
+.btn-submit{background:#16a34a;color:white;border:none;padding:12px 24px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;}
+.btn-submit:hover{background:#15803d;}
+.btn-submit:disabled{opacity:0.5;cursor:not-allowed;}
+
+.table-wrap{overflow-x:auto;margin-top:18px;border:1px solid #e5e7eb;border-radius:12px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:#eef4ff;text-align:left;padding:11px 14px;color:#374151;}
+td{padding:10px 14px;border-top:1px solid #f3f4f6;}
+.alert{padding:14px 18px;border-radius:12px;margin-top:16px;font-size:14px;font-weight:600;display:none;}
+.alert-ok{background:#dcfce7;color:#166534;border:1px solid #86efac;}
+.alert-err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="dashboard.html" class="logo">AR‑Smart</a>
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html">👥 Khách hàng</a>
+    <a href="invoices.html">📄 Hóa đơn</a>
+    <a href="collections.html">💰 Thu tiền</a>
+  </div>
+</nav>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>📥 Nhập dữ liệu hàng loạt (Excel / CSV)</h1>
+    <div class="header-sub">Đẩy nhanh danh mục khách hàng và hóa đơn tồn đầu kỳ từ phần mềm kế toán lên Google Sheets</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabCust" onclick="switchMode('customers')">1. Import Danh mục Khách hàng</button>
+      <button type="button" class="tab-btn" id="tabInv" onclick="switchMode('invoices')">2. Import Hóa đơn Công nợ</button>
+    </div>
+
+    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+      <div style="font-size:36px;">📊</div>
+      <strong style="font-size:16px;color:#1d4ed8;">Bấm để chọn file Excel (.xlsx, .xls) hoặc .CSV</strong>
+      <p id="fileHint">Cột yêu cầu: CustomerCode, CustomerName, TaxCode, Industry, CreditLimit, CurrentBalance</p>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none;">
+    </div>
+
+    <div class="actions-row">
+      <button type="button" class="btn-template" onclick="downloadSampleExcel()">⬇️ Tải file Excel mẫu chuẩn</button>
+      <button type="button" class="btn-submit" id="uploadBtn" disabled onclick="pushToGoogleSheets()">🚀 Đẩy dữ liệu lên hệ thống</button>
+    </div>
+
+    <div class="alert alert-ok" id="okBox"></div>
+    <div class="alert alert-err" id="errBox"></div>
+
+    <div class="table-wrap" id="previewWrap" style="display:none;">
+      <table>
+        <thead id="previewHead"></thead>
+        <tbody id="previewBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+let mode = "customers";
+let parsedRows = [];
+
+function switchMode(newMode) {
+  mode = newMode;
+  parsedRows = [];
+  document.getElementById("fileInput").value = "";
+  document.getElementById("previewWrap").style.display = "none";
+  document.getElementById("uploadBtn").disabled = true;
+  document.getElementById("okBox").style.display = "none";
+  document.getElementById("errBox").style.display = "none";
+
+  document.getElementById("tabCust").classList.toggle("active", mode === "customers");
+  document.getElementById("tabInv").classList.toggle("active", mode === "invoices");
+
+  document.getElementById("fileHint").innerText = mode === "customers"
+    ? "Cột yêu cầu: CustomerCode, CustomerName, TaxCode, Industry, CreditLimit, CurrentBalance"
+    : "Cột yêu cầu: InvoiceNo, CustomerCode (hoặc Tên KH), InvoiceDate (YYYY-MM-DD), DueDate (YYYY-MM-DD), InvoiceAmount, PaidAmount";
+}
+
+function downloadSampleExcel() {
+  const sampleData = mode === "customers"
+    ? [
+        { CustomerCode: "KH010", CustomerName: "Công ty TNHH Vật tư Nông nghiệp An Giang", TaxCode: "1601234567", Industry: "Nông dược", CreditLimit: 500000000, CurrentBalance: 0 },
+        { CustomerCode: "KH011", CustomerName: "Đại lý Phân bón Hoàng Long", TaxCode: "1809876543", Industry: "Phân bón", CreditLimit: 300000000, CurrentBalance: 0 }
+      ]
+    : [
+        { InvoiceNo: "HD26010", CustomerCode: "KH010", InvoiceDate: "2026-11-15", DueDate: "2026-12-15", InvoiceAmount: 150000000, PaidAmount: 50000000 },
+        { InvoiceNo: "HD26011", CustomerCode: "KH011", InvoiceDate: "2026-11-20", DueDate: "2026-12-20", InvoiceAmount: 85000000, PaidAmount: 0 }
+      ];
+
+  const ws = XLSX.utils.json_to_sheet(sampleData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "MauImport");
+  XLSX.writeFile(wb, mode === "customers" ? "Mau_Import_Khach_Hang.xlsx" : "Mau_Import_Hoa_Don.xlsx");
+}
+
+document.getElementById("fileInput").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const wb = XLSX.read(evt.target.result, { type: "binary" });
+    const firstSheet = wb.Sheets[wb.SheetNames[0]];
+    const rawJson = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+    if (!rawJson.length) {
+      alert("File không có dữ liệu!");
+      return;
+    }
+
+    if (mode === "customers") {
+      parsedRows = rawJson.map(r => ({
+        customerCode: r.CustomerCode || r["Mã KH"] || r["MaKH"] || "",
+        customerName: r.CustomerName || r["Tên khách hàng"] || r["TenKH"] || "",
+        taxCode: r.TaxCode || r["MST"] || r["Mã số thuế"] || "",
+        industry: r.Industry || r["Ngành hàng"] || "",
+        creditLimit: Number(r.CreditLimit || r["Hạn mức"] || 0),
+        currentBalance: Number(r.CurrentBalance || r["Dư nợ đầu kỳ"] || 0)
+      })).filter(x => x.customerCode && x.customerName);
+    } else {
+      parsedRows = rawJson.map(r => ({
+        invoiceNo: r.InvoiceNo || r["Số hóa đơn"] || r["SoHD"] || "",
+        customerKey: r.CustomerCode || r.CustomerName || r["Mã KH"] || r["Khách hàng"] || "",
+        invoiceDate: formatExcelDate(r.InvoiceDate || r["Ngày HĐ"] || ""),
+        dueDate: formatExcelDate(r.DueDate || r["Hạn thanh toán"] || ""),
+        invoiceAmount: Number(r.InvoiceAmount || r["Giá trị HĐ"] || 0),
+        paidAmount: Number(r.PaidAmount || r["Đã thu"] || 0)
+      })).filter(x => x.invoiceNo && x.customerKey);
+    }
+
+    renderPreview(parsedRows);
+  };
+  reader.readAsBinaryString(file);
+});
+
+function formatExcelDate(val) {
+  if (!val) return "";
+  if (typeof val === "number") {
+    const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+    return d.toISOString().split("T")[0];
+  }
+  return String(val).trim();
+}
+
+function renderPreview(rows) {
+  const head = document.getElementById("previewHead");
+  const body = document.getElementById("previewBody");
+  head.innerHTML = "";
+  body.innerHTML = "";
+
+  if (!rows.length) {
+    document.getElementById("errBox").innerText = "Không đọc được dòng hợp lệ nào. Hãy kiểm tra lại tên cột theo file mẫu!";
+    document.getElementById("errBox").style.display = "block";
+    return;
+  }
+
+  document.getElementById("errBox").style.display = "none";
+  const keys = Object.keys(rows[0]);
+  head.innerHTML = "<tr>" + keys.map(k => `<th>${k}</th>`).join("") + "</tr>";
+
+  rows.slice(0, 50).forEach(r => {
+    body.innerHTML += "<tr>" + keys.map(k => `<td>${r[k]}</td>`).join("") + "</tr>";
+  });
+
+  document.getElementById("previewWrap").style.display = "block";
+  const btn = document.getElementById("uploadBtn");
+  btn.disabled = false;
+  btn.innerText = `🚀 Đẩy ${rows.length} dòng lên hệ thống`;
+}
+
+async function pushToGoogleSheets() {
+  if (!parsedRows.length) return;
+  const btn = document.getElementById("uploadBtn");
+  const okBox = document.getElementById("okBox");
+  const errBox = document.getElementById("errBox");
+  okBox.style.display = "none";
+  errBox.style.display = "none";
+  btn.disabled = true;
+  btn.innerText = "⏳ Đang đồng bộ lên Google Sheets...";
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: mode === "customers" ? "importCustomers" : "importInvoices",
+        data: parsedRows
+      })
+    });
+    const result = await res.json();
+
+    if (result.success) {
+      okBox.innerText = `✅ Hoàn tất! Đã thêm mới ${result.inserted} dòng (Bỏ qua ${result.skipped} dòng trùng lặp hoặc thiếu thông tin).`;
+      okBox.style.display = "block";
+      btn.innerText = "✅ Đã đồng bộ xong";
+    } else {
+      throw new Error(result.error || "Lỗi không xác định");
+    }
+  } catch (err) {
+    errBox.innerText = "❌ Lỗi khi đồng bộ: " + err.message;
+    errBox.style.display = "block";
+    btn.disabled = false;
+    btn.innerText = `🚀 Thử lại (${parsedRows.length} dòng)`;
+  }
+}
+</script>
+</body>
+</html>
