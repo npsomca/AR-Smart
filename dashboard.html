@@ -7,7 +7,40 @@
 <title>AR-Smart | Dashboard</title>
 
 <style>
+.navbar{
+    background:#111827;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 30px;
+}
 
+.logo{
+    color:#60a5fa;
+    text-decoration:none;
+    font-size:24px;
+    font-weight:700;
+}
+
+.menu{
+    display:flex;
+    gap:25px;
+}
+
+.menu a{
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.menu a:hover{
+    color:#60a5fa;
+}
+
+.active{
+    color:#60a5fa !important;
+}
+    
 *{
     margin:0;
     padding:0;
@@ -19,6 +52,38 @@ body{
     background:#f4f6fa;
 }
 
+<nav class="navbar">
+
+    <a href="index.html" class="logo">
+        AR-Smart
+    </a>
+
+    <div class="menu">
+
+        <a href="dashboard.html" class="active">
+            📊 Dashboard
+        </a>
+
+        <a href="customers.html">
+            👥 Khách hàng
+        </a>
+
+        <a href="invoices.html">
+            📄 Hóa đơn
+        </a>
+
+        <a href="collections.html">
+            💰 Thu tiền
+        </a>
+
+        <a href="index.html">
+            🏠 Trang chủ
+        </a>
+
+    </div>
+
+</nav>    
+    
 <nav class="navbar">
 
     <a href="index.html" class="logo">
@@ -406,7 +471,10 @@ async function loadDashboard(){
 
     buildTopCustomers(customers);
 
-    buildOverdueInvoices(invoices);
+    buildOverdueInvoices(
+    invoices,
+    customers
+);
 }
 
 function buildKPI(invoices){
@@ -454,6 +522,66 @@ function buildKPI(invoices){
       "overdueRate"
     ).innerText =
     rate.toFixed(1) + "%";
+let current = 0;
+let days30 = 0;
+let days60 = 0;
+let days90 = 0;
+
+const today = new Date();
+
+invoices.forEach(inv => {
+
+    const due =
+    new Date(inv.dueDate);
+
+    const diff =
+    Math.floor(
+        (today - due)
+        /
+        (1000*60*60*24)
+    );
+
+    const amount =
+    Number(inv.outstanding);
+
+    if(diff <= 0){
+
+        current += amount;
+
+    } else if(diff <= 30){
+
+        days30 += amount;
+
+    } else if(diff <= 60){
+
+        days60 += amount;
+
+    } else {
+
+        days90 += amount;
+    }
+
+});
+
+document.getElementById(
+"currentAR"
+).innerText =
+money(current);
+
+document.getElementById(
+"bucket30"
+).innerText =
+money(days30);
+
+document.getElementById(
+"bucket60"
+).innerText =
+money(days60);
+
+document.getElementById(
+"bucket90"
+).innerText =
+money(days90);
 }
 
 function buildTopCustomers(customers){
@@ -489,7 +617,21 @@ function buildTopCustomers(customers){
       });
 }
 
-function buildOverdueInvoices(invoices){
+function buildOverdueInvoices(
+    invoices,
+    customers
+){
+
+    const customerMap = {};
+
+    customers.forEach(c => {
+
+        customerMap[
+            c.customerId
+        ] =
+        c.customerName;
+
+    });
 
     const tbody =
     document.getElementById(
@@ -501,38 +643,57 @@ function buildOverdueInvoices(invoices){
     invoices
       .filter(
         x =>
-        x.status ===
-        "Overdue"
+        x.status === "Overdue"
       )
-      .forEach(inv=>{
+      .forEach(inv => {
 
-        tbody.innerHTML +=
+        tbody.innerHTML += `
 
-        `<tr>
+        <tr>
 
             <td>
-              ${inv.invoiceNo}
+                ${inv.invoiceNo}
             </td>
 
             <td>
-              ${inv.customerId}
+                ${
+                  customerMap[
+                    inv.customerId
+                  ]
+                }
             </td>
 
             <td class="overdue">
-              ${money(
-                inv.outstanding
-              )}
+                ${money(
+                  inv.outstanding
+                )}
             </td>
 
             <td>
-              ${inv.status}
+                <span class="badge-overdue">
+                    🔴 Overdue
+                </span>
             </td>
 
-        </tr>`;
+        </tr>
+
+        `;
       });
 
 }
 
+.badge-overdue{
+
+    background:#fee2e2;
+
+    color:#dc2626;
+
+    padding:6px 12px;
+
+    border-radius:20px;
+
+    font-weight:600;
+}    
 loadDashboard();
 
 </script>
