@@ -50,7 +50,7 @@ body{
 .nav-links{
     display:flex;
     align-items:center;
-    gap:28px;
+    gap:24px;
 }
 
 .nav-links a{
@@ -123,6 +123,23 @@ body{
     color:#2563eb;
 }
 
+.lang-select{
+    background:#1f2937;
+    color:#f9fafb;
+    border:1px solid #374151;
+    border-radius:8px;
+    padding:6px 10px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    outline:none;
+    transition:border-color 0.2s;
+}
+
+.lang-select:hover, .lang-select:focus{
+    border-color:#60a5fa;
+}
+
 /* =======================
    HERO
 ======================== */
@@ -156,8 +173,8 @@ body{
 }
 
 .hero h1{
-    font-size:54px;
-    line-height:1.15;
+    font-size:50px;
+    line-height:1.18;
     margin-bottom:20px;
     color:#111827;
 }
@@ -413,7 +430,7 @@ footer{
     .nav-links{
         flex-wrap:wrap;
         justify-content:center;
-        gap:20px;
+        gap:16px;
     }
     .hero-grid{
         grid-template-columns:1fr;
@@ -423,7 +440,7 @@ footer{
         justify-content:center;
     }
     .hero h1{
-        font-size:40px;
+        font-size:38px;
     }
 }
 
@@ -453,38 +470,48 @@ AR‑Smart
 
 <div class="nav-links">
 
-<a href="dashboard.html">
+<a href="dashboard.html" data-i18n="nav_dashboard">
 📊 Tổng quan
 </a>
 
-<a href="customers.html">
+<a href="customers.html" data-i18n="nav_customers">
 👥 Khách hàng
 </a>
 
-<a href="invoices.html">
+<a href="invoices.html" data-i18n="nav_invoices">
 📄 Hóa đơn
 </a>
 
-<a href="collections.html">
+<a href="collections.html" data-i18n="nav_collections">
 💰 Thu tiền
 </a>
 
 <div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn">
+  <button type="button" class="dropdown-btn" id="otherMenuBtn" data-i18n="nav_other">
     ⚙️ Khác ▾
   </button>
 
   <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+    <a href="promisetopay.html" data-i18n="nav_ptp">🤝 Cam kết thanh toán</a>
+    <a href="collectionactivities.html" data-i18n="nav_activities">📞 Hoạt động thu hồi</a>
+    <a href="creditrequest.html" data-i18n="nav_credit">💳 Yêu cầu tín dụng</a>
+    <a href="agingreport.html" data-i18n="nav_aging">📈 Báo cáo tuổi nợ</a>
+    <a href="import.html" data-i18n="nav_import">📥 Import Excel / CSV</a>
   </div>
 </div>
 
-<a href="index.html" class="active">
+<a href="index.html" class="active" data-i18n="nav_home">
 🏠 Trang chủ
 </a>
+
+<select id="langSelect" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+  <option value="vi">🇻🇳 Tiếng Việt</option>
+  <option value="en">🇺🇸 English</option>
+  <option value="fr">🇫🇷 Français</option>
+  <option value="zh">🇨🇳 中文</option>
+  <option value="ja">🇯🇵 日本語</option>
+  <option value="ko">🇰🇷 한국어</option>
+</select>
 
 </div>
 
@@ -498,21 +525,21 @@ AR‑Smart
 
 <div>
 
-<span class="hero-badge">✨ Order-to-Cash & Credit Control</span>
+<span class="hero-badge" data-i18n="hero_badge">✨ Order-to-Cash & Credit Control</span>
 
-<h1>
+<h1 data-i18n="hero_title">
 Biến công nợ thành dòng tiền
 </h1>
 
-<p>
+<p data-i18n="hero_sub">
 Nền tảng quản lý công nợ, kiểm soát hạn mức tín dụng và thu hồi nợ giúp doanh nghiệp giảm rủi ro nợ xấu và tăng tốc vòng quay vốn.
 </p>
 
 <div class="hero-actions">
-  <a href="dashboard.html" class="btn btn-primary">
+  <a href="dashboard.html" class="btn btn-primary" data-i18n="hero_cta1">
     🚀 Mở Dashboard
   </a>
-  <a href="#features" class="btn btn-secondary">
+  <a href="#features" class="btn btn-secondary" data-i18n="hero_cta2">
     Khám phá tính năng
   </a>
 </div>
@@ -524,32 +551,32 @@ Nền tảng quản lý công nợ, kiểm soát hạn mức tín dụng và thu
 <div class="preview">
 
 <div class="preview-header">
-  <h3>📊 Tổng quan công nợ</h3>
-  <span class="live-dot" id="syncStatus">● Dữ liệu thực</span>
+  <h3 data-i18n="prev_title">📊 Tổng quan công nợ</h3>
+  <span class="live-dot" id="syncStatus" data-i18n="prev_live">● Dữ liệu thực</span>
 </div>
 
 <div class="metric">
-  <span>Tổng công nợ</span>
+  <span data-i18n="prev_total">Tổng công nợ</span>
   <strong id="homeTotalAR" style="color:#2563eb;">3.37 Tỷ</strong>
 </div>
 
 <div class="metric">
-  <span>✅ Chưa đến hạn</span>
+  <span data-i18n="prev_current">✅ Chưa đến hạn</span>
   <strong id="homeCurrent" style="color:#10b981;">1.92 Tỷ</strong>
 </div>
 
 <div class="metric">
-  <span>🟡 1 - 30 ngày</span>
+  <span data-i18n="prev_30">🟡 1 - 30 ngày</span>
   <strong id="home30">650 Tr</strong>
 </div>
 
 <div class="metric">
-  <span>🟠 31 - 60 ngày</span>
+  <span data-i18n="prev_60">🟠 31 - 60 ngày</span>
   <strong id="home60">500 Tr</strong>
 </div>
 
 <div class="metric">
-  <span>🔴 Trên 60 ngày</span>
+  <span data-i18n="prev_90">🔴 Trên 60 ngày</span>
   <strong id="home90" style="color:#dc2626;">350 Tr</strong>
 </div>
 
@@ -568,45 +595,45 @@ Nền tảng quản lý công nợ, kiểm soát hạn mức tín dụng và thu
 <div class="container">
 
 <div class="section-title">
-<h2>Tính năng nổi bật</h2>
-<p>Tất cả quy trình tín dụng và công nợ trên một nền tảng duy nhất</p>
+<h2 data-i18n="feat_title">Tính năng nổi bật</h2>
+<p data-i18n="feat_sub">Tất cả quy trình tín dụng và công nợ trên một nền tảng duy nhất</p>
 </div>
 
 <div class="cards">
 
 <a href="dashboard.html" class="card">
-<h3>📊 Dashboard</h3>
+<h3 data-i18n="c1_title">📊 Dashboard</h3>
 <ul>
-<li>Tổng quan công nợ tức thời</li>
-<li>Biểu đồ phân bổ tuổi nợ</li>
-<li>Cảnh báo hóa đơn quá hạn</li>
+<li data-i18n="c1_li1">Tổng quan công nợ tức thời</li>
+<li data-i18n="c1_li2">Biểu đồ phân bổ tuổi nợ</li>
+<li data-i18n="c1_li3">Cảnh báo hóa đơn quá hạn</li>
 </ul>
 </a>
 
 <a href="customers.html" class="card">
-<h3>👥 Quản lý khách hàng</h3>
+<h3 data-i18n="c2_title">👥 Quản lý khách hàng</h3>
 <ul>
-<li>Kiểm soát hạn mức tín dụng</li>
-<li>Theo dõi dư nợ từng đại lý</li>
-<li>Lịch sử giao dịch chi tiết</li>
+<li data-i18n="c2_li1">Kiểm soát hạn mức tín dụng</li>
+<li data-i18n="c2_li2">Theo dõi dư nợ từng đại lý</li>
+<li data-i18n="c2_li3">Lịch sử giao dịch chi tiết</li>
 </ul>
 </a>
 
 <a href="invoices.html" class="card">
-<h3>📄 Quản lý hóa đơn</h3>
+<h3 data-i18n="c3_title">📄 Quản lý hóa đơn</h3>
 <ul>
-<li>Theo dõi trạng thái thanh toán</li>
-<li>Tự động tính ngày quá hạn</li>
-<li>Đối chiếu công nợ nhanh</li>
+<li data-i18n="c3_li1">Theo dõi trạng thái thanh toán</li>
+<li data-i18n="c3_li2">Tự động tính ngày quá hạn</li>
+<li data-i18n="c3_li3">Đối chiếu công nợ nhanh</li>
 </ul>
 </a>
 
 <a href="creditrequest.html" class="card">
-<h3>💳 Quản lý tín dụng</h3>
+<h3 data-i18n="c4_title">💳 Quản lý tín dụng</h3>
 <ul>
-<li>Phê duyệt hạn mức tín dụng</li>
-<li>Theo dõi cam kết thanh toán</li>
-<li>Báo cáo tuổi nợ chi tiết</li>
+<li data-i18n="c4_li1">Phê duyệt hạn mức tín dụng</li>
+<li data-i18n="c4_li2">Theo dõi cam kết thanh toán</li>
+<li data-i18n="c4_li3">Báo cáo tuổi nợ chi tiết</li>
 </ul>
 </a>
 
@@ -623,29 +650,29 @@ Nền tảng quản lý công nợ, kiểm soát hạn mức tín dụng và thu
 <div class="contact">
 
 <div class="section-title" style="margin-bottom:30px;">
-<h2>Đăng ký dùng thử</h2>
-<p>Khám phá hệ thống AR‑Smart ngay hôm nay</p>
+<h2 data-i18n="form_title">Đăng ký dùng thử</h2>
+<p data-i18n="form_sub">Khám phá hệ thống AR‑Smart ngay hôm nay</p>
 </div>
 
 <form class="contact-form" id="trialForm">
 
 <div class="form-row">
-  <input type="text" placeholder="Tên công ty" required>
-  <input type="text" placeholder="Người liên hệ" required>
+  <input type="text" data-i18n-ph="ph_company" placeholder="Tên công ty" required>
+  <input type="text" data-i18n-ph="ph_contact" placeholder="Người liên hệ" required>
 </div>
 
 <div class="form-row">
-  <input type="email" placeholder="Email công việc" required>
-  <input type="tel" placeholder="Số điện thoại" required>
+  <input type="email" data-i18n-ph="ph_email" placeholder="Email công việc" required>
+  <input type="tel" data-i18n-ph="ph_phone" placeholder="Số điện thoại" required>
 </div>
 
-<textarea rows="4" placeholder="Mô tả quy mô khách hàng hoặc nhu cầu quản lý công nợ của bạn"></textarea>
+<textarea rows="4" data-i18n-ph="ph_note" placeholder="Mô tả quy mô khách hàng hoặc nhu cầu quản lý công nợ của bạn"></textarea>
 
-<button type="submit" class="submit-btn">
+<button type="submit" class="submit-btn" data-i18n="form_btn">
 Gửi yêu cầu dùng thử
 </button>
 
-<div class="form-msg" id="formSuccessMsg">
+<div class="form-msg" id="formSuccessMsg" data-i18n="form_success">
 ✅ Cảm ơn bạn! Yêu cầu dùng thử AR-Smart đã được ghi nhận.
 </div>
 
@@ -657,7 +684,7 @@ Gửi yêu cầu dùng thử
 
 </section>
 
-<footer>
+<footer data-i18n="footer_text">
 © 2026 AR‑Smart | Quản lý nợ thông minh - Quản trị dòng tiền hiệu quả
 </footer>
 
@@ -665,14 +692,385 @@ Gửi yêu cầu dùng thử
 const API_URL =
 "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 
+const translations = {
+  vi: {
+    page_title: "AR-Smart | Nền tảng Quản lý Công nợ",
+    nav_dashboard: "📊 Tổng quan",
+    nav_customers: "👥 Khách hàng",
+    nav_invoices: "📄 Hóa đơn",
+    nav_collections: "💰 Thu tiền",
+    nav_other: "⚙️ Khác ▾",
+    nav_ptp: "🤝 Cam kết thanh toán",
+    nav_activities: "📞 Hoạt động thu hồi",
+    nav_credit: "💳 Yêu cầu tín dụng",
+    nav_aging: "📈 Báo cáo tuổi nợ",
+    nav_import: "📥 Import Excel / CSV",
+    nav_home: "🏠 Trang chủ",
+    hero_badge: "✨ Order-to-Cash & Credit Control",
+    hero_title: "Biến công nợ thành dòng tiền",
+    hero_sub: "Nền tảng quản lý công nợ, kiểm soát hạn mức tín dụng và thu hồi nợ giúp doanh nghiệp giảm rủi ro nợ xấu và tăng tốc vòng quay vốn.",
+    hero_cta1: "🚀 Mở Dashboard",
+    hero_cta2: "Khám phá tính năng",
+    prev_title: "📊 Tổng quan công nợ",
+    prev_live: "● Dữ liệu thực",
+    prev_fallback: "● Bản xem trước",
+    prev_total: "Tổng công nợ",
+    prev_current: "✅ Chưa đến hạn",
+    prev_30: "🟡 1 - 30 ngày",
+    prev_60: "🟠 31 - 60 ngày",
+    prev_90: "🔴 Trên 60 ngày",
+    feat_title: "Tính năng nổi bật",
+    feat_sub: "Tất cả quy trình tín dụng và công nợ trên một nền tảng duy nhất",
+    c1_title: "📊 Dashboard",
+    c1_li1: "Tổng quan công nợ tức thời",
+    c1_li2: "Biểu đồ phân bổ tuổi nợ",
+    c1_li3: "Cảnh báo hóa đơn quá hạn",
+    c2_title: "👥 Quản lý khách hàng",
+    c2_li1: "Kiểm soát hạn mức tín dụng",
+    c2_li2: "Theo dõi dư nợ từng đại lý",
+    c2_li3: "Lịch sử giao dịch chi tiết",
+    c3_title: "📄 Quản lý hóa đơn",
+    c3_li1: "Theo dõi trạng thái thanh toán",
+    c3_li2: "Tự động tính ngày quá hạn",
+    c3_li3: "Đối chiếu công nợ nhanh",
+    c4_title: "💳 Quản lý tín dụng",
+    c4_li1: "Phê duyệt hạn mức tín dụng",
+    c4_li2: "Theo dõi cam kết thanh toán",
+    c4_li3: "Báo cáo tuổi nợ chi tiết",
+    form_title: "Đăng ký dùng thử",
+    form_sub: "Khám phá hệ thống AR‑Smart ngay hôm nay",
+    ph_company: "Tên công ty",
+    ph_contact: "Người liên hệ",
+    ph_email: "Email công việc",
+    ph_phone: "Số điện thoại",
+    ph_note: "Mô tả quy mô khách hàng hoặc nhu cầu quản lý công nợ của bạn",
+    form_btn: "Gửi yêu cầu dùng thử",
+    form_success: "✅ Cảm ơn bạn! Yêu cầu dùng thử AR-Smart đã được ghi nhận.",
+    footer_text: "© 2026 AR‑Smart | Quản lý nợ thông minh - Quản trị dòng tiền hiệu quả"
+  },
+  en: {
+    page_title: "AR-Smart | Accounts Receivable Management Platform",
+    nav_dashboard: "📊 Dashboard",
+    nav_customers: "👥 Customers",
+    nav_invoices: "📄 Invoices",
+    nav_collections: "💰 Collections",
+    nav_other: "⚙️ More ▾",
+    nav_ptp: "🤝 Promise to Pay",
+    nav_activities: "📞 Collection Activities",
+    nav_credit: "💳 Credit Requests",
+    nav_aging: "📈 Aging Report",
+    nav_import: "📥 Import Excel / CSV",
+    nav_home: "🏠 Home",
+    hero_badge: "✨ Order-to-Cash & Credit Control",
+    hero_title: "Turn Receivables into Cash Flow",
+    hero_sub: "An all-in-one accounts receivable, credit limit control, and debt collection platform helping businesses reduce bad debt risk and accelerate working capital.",
+    hero_cta1: "🚀 Open Dashboard",
+    hero_cta2: "Explore Features",
+    prev_title: "📊 Receivables Overview",
+    prev_live: "● Live Data",
+    prev_fallback: "● Preview Mode",
+    prev_total: "Total Receivables",
+    prev_current: "✅ Current (Not Due)",
+    prev_30: "🟡 1 - 30 Days Overdue",
+    prev_60: "🟠 31 - 60 Days Overdue",
+    prev_90: "🔴 Over 60 Days",
+    feat_title: "Key Features",
+    feat_sub: "End-to-end credit and collections workflows in one unified platform",
+    c1_title: "📊 Dashboard",
+    c1_li1: "Real-time AR executive summary",
+    c1_li2: "Interactive aging distribution charts",
+    c1_li3: "Overdue invoice alerts",
+    c2_title: "👥 Customer Management",
+    c2_li1: "Credit limit control",
+    c2_li2: "Per-account balance tracking",
+    c2_li3: "Detailed transaction history",
+    c3_title: "📄 Invoice Management",
+    c3_li1: "Payment status monitoring",
+    c3_li2: "Automatic overdue days calculation",
+    c3_li3: "Fast invoice reconciliation",
+    c4_title: "💳 Credit Control",
+    c4_li1: "Credit limit approval workflow",
+    c4_li2: "Promise-to-Pay (PTP) tracking",
+    c4_li3: "Detailed AR aging reports",
+    form_title: "Request a Free Trial",
+    form_sub: "Experience the AR‑Smart system today",
+    ph_company: "Company Name",
+    ph_contact: "Contact Person",
+    ph_email: "Work Email",
+    ph_phone: "Phone Number",
+    ph_note: "Describe your customer base size or accounts receivable management needs",
+    form_btn: "Submit Trial Request",
+    form_success: "✅ Thank you! Your AR-Smart trial request has been received.",
+    footer_text: "© 2026 AR‑Smart | Smart Debt Management - Effective Cash Flow Control"
+  },
+  fr: {
+    page_title: "AR-Smart | Plateforme de Gestion du Poste Client",
+    nav_dashboard: "📊 Tableau de bord",
+    nav_customers: "👥 Clients",
+    nav_invoices: "📄 Factures",
+    nav_collections: "💰 Encaissements",
+    nav_other: "⚙️ Plus ▾",
+    nav_ptp: "🤝 Promesses de paiement",
+    nav_activities: "📞 Actions de relance",
+    nav_credit: "💳 Demandes de crédit",
+    nav_aging: "📈 Balance âgée",
+    nav_import: "📥 Import Excel / CSV",
+    nav_home: "🏠 Accueil",
+    hero_badge: "✨ Order-to-Cash & Contrôle Crédit",
+    hero_title: "Transformez vos créances en trésorerie",
+    hero_sub: "Une plateforme de gestion du poste client, de contrôle des limites de crédit et de recouvrement pour réduire les impayés et accélérer votre trésorerie.",
+    hero_cta1: "🚀 Ouvrir le Dashboard",
+    hero_cta2: "Découvrir les fonctions",
+    prev_title: "📊 Aperçu des créances",
+    prev_live: "● Données en direct",
+    prev_fallback: "● Mode aperçu",
+    prev_total: "Total des créances",
+    prev_current: "✅ Non échu",
+    prev_30: "🟡 1 - 30 jours de retard",
+    prev_60: "🟠 31 - 60 jours de retard",
+    prev_90: "🔴 Plus de 60 jours",
+    feat_title: "Fonctionnalités clés",
+    feat_sub: "Tous vos processus de crédit et de recouvrement sur une seule plateforme",
+    c1_title: "📊 Tableau de bord",
+    c1_li1: "Synthèse des créances en temps réel",
+    c1_li2: "Graphiques de balance âgée",
+    c1_li3: "Alertes de factures échues",
+    c2_title: "👥 Gestion des clients",
+    c2_li1: "Contrôle des plafonds de crédit",
+    c2_li2: "Suivi du solde par client",
+    c2_li3: "Historique détaillé des opérations",
+    c3_title: "📄 Gestion des factures",
+    c3_li1: "Suivi des statuts de règlement",
+    c3_li2: "Calcul automatique des retards",
+    c3_li3: "Rapprochement comptable rapide",
+    c4_title: "💳 Gestion du crédit",
+    c4_li1: "Approbation des limites de crédit",
+    c4_li2: "Suivi des promesses de paiement",
+    c4_li3: "Rapports détaillés de balance âgée",
+    form_title: "Demander un essai gratuit",
+    form_sub: "Découvrez le système AR‑Smart dès aujourd'hui",
+    ph_company: "Nom de l'entreprise",
+    ph_contact: "Personne à contacter",
+    ph_email: "Email professionnel",
+    ph_phone: "Numéro de téléphone",
+    ph_note: "Décrivez la taille de votre portefeuille clients ou vos besoins de recouvrement",
+    form_btn: "Envoyer la demande d'essai",
+    form_success: "✅ Merci ! Votre demande d'essai AR-Smart a bien été enregistrée.",
+    footer_text: "© 2026 AR‑Smart | Gestion intelligente des créances - Maîtrise de la trésorerie"
+  },
+  zh: {
+    page_title: "AR-Smart | 企业应收账款管理平台",
+    nav_dashboard: "📊 总览看板",
+    nav_customers: "👥 客户管理",
+    nav_invoices: "📄 发票管理",
+    nav_collections: "💰 收款记录",
+    nav_other: "⚙️ 更多 ▾",
+    nav_ptp: "🤝 付款承诺 (PTP)",
+    nav_activities: "📞 催收跟进",
+    nav_credit: "💳 授信审批",
+    nav_aging: "📈 账龄分析表",
+    nav_import: "📥 导入 Excel / CSV",
+    nav_home: "🏠 首页",
+    hero_badge: "✨ 订单到收款 (O2C) 与信用管控",
+    hero_title: "将应收账款转化为企业现金流",
+    hero_sub: "集应收账款管理、信用额度管控与智能催收于一体的数字化平台，助力企业降低坏账风险并加速资金周转。",
+    hero_cta1: "🚀 打开数据看板",
+    hero_cta2: "探索核心功能",
+    prev_title: "📊 应收账款总览",
+    prev_live: "● 实时数据",
+    prev_fallback: "● 预览模式",
+    prev_total: "应收账款总额",
+    prev_current: "✅ 未到期账款",
+    prev_30: "🟡 逾期 1 - 30 天",
+    prev_60: "🟠 逾期 31 - 60 天",
+    prev_90: "🔴 逾期 60 天以上",
+    feat_title: "核心功能亮点",
+    feat_sub: "将所有信用管理与催收流程整合于单一高效平台",
+    c1_title: "📊 数据看板",
+    c1_li1: "实时掌握应收账款全局",
+    c1_li2: "账龄结构可视化图表",
+    c1_li3: "逾期发票自动预警",
+    c2_title: "👥 客户管理",
+    c2_li1: "精准管控客户信用额度",
+    c2_li2: "实时追踪各经销商余额",
+    c2_li3: "完整详细的往来交易记录",
+    c3_title: "📄 发票管理",
+    c3_li1: "全程追踪发票回款状态",
+    c3_li2: "自动计算逾期天数",
+    c3_li3: "快速核销与账目核对",
+    c4_title: "💳 信用管理",
+    c4_li1: "信用额度在线审批流",
+    c4_li2: "客户付款承诺追踪",
+    c4_li3: "多维度账龄分析报表",
+    form_title: "申请免费试用",
+    form_sub: "立即体验 AR‑Smart 智能管理系统",
+    ph_company: "公司名称",
+    ph_contact: "联系人姓名",
+    ph_email: "企业邮箱",
+    ph_phone: "联系电话",
+    ph_note: "请简述您的客户规模或应收账款管理需求",
+    form_btn: "提交试用申请",
+    form_success: "✅ 感谢您的关注！您的 AR-Smart 试用申请已成功提交。",
+    footer_text: "© 2026 AR‑Smart | 智能应收账款管理 - 高效企业现金流管控"
+  },
+  ja: {
+    page_title: "AR-Smart | 売掛金管理・債権回収プラットフォーム",
+    nav_dashboard: "📊 ダッシュボード",
+    nav_customers: "👥 顧客管理",
+    nav_invoices: "📄 請求書",
+    nav_collections: "💰 入金管理",
+    nav_other: "⚙️ その他 ▾",
+    nav_ptp: "🤝 支払確約 (PTP)",
+    nav_activities: "📞 回収履歴",
+    nav_credit: "💳 与信申請",
+    nav_aging: "📈 滞留債権レポート",
+    nav_import: "📥 Excel / CSV 取込",
+    nav_home: "🏠 ホーム",
+    hero_badge: "✨ Order-to-Cash & 与信管理",
+    hero_title: "売掛金を確かなキャッシュフローへ",
+    hero_sub: "売掛金管理、与信限度額の統制、債権回収を一元化するクラウド基盤。貸倒リスクを低減し、運転資金の回転率を高めます。",
+    hero_cta1: "🚀 ダッシュボードを開く",
+    hero_cta2: "機能を見る",
+    prev_title: "📊 売掛金サマリー",
+    prev_live: "● リアルタイムデータ",
+    prev_fallback: "● プレビュー表示",
+    prev_total: "売掛金合計",
+    prev_current: "✅ 期日前（正常）",
+    prev_30: "🟡 延滞 1〜30日",
+    prev_60: "🟠 延滞 31〜60日",
+    prev_90: "🔴 延滞 60日超",
+    feat_title: "主な機能",
+    feat_sub: "与信管理から債権回収までの全プロセスを単一プラットフォームで完結",
+    c1_title: "📊 ダッシュボード",
+    c1_li1: "売掛金状況をリアルタイム把握",
+    c1_li2: "滞留期間別の構成グラフ",
+    c1_li3: "支払期日超過アラート",
+    c2_title: "👥 顧客管理",
+    c2_li1: "与信限度額の厳格な管理",
+    c2_li2: "取引先ごとの残高追跡",
+    c2_li3: "詳細な取引履歴の閲覧",
+    c3_title: "📄 請求書管理",
+    c3_li1: "入金ステータスの可視化",
+    c3_li2: "延滞日数の自動計算",
+    c3_li3: "スピーディーな消込・照合",
+    c4_title: "💳 与信・債権管理",
+    c4_li1: "与信枠のオンライン承認",
+    c4_li2: "支払確約（PTP）の進捗管理",
+    c4_li3: "詳細なエイジングレポート",
+    form_title: "無料トライアル申込",
+    form_sub: "AR‑Smart システムを今すぐご体験ください",
+    ph_company: "貴社名",
+    ph_contact: "ご担当者名",
+    ph_email: "法人メールアドレス",
+    ph_phone: "お電話番号",
+    ph_note: "取引先数や売掛金管理に関するご要望をご記入ください",
+    form_btn: "トライアルを申し込む",
+    form_success: "✅ ありがとうございます！AR-Smart 無料トライアルのお申し込みを受け付けました。",
+    footer_text: "© 2026 AR‑Smart | スマート債権管理・キャッシュフロー最適化"
+  },
+  ko: {
+    page_title: "AR-Smart | 스마트 매출채권 관리 플랫폼",
+    nav_dashboard: "📊 대시보드",
+    nav_customers: "👥 고객 관리",
+    nav_invoices: "📄 청구서",
+    nav_collections: "💰 수금 내역",
+    nav_other: "⚙️ 더보기 ▾",
+    nav_ptp: "🤝 지급약속 (PTP)",
+    nav_activities: "📞 수금 활동",
+    nav_credit: "💳 신용한도 요청",
+    nav_aging: "📈 채권연령 보고서",
+    nav_import: "📥 Excel / CSV 업로드",
+    nav_home: "🏠 홈",
+    hero_badge: "✨ Order-to-Cash & 신용 통제",
+    hero_title: "매출채권을 기업의 현금흐름으로",
+    hero_sub: "매출채권 관리, 신용한도 통제 및 채권 추심을 통합 지원하는 플랫폼으로 부실 채권 리스크를 줄이고 운전자본 회전율을 높입니다.",
+    hero_cta1: "🚀 대시보드 열기",
+    hero_cta2: "주요 기능 살펴보기",
+    prev_title: "📊 매출채권 현황",
+    prev_live: "● 실시간 데이터",
+    prev_fallback: "● 미리보기 모드",
+    prev_total: "총 매출채권",
+    prev_current: "✅ 만기 전 (정상)",
+    prev_30: "🟡 연체 1 - 30일",
+    prev_60: "🟠 연체 31 - 60일",
+    prev_90: "🔴 연체 60일 초과",
+    feat_title: "핵심 기능",
+    feat_sub: "모든 신용 관리 및 채권 회수 프로세스를 단일 플랫폼에서 운영",
+    c1_title: "📊 대시보드",
+    c1_li1: "실시간 매출채권 요약 현황",
+    c1_li2: "연체 구간별 분포 차트",
+    c1_li3: "연체 청구서 자동 알림",
+    c2_title: "👥 고객 관리",
+    c2_li1: "거래처별 신용한도 통제",
+    c2_li2: "대리점·고객사 잔액 추적",
+    c2_li3: "상세 거래 내역 조회",
+    c3_title: "📄 청구서 관리",
+    c3_li1: "결제 상태 실시간 모니터링",
+    c3_li2: "연체 일수 자동 계산",
+    c3_li3: "신속한 채권 대사 및 정산",
+    c4_title: "💳 신용 관리",
+    c4_li1: "신용한도 온라인 승인",
+    c4_li2: "지급약속(PTP) 이행 추적",
+    c4_li3: "상세 채권연령 분석 보고서",
+    form_title: "무료 체험 신청",
+    form_sub: "지금 바로 AR‑Smart 시스템을 경험해 보세요",
+    ph_company: "회사명",
+    ph_contact: "담당자명",
+    ph_email: "업무용 이메일",
+    ph_phone: "연락처",
+    ph_note: "고객사 규모나 매출채권 관리에 필요한 사항을 간략히 적어주세요",
+    form_btn: "무료 체험 신청하기",
+    form_success: "✅ 감사합니다! AR-Smart 무료 체험 신청이 정상적으로 접수되었습니다.",
+    footer_text: "© 2026 AR‑Smart | 스마트 채권 관리 - 효율적인 현금흐름 경영"
+  }
+};
+
+let currentLang = "vi";
+let isLiveSynced = false;
+
 function shortMoney(v){
   v = Number(v || 0);
-  if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
-  if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
-  return new Intl.NumberFormat("vi-VN").format(v);
+  if (currentLang === "vi") {
+    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
+    if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
+    return new Intl.NumberFormat("vi-VN").format(v);
+  }
+  if (v >= 1000000000) return (v / 1000000000).toFixed(2) + "B";
+  if (v >= 1000000) return (v / 1000000).toFixed(0) + "M";
+  return new Intl.NumberFormat("en-US").format(v);
+}
+
+function setLanguage(lang){
+  currentLang = translations[lang] ? lang : "vi";
+  const dict = translations[currentLang];
+  document.documentElement.lang = currentLang;
+  document.title = dict.page_title;
+  localStorage.setItem("arsmart_lang", currentLang);
+
+  const sel = document.getElementById("langSelect");
+  if (sel) sel.value = currentLang;
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.innerText = dict[key];
+  });
+
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    const key = el.getAttribute("data-i18n-ph");
+    if (dict[key]) el.setAttribute("placeholder", dict[key]);
+  });
+
+  const syncEl = document.getElementById("syncStatus");
+  if (syncEl) {
+    syncEl.innerText = isLiveSynced ? dict.prev_live : dict.prev_fallback;
+  }
+
+  // Cập nhật lại đơn vị tiền tệ trên bảng Preview khi đổi ngôn ngữ
+  syncHomePreview();
 }
 
 async function syncHomePreview(){
+  const dict = translations[currentLang] || translations.vi;
   try {
     const res = await fetch(API_URL + "?action=invoices");
     const invoices = await res.json();
@@ -696,18 +1094,22 @@ async function syncHomePreview(){
       else b90 += out;
     });
 
+    isLiveSynced = true;
+    document.getElementById("syncStatus").innerText = dict.prev_live;
     document.getElementById("homeTotalAR").innerText = shortMoney(total);
     document.getElementById("homeCurrent").innerText = shortMoney(current);
     document.getElementById("home30").innerText = shortMoney(b30);
     document.getElementById("home60").innerText = shortMoney(b60);
     document.getElementById("home90").innerText = shortMoney(b90);
   } catch (e) {
-    document.getElementById("syncStatus").innerText = "● Bản xem trước";
+    isLiveSynced = false;
+    document.getElementById("syncStatus").innerText = dict.prev_fallback;
   }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  syncHomePreview();
+  const savedLang = localStorage.getItem("arsmart_lang") || "vi";
+  setLanguage(savedLang);
 
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
