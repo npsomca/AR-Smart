@@ -33,7 +33,7 @@ const AR_PHRASES = [
   ["📥 Import Excel / CSV", { en: "📥 Import Excel / CSV", fr: "📥 Import Excel / CSV", zh: "📥 导入 Excel / CSV", ja: "📥 Excel / CSV 取込", ko: "📥 Excel / CSV 업로드" }],
   ["🏠 Trang chủ", { en: "🏠 Home", fr: "🏠 Accueil", zh: "🏠 首页", ja: "🏠 ホーム", ko: "🏠 홈" }],
   ["Thoát", { en: "Logout", fr: "Déconnexion", zh: "退出", ja: "ログアウト", ko: "로그아웃" }],
-   
+
   // Dashboard Header & KPI Cards
   ["Tổng quan công nợ", { en: "Receivables Overview", fr: "Aperçu des créances", zh: "应收账款总览", ja: "売掛金サマリー", ko: "매출채권 현황" }],
   ["Làm mới số liệu", { en: "Refresh Data", fr: "Actualiser", zh: "刷新数据", ja: "データ更新", ko: "새로고침" }],
@@ -53,8 +53,6 @@ const AR_PHRASES = [
   ["61 - 90 ngày", { en: "61 - 90 Days", fr: "61 - 90 jours", zh: "61 - 90 天", ja: "61〜90日", ko: "61 - 90일" }],
   ["Trên 60 ngày", { en: "Over 60 Days", fr: "Plus de 60 jours", zh: "60 天以上", ja: "60日超", ko: "60일 초과" }],
   ["Trên 90 ngày", { en: "Over 90 Days", fr: "Plus de 90 jours", zh: "90 天以上", ja: "90日超", ko: "90일 초과" }],
-
-  // Thêm vào mảng AR_PHRASES trong auth.js
   ["Phân bổ dư nợ theo tuổi nợ", { en: "AR Aging Distribution", fr: "Répartition par âge", zh: "账龄分布", ja: "滞留期間分布", ko: "채권 연령 분포" }],
   ["Cơ cấu Trong hạn / Quá hạn", { en: "Current vs. Overdue Mix", fr: "Répartition Échu / Non échu", zh: "正常与逾期结构", ja: "期日内・延滞構成", ko: "정상·연체 구성" }],
   ["Khách hàng dư nợ cao", { en: "Top Receivable Customers", fr: "Principaux débiteurs", zh: "高欠款客户", ja: "売掛残高上位顧客", ko: "미수금 상위 고객" }],
@@ -64,8 +62,8 @@ const AR_PHRASES = [
   ["Không có hóa đơn quá hạn.", { en: "No overdue invoices.", fr: "Aucune facture échue.", zh: "暂无逾期发票。", ja: "延滞請求書はありません。", ko: "연체 청구서가 없습니다." }],
   ["Chưa có dữ liệu khách hàng.", { en: "No customer data available.", fr: "Aucune donnée client.", zh: "暂无客户数据。", ja: "顧客データがありません。", ko: "고객 데이터가 없습니다." }],
   ["Trễ", { en: "Late", fr: "Retard", zh: "逾期", ja: "延滞", ko: "연체" }],
-  ["ngày", { en: "days", fr: "jours", zh: "天", ja: "日", ko: "일" }]
-   
+  ["ngày", { en: "days", fr: "jours", zh: "天", ja: "日", ko: "일" }],
+
   // Biểu đồ & Bảng trên Dashboard + các trang chức năng
   ["Phân bổ tuổi nợ", { en: "AR Aging Distribution", fr: "Répartition par âge", zh: "账龄分布", ja: "滞留期間分布", ko: "채권 연령 분포" }],
   ["Top khách hàng dư nợ cao", { en: "Top Customers by Balance", fr: "Top clients débiteurs", zh: "欠款最高客户排行", ja: "売掛残高上位顧客", ko: "미수금 상위 고객" }],
