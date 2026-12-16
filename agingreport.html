@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>AR‑Smart | Lịch sử thu tiền</title>
+<title>AR‑Smart | Báo cáo tuổi nợ</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 *{
@@ -38,21 +39,18 @@ body{
     text-decoration:none;
     font-size:26px;
     font-weight:700;
-    flex-shrink:0;
 }
 
 .nav-links{
     display:flex;
     align-items:center;
-    gap:24px;
-    flex-wrap:wrap;
+    gap:28px;
 }
 
 .nav-links a{
     color:white;
     text-decoration:none;
     font-weight:600;
-    font-size:15px;
 }
 
 .nav-links a:hover{
@@ -74,7 +72,6 @@ body{
     font: inherit;
     color: #ffffff;
     font-weight: 600;
-    font-size:15px;
     cursor: pointer;
     padding: 8px 0;
     -webkit-tap-highlight-color: transparent;
@@ -148,7 +145,7 @@ body{
     font-size:15px;
 }
 
-.add-btn{
+.export-btn{
     background:#10b981;
     color:white;
     border:none;
@@ -161,13 +158,13 @@ body{
     transition:all 0.2s;
 }
 
-.add-btn:hover{
+.export-btn:hover{
     background:#059669;
     transform:translateY(-1px);
 }
 
 /* =======================
-   CONTAINER & KPI
+   CONTAINER & CARDS
 ======================== */
 .container{
     width:min(1400px,95%);
@@ -175,68 +172,60 @@ body{
     padding:25px 0;
 }
 
-.kpi{
+.bucket-grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:20px;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:16px;
     margin-bottom:25px;
 }
 
-.card{
+.bucket-card{
     background:white;
-    padding:22px;
-    border-radius:18px;
+    padding:18px 20px;
+    border-radius:16px;
     box-shadow:0 4px 20px rgba(0,0,0,.06);
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    transition:transform 0.2s ease;
+    border-top:5px solid #2563eb;
 }
 
-.card:hover{
-    transform:translateY(-3px);
-}
-
-.card h3{
+.bucket-card h3{
+    font-size:13px;
     color:#6b7280;
-    font-size:14px;
-    margin-bottom:10px;
+    margin-bottom:8px;
 }
 
-.card .value{
-    font-size:32px;
+.bucket-card .val{
+    font-size:24px;
     font-weight:700;
     color:#111827;
 }
 
-.card .sub-text{
+.bucket-card .pct{
     font-size:12px;
     color:#6b7280;
     margin-top:6px;
 }
 
-.kpi-icon{
-    width:46px;
-    height:46px;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:22px;
-    flex-shrink:0;
+/* =======================
+   CHART BOX
+======================== */
+.chart-section{
+    background:white;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
+    margin-bottom:22px;
 }
 
-.total{ border-left:6px solid #10b981; }
-.total .kpi-icon{ background:#dcfce7; }
+.chart-section h2{
+    font-size:18px;
+    margin-bottom:14px;
+}
 
-.count{ border-left:6px solid #2563eb; }
-.count .kpi-icon{ background:#dbeafe; }
-
-.transfer{ border-left:6px solid #8b5cf6; }
-.transfer .kpi-icon{ background:#f3e8ff; }
-
-.cash{ border-left:6px solid #f59e0b; }
-.cash .kpi-icon{ background:#fef3c7; }
+.chart-wrap{
+    position:relative;
+    height:260px;
+    width:100%;
+}
 
 /* =======================
    TOOLBAR
@@ -315,7 +304,7 @@ body{
 
 table{
     width:100%;
-    min-width:850px;
+    min-width:1000px;
     border-collapse:collapse;
 }
 
@@ -334,149 +323,37 @@ td{
     padding:14px;
     border-top:1px solid #f3f4f6;
     font-size:14px;
+    text-align:right;
+}
+
+td:first-child, th:first-child{
+    text-align:left;
 }
 
 tr:hover{
     background:#f9fafb;
 }
 
-.receipt-no{
+tfoot td{
+    background:#f8fafc;
     font-weight:700;
+    border-top:2px solid #cbd5e1;
+    color:#111827;
+}
+
+.cust-link{
     color:#2563eb;
-}
-
-.amount-val{
     font-weight:700;
-    color:#16a34a;
+    text-decoration:none;
 }
 
-.badge{
-    padding:6px 14px;
-    border-radius:20px;
-    font-size:12px;
+.cust-link:hover{
+    text-decoration:underline;
+}
+
+.danger-val{
+    color:#dc2626;
     font-weight:700;
-    display:inline-block;
-    white-space:nowrap;
-}
-
-.bank-badge{
-    background:#ede9fe;
-    color:#6d28d9;
-}
-
-.cash-badge{
-    background:#fef3c7;
-    color:#92400e;
-}
-
-.other-badge{
-    background:#e0f2fe;
-    color:#0369a1;
-}
-
-/* =======================
-   MODAL GHI NHẬN THU TIỀN
-======================== */
-.modal-overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background:rgba(17,24,39,0.55);
-    z-index:2000;
-    align-items:center;
-    justify-content:center;
-    padding:16px;
-}
-
-.modal-overlay.open{
-    display:flex;
-}
-
-.modal-box{
-    background:white;
-    width:100%;
-    max-width:500px;
-    border-radius:20px;
-    padding:26px;
-    box-shadow:0 20px 50px rgba(0,0,0,0.2);
-}
-
-.modal-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:18px;
-}
-
-.modal-header h2{
-    font-size:20px;
-}
-
-.close-modal{
-    background:none;
-    border:none;
-    font-size:22px;
-    cursor:pointer;
-    color:#6b7280;
-}
-
-.modal-form{
-    display:grid;
-    gap:14px;
-}
-
-.modal-row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;
-}
-
-.modal-form label{
-    font-size:13px;
-    font-weight:600;
-    color:#374151;
-    display:block;
-    margin-bottom:4px;
-}
-
-.modal-form input, .modal-form select{
-    width:100%;
-    padding:10px 12px;
-    border:1px solid #d1d5db;
-    border-radius:10px;
-    font-size:14px;
-}
-
-.modal-actions{
-    display:flex;
-    justify-content:flex-end;
-    gap:10px;
-    margin-top:8px;
-}
-
-.btn-cancel{
-    background:#f3f4f6;
-    color:#374151;
-    border:none;
-    padding:10px 18px;
-    border-radius:10px;
-    font-weight:600;
-    cursor:pointer;
-}
-
-.btn-save{
-    background:#10b981;
-    color:white;
-    border:none;
-    padding:10px 20px;
-    border-radius:10px;
-    font-weight:600;
-    cursor:pointer;
-}
-
-.btn-save:disabled{
-    opacity:0.6;
-    cursor:not-allowed;
 }
 
 /* =======================
@@ -501,27 +378,12 @@ tr:hover{
 }
 
 @media(max-width:768px){
-    .kpi{
-        grid-template-columns:repeat(2,1fr);
-    }
-    .card .value{
-        font-size:24px;
-    }
     .header h1{
         font-size:24px;
     }
     .dropdown-menu{
         left:50%;
         transform:translateX(-50%);
-    }
-    .modal-row{
-        grid-template-columns:1fr;
-    }
-}
-
-@media(max-width:480px){
-    .kpi{
-        grid-template-columns:1fr;
     }
 }
 </style>
@@ -535,7 +397,7 @@ tr:hover{
     <a href="dashboard.html">📊 Tổng quan</a>
     <a href="customers.html">👥 Khách hàng</a>
     <a href="invoices.html">📄 Hóa đơn</a>
-    <a href="collections.html" class="active">💰 Thu tiền</a>
+    <a href="collections.html">💰 Thu tiền</a>
 
     <div class="dropdown">
       <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
@@ -543,7 +405,7 @@ tr:hover{
         <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
         <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
         <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
-        <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+        <a href="agingreport.html" class="active">📈 Báo cáo tuổi nợ</a>
       </div>
     </div>
 
@@ -554,61 +416,62 @@ tr:hover{
 <div class="header">
   <div class="header-inner">
     <div>
-      <h1>💰 Lịch sử thu tiền</h1>
-      <p>Theo dõi các khoản thanh toán, phiếu thu và tự động trừ dư nợ công nợ</p>
+      <h1>📈 Báo cáo tuổi nợ (AR Aging Report)</h1>
+      <p>Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng</p>
     </div>
-    <button type="button" class="add-btn" onclick="openPayModal()">+ <span id="addPayBtnLabel">Ghi nhận thu tiền</span></button>
+    <button type="button" class="export-btn" onclick="exportAgingCSV()">⬇️ Xuất báo cáo CSV</button>
   </div>
 </div>
 
 <div class="container">
 
-<div class="kpi">
-  <div class="card total">
-    <div>
-      <h3>Tổng tiền đã thu</h3>
-      <div class="value" id="totalCollected">0</div>
-      <div class="sub-text">Tổng giá trị các phiếu thu</div>
-    </div>
-    <div class="kpi-icon">💵</div>
+<div class="bucket-grid">
+  <div class="bucket-card" style="border-top-color:#2563eb;">
+    <h3>Tổng dư nợ</h3>
+    <div class="val" id="sumTotal">0</div>
+    <div class="pct">100% công nợ mở</div>
   </div>
 
-  <div class="card count">
-    <div>
-      <h3>Số phiếu thu</h3>
-      <div class="value" id="receiptCount">0</div>
-      <div class="sub-text">Giao dịch ghi nhận</div>
-    </div>
-    <div class="kpi-icon">🧾</div>
+  <div class="bucket-card" style="border-top-color:#10b981;">
+    <h3>✅ Chưa đến hạn</h3>
+    <div class="val" id="sumCurrent" style="color:#10b981;">0</div>
+    <div class="pct" id="pctCurrent">0%</div>
   </div>
 
-  <div class="card transfer">
-    <div>
-      <h3>Chuyển khoản</h3>
-      <div class="value" id="bankTotal">0</div>
-      <div class="sub-text" id="bankPctSub">0% tổng tiền thu</div>
-    </div>
-    <div class="kpi-icon">🏦</div>
+  <div class="bucket-card" style="border-top-color:#eab308;">
+    <h3>🟡 1 - 30 ngày</h3>
+    <div class="val" id="sum30" style="color:#ca8a04;">0</div>
+    <div class="pct" id="pct30">0%</div>
   </div>
 
-  <div class="card cash">
-    <div>
-      <h3>Tiền mặt / Khác</h3>
-      <div class="value" id="cashTotal">0</div>
-      <div class="sub-text">Thanh toán trực tiếp</div>
-    </div>
-    <div class="kpi-icon">🪙</div>
+  <div class="bucket-card" style="border-top-color:#f97316;">
+    <h3>🟠 31 - 60 ngày</h3>
+    <div class="val" id="sum60" style="color:#ea580c;">0</div>
+    <div class="pct" id="pct60">0%</div>
+  </div>
+
+  <div class="bucket-card" style="border-top-color:#ef4444;">
+    <h3>🔴 Trên 60 ngày</h3>
+    <div class="val" id="sum90" style="color:#dc2626;">0</div>
+    <div class="pct" id="pct90">0%</div>
+  </div>
+</div>
+
+<div class="chart-section">
+  <h2>📊 Biểu đồ tuổi nợ theo nhóm quá hạn</h2>
+  <div class="chart-wrap">
+    <canvas id="agingBarChart"></canvas>
   </div>
 </div>
 
 <div class="toolbar">
   <div class="search-box">
-    <input type="text" id="searchInput" placeholder="🔍 Tìm theo số phiếu thu, khách hàng hoặc hóa đơn..." oninput="applyFilters()">
+    <input type="text" id="searchInput" placeholder="🔍 Tìm theo tên khách hàng..." oninput="applyFilters()">
   </div>
   <div class="filter-group">
-    <button type="button" class="filter-btn active-filter" data-method="all" onclick="setMethodFilter('all', this)">Tất cả</button>
-    <button type="button" class="filter-btn" data-method="bank" onclick="setMethodFilter('bank', this)">Chuyển khoản</button>
-    <button type="button" class="filter-btn" data-method="cash" onclick="setMethodFilter('cash', this)">Tiền mặt</button>
+    <button type="button" class="filter-btn active-filter" data-bucket="all" onclick="setBucketFilter('all', this)">Tất cả</button>
+    <button type="button" class="filter-btn" data-bucket="overdue" onclick="setBucketFilter('overdue', this)">Có nợ quá hạn</button>
+    <button type="button" class="filter-btn" data-bucket="over60" onclick="setBucketFilter('over60', this)">Nợ > 60 ngày</button>
   </div>
 </div>
 
@@ -617,77 +480,31 @@ tr:hover{
     <table>
       <thead>
         <tr>
-          <th>Số phiếu thu</th>
           <th>Khách hàng</th>
-          <th>Hóa đơn</th>
-          <th>Ngày thu</th>
-          <th>Số tiền thu</th>
-          <th>Hình thức</th>
+          <th style="text-align:right;">Chưa đến hạn</th>
+          <th style="text-align:right;">1 - 30 ngày</th>
+          <th style="text-align:right;">31 - 60 ngày</th>
+          <th style="text-align:right;">Trên 60 ngày</th>
+          <th style="text-align:right;">Tổng dư nợ</th>
         </tr>
       </thead>
-      <tbody id="collectionBody">
-        <tr><td colspan="6" style="text-align:center;color:#6b7280;">Đang tải dữ liệu...</td></tr>
+      <tbody id="agingBody">
+        <tr><td colspan="6" style="text-align:center;color:#6b7280;">Đang tính toán báo cáo tuổi nợ...</td></tr>
       </tbody>
+      <tfoot id="agingFoot">
+        <tr>
+          <td>Tổng cộng</td>
+          <td id="footCurrent">0</td>
+          <td id="foot30">0</td>
+          <td id="foot60">0</td>
+          <td id="foot90">0</td>
+          <td id="footTotal">0</td>
+        </tr>
+      </tfoot>
     </table>
   </div>
 </div>
 
-</div>
-
-<!-- MODAL GHI NHẬN THU TIỀN -->
-<div class="modal-overlay" id="payModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h2>💵 Ghi nhận phiếu thu tiền</h2>
-      <button type="button" class="close-modal" onclick="closePayModal()">✕</button>
-    </div>
-    <form class="modal-form" id="addCollectionForm">
-      <div class="modal-row">
-        <div>
-          <label>Số phiếu thu *</label>
-          <input type="text" id="payReceiptNo" placeholder="VD: PT2026001" required>
-        </div>
-        <div>
-          <label>Ngày thu tiền *</label>
-          <input type="date" id="payDate" required>
-        </div>
-      </div>
-
-      <div>
-        <label>Khách hàng *</label>
-        <select id="payCustomerId" onchange="onCustomerChange()" required>
-          <option value="">-- Chọn khách hàng --</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Hóa đơn thanh toán (tùy chọn)</label>
-        <select id="payInvoiceId" onchange="onInvoiceChange()">
-          <option value="">-- Thanh toán chung / Trừ dư nợ khách hàng --</option>
-        </select>
-      </div>
-
-      <div class="modal-row">
-        <div>
-          <label>Số tiền thu (VNĐ) *</label>
-          <input type="number" id="payAmount" placeholder="VD: 150000000" min="1" required>
-        </div>
-        <div>
-          <label>Hình thức thanh toán *</label>
-          <select id="payMethod">
-            <option value="Chuyển khoản">Chuyển khoản</option>
-            <option value="Tiền mặt">Tiền mặt</option>
-            <option value="Séc">Séc</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn-cancel" onclick="closePayModal()">Hủy</button>
-        <button type="submit" class="btn-save" id="savePayBtn">Lưu phiếu thu</button>
-      </div>
-    </form>
-  </div>
 </div>
 
 <div class="footer">
@@ -700,97 +517,97 @@ Powered by Google Sheets + Apps Script + Vercel
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
 
-const COLLECTION_DICT = {
-  "AR‑Smart | Lịch sử thu tiền": {
-    en: "AR-Smart | Collection History",
-    fr: "AR-Smart | Historique des encaissements",
-    zh: "AR-Smart | 回款记录",
-    ja: "AR-Smart | 入金履歴",
-    ko: "AR-Smart | 수금 내역"
+const AGING_DICT = {
+  "AR‑Smart | Báo cáo tuổi nợ": {
+    en: "AR-Smart | AR Aging Report",
+    fr: "AR-Smart | Balance âgée (AR Aging)",
+    zh: "AR-Smart | 账龄分析报告",
+    ja: "AR-Smart | 債権年齢レポート",
+    ko: "AR-Smart | 채권 연령 보고서"
   },
-  "Lịch sử thu tiền": {
-    en: "Collection History",
-    fr: "Historique des encaissements",
-    zh: "回款记录",
-    ja: "入金履歴",
-    ko: "수금 내역"
+  "Báo cáo tuổi nợ (AR Aging Report)": {
+    en: "AR Aging Report",
+    fr: "Rapport de balance âgée (AR Aging)",
+    zh: "应收账款账龄报告 (AR Aging)",
+    ja: "売掛債権年齢レポート (AR Aging)",
+    ko: "매출채권 연령 보고서 (AR Aging)"
   },
-  "Theo dõi các khoản thanh toán, phiếu thu và tự động trừ dư nợ công nợ": {
-    en: "Track payments, receipts, and automatic AR balance deductions",
-    fr: "Suivez les paiements, reçus et déductions automatiques des créances",
-    zh: "跟踪付款、收据并自动冲减应收账款余额",
-    ja: "入金・領収書を追跡し、売掛残高を自動消込",
-    ko: "결제 내역과 영수증을 추적하고 미수 잔액을 자동 차감"
+  "Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng": {
+    en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
+    fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client",
+    zh: "按逾期天数分组详细分析每位客户的未结欠款",
+    ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析",
+    ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석"
   },
-  "Ghi nhận thu tiền": {
-    en: "Record Payment",
-    fr: "Enregistrer un paiement",
-    zh: "登记收款",
-    ja: "入金を記録",
-    ko: "수금 등록"
+  "Xuất báo cáo CSV": {
+    en: "Export CSV Report",
+    fr: "Exporter en CSV",
+    zh: "导出 CSV 报告",
+    ja: "CSVレポートを出力",
+    ko: "CSV 보고서 내보내기"
   },
-  "Tổng tiền đã thu": {
-    en: "Total Collected",
-    fr: "Total encaissé",
-    zh: "已收总额",
-    ja: "回収総額",
-    ko: "총 수금액"
+  "Không có dữ liệu để xuất.": {
+    en: "No data available to export.",
+    fr: "Aucune donnée à exporter.",
+    zh: "没有可导出的数据。",
+    ja: "出力できるデータがありません。",
+    ko: "내보낼 데이터가 없습니다."
   },
-  "Tổng giá trị các phiếu thu": {
-    en: "Total value of all receipts",
-    fr: "Montant total de tous les reçus",
-    zh: "所有收据单据总金额",
-    ja: "全領収書の合計金額",
-    ko: "전체 영수증 총액"
+  "Tổng dư nợ": {
+    en: "Total Balance",
+    fr: "Solde total",
+    zh: "总欠款",
+    ja: "総残高",
+    ko: "총 미수 잔액"
   },
-  "Số phiếu thu": {
-    en: "Receipt No.",
-    fr: "N° reçu",
-    zh: "收据编号",
-    ja: "領収書番号",
-    ko: "영수증 번호"
+  "100% công nợ mở": {
+    en: "100% open receivables",
+    fr: "100% créances ouvertes",
+    zh: "100% 未结应收账款",
+    ja: "100% 未回収債権",
+    ko: "100% 미결 채권"
   },
-  "Giao dịch ghi nhận": {
-    en: "Recorded transactions",
-    fr: "Transactions enregistrées",
-    zh: "已记录交易",
-    ja: "記録済み取引",
-    ko: "기록된 거래"
+  "Chưa đến hạn": {
+    en: "Current",
+    fr: "Non échu",
+    zh: "未到期",
+    ja: "期日前",
+    ko: "만기 전"
   },
-  "Chuyển khoản": {
-    en: "Bank Transfer",
-    fr: "Virement bancaire",
-    zh: "银行转账",
-    ja: "銀行振込",
-    ko: "계좌이체"
+  "1 - 30 ngày": {
+    en: "1 - 30 days",
+    fr: "1 - 30 jours",
+    zh: "1 - 30 天",
+    ja: "1 - 30日",
+    ko: "1 - 30일"
   },
-  "tổng tiền thu": {
-    en: "of total collected",
-    fr: "du total encaissé",
-    zh: "占已收总额",
-    ja: "回収総額比",
-    ko: "총 수금액 중"
+  "31 - 60 ngày": {
+    en: "31 - 60 days",
+    fr: "31 - 60 jours",
+    zh: "31 - 60 天",
+    ja: "31 - 60日",
+    ko: "31 - 60일"
   },
-  "Tiền mặt / Khác": {
-    en: "Cash / Other",
-    fr: "Espèces / Autre",
-    zh: "现金 / 其他",
-    ja: "現金 / その他",
-    ko: "현금 / 기타"
+  "Trên 60 ngày": {
+    en: "Over 60 days",
+    fr: "Plus de 60 jours",
+    zh: "60 天以上",
+    ja: "60日超",
+    ko: "60일 초과"
   },
-  "Thanh toán trực tiếp": {
-    en: "Direct payment",
-    fr: "Paiement direct",
-    zh: "直接支付",
-    ja: "直接支払い",
-    ko: "직접 결제"
+  "Biểu đồ tuổi nợ theo nhóm quá hạn": {
+    en: "Aging Balance by Overdue Bucket",
+    fr: "Balance âgée par tranche de retard",
+    zh: "按逾期分组的账龄图表",
+    ja: "滞留グループ別債権残高チャート",
+    ko: "연체 구간별 채권 연령 차트"
   },
-  "🔍 Tìm theo số phiếu thu, khách hàng hoặc hóa đơn...": {
-    en: "🔍 Search by receipt no., customer, or invoice...",
-    fr: "🔍 Rechercher par N° reçu, client ou facture...",
-    zh: "🔍 按收据号、客户或发票搜索...",
-    ja: "🔍 領収書番号・顧客・請求書で検索...",
-    ko: "🔍 영수증 번호, 고객사 또는 청구서로 검색..."
+  "🔍 Tìm theo tên khách hàng...": {
+    en: "🔍 Search by customer name...",
+    fr: "🔍 Rechercher par nom de client...",
+    zh: "🔍 按客户名称搜索...",
+    ja: "🔍 顧客名で検索...",
+    ko: "🔍 고객사명 검색..."
   },
   "Tất cả": {
     en: "All",
@@ -799,208 +616,68 @@ const COLLECTION_DICT = {
     ja: "すべて",
     ko: "전체"
   },
-  "Tiền mặt": {
-    en: "Cash",
-    fr: "Espèces",
-    zh: "现金",
-    ja: "現金",
-    ko: "현금"
+  "Có nợ quá hạn": {
+    en: "Overdue",
+    fr: "En retard",
+    zh: "有逾期",
+    ja: "延滞あり",
+    ko: "연체 있음"
   },
-  "Séc": {
-    en: "Check",
-    fr: "Chèque",
-    zh: "支票",
-    ja: "小切手",
-    ko: "수표"
+  "Nợ > 60 ngày": {
+    en: "Overdue > 60d",
+    fr: "Retard > 60j",
+    zh: "逾期 > 60天",
+    ja: "60日超延滞",
+    ko: "60일 초과 연체"
   },
   "Khách hàng": {
     en: "Customer",
     fr: "Client",
-    zh: "客户名称",
-    ja: "顧客名",
+    zh: "客户",
+    ja: "顧客",
     ko: "고객사"
   },
-  "Hóa đơn": {
-    en: "Invoice",
-    fr: "Facture",
-    zh: "发票",
-    ja: "請求書",
-    ko: "청구서"
+  "KH #": {
+    en: "Cust #",
+    fr: "Client #",
+    zh: "客户 #",
+    ja: "顧客 #",
+    ko: "고객 #"
   },
-  "Ngày thu": {
-    en: "Payment Date",
-    fr: "Date d'encaissement",
-    zh: "收款日期",
-    ja: "入金日",
-    ko: "수금일"
+  "Đang tính toán báo cáo tuổi nợ...": {
+    en: "Calculating AR aging report...",
+    fr: "Calcul de la balance âgée...",
+    zh: "正在计算账龄报告...",
+    ja: "債権年齢レポートを計算中...",
+    ko: "채권 연령 보고서를 계산하는 중..."
   },
-  "Số tiền thu": {
-    en: "Amount Collected",
-    fr: "Montant encaissé",
-    zh: "收款金额",
-    ja: "入金額",
-    ko: "수금액"
+  "Không thể tải báo cáo tuổi nợ.": {
+    en: "Failed to load AR aging report.",
+    fr: "Impossible de charger la balance âgée.",
+    zh: "无法加载账龄报告。",
+    ja: "債権年齢レポートを読み込めませんでした。",
+    ko: "채권 연령 보고서를 불러올 수 없습니다."
   },
-  "Hình thức": {
-    en: "Method",
-    fr: "Mode",
-    zh: "付款方式",
-    ja: "支払方法",
-    ko: "결제 수단"
+  "Không có dữ liệu phù hợp.": {
+    en: "No matching data found.",
+    fr: "Aucune donnée correspondante.",
+    zh: "未找到匹配的数据。",
+    ja: "該当するデータがありません。",
+    ko: "일치하는 데이터가 없습니다."
   },
-  "Đang tải dữ liệu...": {
-    en: "Loading data...",
-    fr: "Chargement des données...",
-    zh: "正在加载数据...",
-    ja: "データを読み込んでいます...",
-    ko: "데이터를 불러오는 중..."
+  "Tổng cộng": {
+    en: "Total",
+    fr: "Total",
+    zh: "合计",
+    ja: "合計",
+    ko: "합계"
   },
-  "Không có phiếu thu phù hợp.": {
-    en: "No matching receipts found.",
-    fr: "Aucun reçu correspondant.",
-    zh: "未找到匹配的收据。",
-    ja: "該当する入金記録が見つかりません。",
-    ko: "일치하는 수금 내역이 없습니다."
-  },
-  "Không thể tải lịch sử thu tiền.": {
-    en: "Unable to load collection history.",
-    fr: "Impossible de charger l'historique des encaissements.",
-    zh: "无法加载回款记录。",
-    ja: "入金履歴を読み込めませんでした。",
-    ko: "수금 내역을 불러올 수 없습니다."
-  },
-  "Chung": {
-    en: "General",
-    fr: "Général",
-    zh: "一般",
-    ja: "一般",
-    ko: "일반"
-  },
-  "Ghi nhận phiếu thu tiền": {
-    en: "Record Payment Receipt",
-    fr: "Enregistrer un reçu de paiement",
-    zh: "登记收款单据",
-    ja: "入金領収書を記録",
-    ko: "입금 영수증 등록"
-  },
-  "Số phiếu thu *": {
-    en: "Receipt No. *",
-    fr: "N° reçu *",
-    zh: "收据编号 *",
-    ja: "領収書番号 *",
-    ko: "영수증 번호 *"
-  },
-  "VD: PT2026001": {
-    en: "e.g., PT2026001",
-    fr: "Ex. : PT2026001",
-    zh: "例如：PT2026001",
-    ja: "例：PT2026001",
-    ko: "예: PT2026001"
-  },
-  "Ngày thu tiền *": {
-    en: "Payment Date *",
-    fr: "Date de paiement *",
-    zh: "收款日期 *",
-    ja: "入金日 *",
-    ko: "수금일 *"
-  },
-  "Khách hàng *": {
-    en: "Customer *",
-    fr: "Client *",
-    zh: "客户 *",
-    ja: "顧客 *",
-    ko: "고객사 *"
-  },
-  "-- Chọn khách hàng --": {
-    en: "-- Select customer --",
-    fr: "-- Sélectionner un client --",
-    zh: "-- 选择客户 --",
-    ja: "-- 顧客を選択 --",
-    ko: "-- 고객사 선택 --"
-  },
-  "Hóa đơn thanh toán (tùy chọn)": {
-    en: "Invoice to pay (optional)",
-    fr: "Facture à régler (optionnel)",
-    zh: "对应发票（可选）",
-    ja: "対象請求書（任意）",
-    ko: "결제 청구서 (선택)"
-  },
-  "-- Thanh toán chung / Trừ dư nợ khách hàng --": {
-    en: "-- General payment / Deduct customer balance --",
-    fr: "-- Paiement général / Déduire solde client --",
-    zh: "-- 一般收款 / 冲减客户余额 --",
-    ja: "-- 一括入金 / 顧客残高から相殺 --",
-    ko: "-- 일반 수금 / 고객 잔액 차감 --"
-  },
-  "Số tiền thu (VNĐ) *": {
-    en: "Amount Collected (VND) *",
-    fr: "Montant encaissé (VND) *",
-    zh: "收款金额 (VND) *",
-    ja: "入金額 (VND) *",
-    ko: "수금액 (VND) *"
-  },
-  "VD: 150000000": {
-    en: "e.g., 150000000",
-    fr: "Ex. : 150000000",
-    zh: "例如：150000000",
-    ja: "例：150000000",
-    ko: "예: 150000000"
-  },
-  "Hình thức thanh toán *": {
-    en: "Payment Method *",
-    fr: "Mode de paiement *",
-    zh: "付款方式 *",
-    ja: "支払方法 *",
-    ko: "결제 수단 *"
-  },
-  "Hủy": {
-    en: "Cancel",
-    fr: "Annuler",
-    zh: "取消",
-    ja: "キャンセル",
-    ko: "취소"
-  },
-  "Lưu phiếu thu": {
-    en: "Save Receipt",
-    fr: "Enregistrer le reçu",
-    zh: "保存收据",
-    ja: "領収書を保存",
-    ko: "영수증 저장"
-  },
-  "Đang lưu...": {
-    en: "Saving...",
-    fr: "Enregistrement...",
-    zh: "正在保存...",
-    ja: "保存中...",
-    ko: "저장 중..."
-  },
-  "Không thể lưu phiếu thu: ": {
-    en: "Failed to save receipt: ",
-    fr: "Impossible d'enregistrer le reçu : ",
-    zh: "无法保存收据：",
-    ja: "領収書を保存できませんでした：",
-    ko: "영수증을 저장할 수 없습니다: "
-  },
-  "Lỗi kết nối: ": {
-    en: "Connection error: ",
-    fr: "Erreur de connexion : ",
-    zh: "连接错误：",
-    ja: "接続エラー：",
-    ko: "연결 오류: "
-  },
-  "Dư nợ:": {
-    en: "Balance:",
-    fr: "Solde :",
-    zh: "余额：",
-    ja: "残高：",
-    ko: "잔액:"
-  },
-  "Còn nợ:": {
-    en: "Due:",
-    fr: "Reste :",
-    zh: "欠款：",
-    ja: "残高：",
-    ko: "미수:"
+  "Dư nợ (VNĐ)": {
+    en: "Balance (VND)",
+    fr: "Solde (VND)",
+    zh: "欠款 (VND)",
+    ja: "残高 (VND)",
+    ko: "미수 잔액 (VND)"
   }
 };
 
@@ -1009,30 +686,88 @@ function getLang() {
   return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
 }
 
-function tCol(key) {
+function tAging(key) {
   const lang = getLang();
   if (lang === "vi") return key;
-  return (COLLECTION_DICT[key] && COLLECTION_DICT[key][lang]) ? COLLECTION_DICT[key][lang] : key;
+  return (AGING_DICT[key] && AGING_DICT[key][lang]) ? AGING_DICT[key][lang] : key;
 }
 
-function translateMethodLabel(methodRaw) {
+function applyAgingPageLanguage() {
   const lang = getLang();
-  if (lang === "vi") return methodRaw;
-  const low = String(methodRaw || "").trim().toLowerCase();
-  if (low.includes("chuyển khoản") || low.includes("bank")) return tCol("Chuyển khoản");
-  if (low.includes("tiền mặt") || low.includes("cash")) return tCol("Tiền mặt");
-  if (low.includes("séc") || low.includes("check")) return tCol("Séc");
-  return methodRaw;
+  document.title = tAging("AR‑Smart | Báo cáo tuổi nợ");
+
+  const entries = Object.entries(AGING_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
+
+    if (lang === "vi") {
+      if (node._agingOrig !== undefined) node.nodeValue = node._agingOrig;
+      continue;
+    }
+
+    const base = node._agingOrig !== undefined ? node._agingOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (const [viText, map] of entries) {
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._agingOrig === undefined) node._agingOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tAging(origPh));
+  });
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshAgingView() {
+  if (agingRows.length) {
+    const gCurrent = agingRows.reduce((s, r) => s + r.current, 0);
+    const g30 = agingRows.reduce((s, r) => s + r.b30, 0);
+    const g60 = agingRows.reduce((s, r) => s + r.b60, 0);
+    const g90 = agingRows.reduce((s, r) => s + r.b90, 0);
+    const gTotal = gCurrent + g30 + g60 + g90;
+    const denom = gTotal || 1;
+
+    document.getElementById("sumTotal").innerText = shortMoney(gTotal);
+    document.getElementById("sumCurrent").innerText = shortMoney(gCurrent);
+    document.getElementById("sum30").innerText = shortMoney(g30);
+    document.getElementById("sum60").innerText = shortMoney(g60);
+    document.getElementById("sum90").innerText = shortMoney(g90);
+    document.getElementById("pctCurrent").innerText = Math.round((gCurrent / denom) * 100) + "%";
+    document.getElementById("pct30").innerText = Math.round((g30 / denom) * 100) + "%";
+    document.getElementById("pct60").innerText = Math.round((g60 / denom) * 100) + "%";
+    document.getElementById("pct90").innerText = Math.round((g90 / denom) * 100) + "%";
+
+    renderChart(gCurrent, g30, g60, g90);
+    applyFilters();
+  }
+  applyAgingPageLanguage();
 }
 
 const API_URL =
   window.AR_API_URL ||
   "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
 
-let allCollections = [];
-let allCustomers = [];
-let allInvoices = [];
-let currentMethodFilter = "all";
+let agingRows = [];
+let currentBucketFilter = "all";
+let chartInstance = null;
 
 function money(v){
   const lang = getLang();
@@ -1052,147 +787,146 @@ function shortMoney(v){
   return money(v);
 }
 
-function applyCollectionPageLanguage() {
-  const lang = getLang();
-  document.title = tCol("AR‑Smart | Lịch sử thu tiền");
-
-  const entries = Object.entries(COLLECTION_DICT).sort((a, b) => b[0].length - a[0].length);
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-  let node;
-  while ((node = walker.nextNode())) {
-    const parentTag = node.parentElement ? node.parentElement.tagName : "";
-    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
-
-    if (lang === "vi") {
-      if (node._colOrig !== undefined) node.nodeValue = node._colOrig;
-      continue;
-    }
-
-    const base = node._colOrig !== undefined ? node._colOrig : node.nodeValue;
-    if (!base || !base.trim()) continue;
-
-    let nextVal = base;
-    for (const [viText, map] of entries) {
-      if (map[lang] && nextVal.includes(viText)) {
-        nextVal = nextVal.split(viText).join(map[lang]);
-      }
-    }
-    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
-
-    if (nextVal !== base) {
-      if (node._colOrig === undefined) node._colOrig = base;
-      node.nodeValue = nextVal;
-    }
-  }
-
-  // Dịch các option trong modal #payMethod
-  document.querySelectorAll("#payMethod option").forEach(opt => {
-    if (!opt.dataset.origText) opt.dataset.origText = opt.textContent;
-    opt.textContent = lang === "vi" ? opt.dataset.origText : tCol(opt.dataset.origText);
-  });
-
-  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
-    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
-    const origPh = el.dataset.origPh;
-    el.setAttribute("placeholder", lang === "vi" ? origPh : tCol(origPh));
-  });
-
-  if (typeof applySystemLanguage === "function") {
-    applySystemLanguage(lang);
-  }
-}
-
-function refreshCollectionsView() {
-  populateCustomerSelect();
-  updateKPIs(allCollections);
-  applyFilters();
-  applyCollectionPageLanguage();
-}
-
-async function loadCollections(){
+async function loadAgingReport(){
   try {
-    const [colRes, custRes, invRes] = await Promise.all([
-      fetch(API_URL + "?action=collections"),
+    const [custRes, invRes] = await Promise.all([
       fetch(API_URL + "?action=customers"),
       fetch(API_URL + "?action=invoices")
     ]);
 
-    const rawCols = await colRes.json();
     const rawCusts = await custRes.json();
     const rawInvs = await invRes.json();
 
-    allCollections = Array.isArray(rawCols) ? rawCols : [];
-    allCustomers = Array.isArray(rawCusts) ? rawCusts : [];
-    allInvoices = Array.isArray(rawInvs) ? rawInvs : [];
+    const customers = Array.isArray(rawCusts) ? rawCusts : [];
+    const invoices = Array.isArray(rawInvs) ? rawInvs : [];
 
-    refreshCollectionsView();
+    const custMap = {};
+    customers.forEach(c => {
+      custMap[String(c.customerId)] = {
+        customerId: c.customerId,
+        customerName: c.customerName,
+        current: 0,
+        b30: 0,
+        b60: 0,
+        b90: 0,
+        total: 0
+      };
+    });
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let gCurrent = 0, g30 = 0, g60 = 0, g90 = 0;
+
+    invoices.forEach(inv => {
+      const out = Number(inv.outstanding || 0);
+      if (out <= 0) return;
+
+      const cid = String(inv.customerId);
+      if (!custMap[cid]) {
+        custMap[cid] = {
+          customerId: inv.customerId,
+          customerName: tAging("KH #") + inv.customerId,
+          current: 0, b30: 0, b60: 0, b90: 0, total: 0
+        };
+      }
+
+      const due = new Date(inv.dueDate);
+      due.setHours(0, 0, 0, 0);
+      const diffDays = isNaN(due) ? 0 : Math.floor((today - due) / (1000 * 60 * 60 * 24));
+
+      if (diffDays <= 0) {
+        custMap[cid].current += out;
+        gCurrent += out;
+      } else if (diffDays <= 30) {
+        custMap[cid].b30 += out;
+        g30 += out;
+      } else if (diffDays <= 60) {
+        custMap[cid].b60 += out;
+        g60 += out;
+      } else {
+        custMap[cid].b90 += out;
+        g90 += out;
+      }
+      custMap[cid].total += out;
+    });
+
+    const gTotal = gCurrent + g30 + g60 + g90;
+    const denom = gTotal || 1;
+
+    document.getElementById("sumTotal").innerText = shortMoney(gTotal);
+    document.getElementById("sumCurrent").innerText = shortMoney(gCurrent);
+    document.getElementById("sum30").innerText = shortMoney(g30);
+    document.getElementById("sum60").innerText = shortMoney(g60);
+    document.getElementById("sum90").innerText = shortMoney(g90);
+
+    document.getElementById("pctCurrent").innerText = Math.round((gCurrent / denom) * 100) + "%";
+    document.getElementById("pct30").innerText = Math.round((g30 / denom) * 100) + "%";
+    document.getElementById("pct60").innerText = Math.round((g60 / denom) * 100) + "%";
+    document.getElementById("pct90").innerText = Math.round((g90 / denom) * 100) + "%";
+
+    renderChart(gCurrent, g30, g60, g90);
+
+    agingRows = Object.values(custMap)
+      .filter(r => r.total > 0)
+      .sort((a, b) => b.total - a.total);
+
+    applyFilters();
+    applyAgingPageLanguage();
   } catch (err) {
     console.error(err);
-    document.getElementById("collectionBody").innerHTML =
-      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">${tCol("Không thể tải lịch sử thu tiền.")}</td></tr>`;
-    applyCollectionPageLanguage();
+    document.getElementById("agingBody").innerHTML =
+      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">${tAging("Không thể tải báo cáo tuổi nợ.")}</td></tr>`;
+    applyAgingPageLanguage();
   }
 }
 
-function populateCustomerSelect(){
-  const sel = document.getElementById("payCustomerId");
-  const prevVal = sel.value;
-  sel.innerHTML = `<option value="">${tCol("-- Chọn khách hàng --")}</option>`;
-  const balLabel = tCol("Dư nợ:");
-  allCustomers.forEach(c => {
-    sel.innerHTML += `<option value="${c.customerId}">${c.customerName} (${balLabel} ${shortMoney(c.currentBalance)})</option>`;
+function renderChart(c0, c30, c60, c90){
+  const ctx = document.getElementById("agingBarChart").getContext("2d");
+  if (chartInstance) chartInstance.destroy();
+
+  chartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: [
+        tAging("Chưa đến hạn"),
+        tAging("1 - 30 ngày"),
+        tAging("31 - 60 ngày"),
+        tAging("Trên 60 ngày")
+      ],
+      datasets: [{
+        label: tAging("Dư nợ (VNĐ)"),
+        data: [c0, c30, c60, c90],
+        backgroundColor: ["#10b981", "#eab308", "#f97316", "#ef4444"],
+        borderRadius: 8,
+        barThickness: 44
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => " " + money(ctx.raw) + (getLang() === "vi" ? " đ" : " VND")
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { callback: (val) => shortMoney(val) },
+          grid: { color: "#f3f4f6" }
+        },
+        x: { grid: { display: false } }
+      }
+    }
   });
-  if (prevVal) {
-    sel.value = prevVal;
-    onCustomerChange();
-  } else {
-    onCustomerChange();
-  }
 }
 
-function onCustomerChange(){
-  const custId = document.getElementById("payCustomerId").value;
-  const invSel = document.getElementById("payInvoiceId");
-  invSel.innerHTML = `<option value="">${tCol("-- Thanh toán chung / Trừ dư nợ khách hàng --")}</option>`;
-
-  if (!custId) return;
-
-  const dueLabel = tCol("Còn nợ:");
-  const unitLabel = getLang() === "vi" ? "đ" : "VND";
-  const custInvs = allInvoices.filter(
-    i => String(i.customerId) === String(custId) && Number(i.outstanding || 0) > 0
-  );
-  custInvs.forEach(i => {
-    invSel.innerHTML += `<option value="${i.invoiceId}" data-out="${i.outstanding}">${i.invoiceNo} — ${dueLabel} ${money(i.outstanding)} ${unitLabel}</option>`;
-  });
-}
-
-function onInvoiceChange(){
-  const invSel = document.getElementById("payInvoiceId");
-  const opt = invSel.options[invSel.selectedIndex];
-  const out = opt ? opt.getAttribute("data-out") : "";
-  if (out) {
-    document.getElementById("payAmount").value = Number(out);
-  }
-}
-
-function updateKPIs(cols){
-  const totalAmt = cols.reduce((sum, c) => sum + Number(c.amount || 0), 0);
-  const bankAmt = cols
-    .filter(c => String(c.paymentMethod || "").toLowerCase().includes("chuyển khoản") || String(c.paymentMethod || "").toLowerCase().includes("bank"))
-    .reduce((sum, c) => sum + Number(c.amount || 0), 0);
-  const cashAmt = Math.max(0, totalAmt - bankAmt);
-  const bankPct = totalAmt > 0 ? Math.round((bankAmt / totalAmt) * 100) : 0;
-
-  document.getElementById("totalCollected").innerText = shortMoney(totalAmt);
-  document.getElementById("receiptCount").innerText = cols.length;
-  document.getElementById("bankTotal").innerText = shortMoney(bankAmt);
-  document.getElementById("bankPctSub").innerText = `${bankPct}% ${tCol("tổng tiền thu")}`;
-  document.getElementById("cashTotal").innerText = shortMoney(cashAmt);
-}
-
-function setMethodFilter(methodKey, btnEl){
-  currentMethodFilter = methodKey;
+function setBucketFilter(bucketKey, btnEl){
+  currentBucketFilter = bucketKey;
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active-filter"));
   btnEl.classList.add("active-filter");
   applyFilters();
@@ -1201,118 +935,88 @@ function setMethodFilter(methodKey, btnEl){
 function applyFilters(){
   const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
 
-  const custMap = {};
-  allCustomers.forEach(c => { custMap[String(c.customerId)] = c.customerName; });
+  const filtered = agingRows.filter(r => {
+    const matchText = !keyword || String(r.customerName || "").toLowerCase().includes(keyword);
+    const overdueVal = r.b30 + r.b60 + r.b90;
+    const matchBucket =
+      currentBucketFilter === "all" ||
+      (currentBucketFilter === "overdue" && overdueVal > 0) ||
+      (currentBucketFilter === "over60" && r.b90 > 0);
 
-  const invMap = {};
-  allInvoices.forEach(i => { invMap[String(i.invoiceId)] = i.invoiceNo; });
-
-  const filtered = allCollections.filter(c => {
-    const rc = String(c.receiptNo || "").toLowerCase();
-    const custName = String(custMap[String(c.customerId)] || c.customerId || "").toLowerCase();
-    const invNo = String(invMap[String(c.invoiceId)] || c.invoiceId || "").toLowerCase();
-
-    const matchText = !keyword || rc.includes(keyword) || custName.includes(keyword) || invNo.includes(keyword);
-
-    const mRaw = String(c.paymentMethod || "").toLowerCase();
-    const isBank = mRaw.includes("chuyển khoản") || mRaw.includes("bank");
-    const matchMethod =
-      currentMethodFilter === "all" ||
-      (currentMethodFilter === "bank" && isBank) ||
-      (currentMethodFilter === "cash" && !isBank);
-
-    return matchText && matchMethod;
+    return matchText && matchBucket;
   });
 
-  renderTable(filtered, custMap, invMap);
+  renderTable(filtered);
 }
 
-function renderTable(list, custMap, invMap){
-  const tbody = document.getElementById("collectionBody");
+function renderTable(list){
+  const tbody = document.getElementById("agingBody");
   tbody.innerHTML = "";
 
+  let t0 = 0, t30 = 0, t60 = 0, t90 = 0, tAll = 0;
+
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tCol("Không có phiếu thu phù hợp.")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tAging("Không có dữ liệu phù hợp.")}</td></tr>`;
+  } else {
+    list.forEach(r => {
+      t0 += r.current;
+      t30 += r.b30;
+      t60 += r.b60;
+      t90 += r.b90;
+      tAll += r.total;
+
+      tbody.innerHTML += `
+        <tr>
+          <td>
+            <a href="customer-detail.html?id=${r.customerId}" class="cust-link">
+              ${r.customerName}
+            </a>
+          </td>
+          <td style="color:#16a34a;">${r.current ? money(r.current) : "-"}</td>
+          <td>${r.b30 ? money(r.b30) : "-"}</td>
+          <td style="color:#ea580c;font-weight:${r.b60 ? "600" : "400"};">${r.b60 ? money(r.b60) : "-"}</td>
+          <td class="${r.b90 ? "danger-val" : ""}">${r.b90 ? money(r.b90) : "-"}</td>
+          <td style="font-weight:700;">${money(r.total)}</td>
+        </tr>`;
+    });
+  }
+
+  document.getElementById("footCurrent").innerText = money(t0);
+  document.getElementById("foot30").innerText = money(t30);
+  document.getElementById("foot60").innerText = money(t60);
+  document.getElementById("foot90").innerText = money(t90);
+  document.getElementById("footTotal").innerText = money(tAll);
+}
+
+function exportAgingCSV(){
+  if (!agingRows.length) {
+    alert(tAging("Không có dữ liệu để xuất."));
     return;
   }
 
-  const lang = getLang();
-  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
-  const dateLocale = localeMap[lang] || "vi-VN";
-  const generalLabel = tCol("Chung");
+  const headers = [
+    tAging("Khách hàng"),
+    tAging("Chưa đến hạn"),
+    tAging("1 - 30 ngày"),
+    tAging("31 - 60 ngày"),
+    tAging("Trên 60 ngày"),
+    tAging("Tổng dư nợ")
+  ];
+  const lines = [headers.join(",")];
 
-  list.slice().reverse().forEach(c => {
-    const custName = custMap[String(c.customerId)] || c.customerId || "-";
-    const invNo = invMap[String(c.invoiceId)] || c.invoiceId || generalLabel;
-    const mRaw = String(c.paymentMethod || "Chuyển khoản");
-    const isBank = mRaw.toLowerCase().includes("chuyển khoản") || mRaw.toLowerCase().includes("bank");
-    const isCash = mRaw.toLowerCase().includes("tiền mặt") || mRaw.toLowerCase().includes("cash");
-    const badgeClass = isBank ? "bank-badge" : (isCash ? "cash-badge" : "other-badge");
-    const displayMethod = translateMethodLabel(mRaw);
-
-    tbody.innerHTML += `
-      <tr>
-        <td class="receipt-no">${c.receiptNo || "-"}</td>
-        <td>
-          <a href="customer-detail.html?id=${c.customerId}" style="color:#111827;font-weight:600;text-decoration:none;">
-            ${custName}
-          </a>
-        </td>
-        <td>${invNo}</td>
-        <td>${c.paymentDate ? new Date(c.paymentDate).toLocaleDateString(dateLocale) : "-"}</td>
-        <td class="amount-val">${money(c.amount)}</td>
-        <td><span class="badge ${badgeClass}">${displayMethod}</span></td>
-      </tr>`;
+  agingRows.forEach(r => {
+    const safeName = `"${String(r.customerName || "").replace(/"/g, '""')}"`;
+    lines.push([safeName, r.current, r.b30, r.b60, r.b90, r.total].join(","));
   });
+
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `AR-Smart_Aging_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
-
-function openPayModal(){
-  document.getElementById("payDate").value = new Date().toISOString().slice(0, 10);
-  document.getElementById("payModal").classList.add("open");
-  applyCollectionPageLanguage();
-}
-
-function closePayModal(){
-  document.getElementById("payModal").classList.remove("open");
-}
-
-document.getElementById("addCollectionForm").addEventListener("submit", async function(e){
-  e.preventDefault();
-  const btn = document.getElementById("savePayBtn");
-  btn.disabled = true;
-  btn.innerText = tCol("Đang lưu...");
-
-  const payload = {
-    receiptNo: document.getElementById("payReceiptNo").value.trim(),
-    customerId: document.getElementById("payCustomerId").value,
-    invoiceId: document.getElementById("payInvoiceId").value,
-    paymentDate: document.getElementById("payDate").value,
-    amount: Number(document.getElementById("payAmount").value || 0),
-    paymentMethod: document.getElementById("payMethod").value
-  };
-
-  try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "addCollection", data: payload })
-    });
-    const result = await res.json();
-
-    if (result.success) {
-      this.reset();
-      closePayModal();
-      await loadCollections();
-    } else {
-      alert(tCol("Không thể lưu phiếu thu: ") + (result.error || "Unknown error"));
-    }
-  } catch (err) {
-    alert(tCol("Lỗi kết nối: ") + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.innerText = tCol("Lưu phiếu thu");
-  }
-});
 
 document.addEventListener("DOMContentLoaded", function () {
   const btn = document.getElementById("otherMenuBtn");
@@ -1334,18 +1038,18 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "globalLangSelect") {
       localStorage.setItem("arsmart_lang", e.target.value);
-      setTimeout(refreshCollectionsView, 0);
+      setTimeout(refreshAgingView, 0);
     }
   });
 
   window.addEventListener("storage", function (e) {
     if (!e.key || e.key === "arsmart_lang") {
-      refreshCollectionsView();
+      refreshAgingView();
     }
   });
 
-  applyCollectionPageLanguage();
-  loadCollections();
+  applyAgingPageLanguage();
+  loadAgingReport();
 });
 </script>
 
