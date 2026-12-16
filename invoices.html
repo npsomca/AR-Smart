@@ -527,12 +527,18 @@ function formatMoney(v) {
   return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
 }
 
+function money(v) {
+  if (window.formatARMoney) {
+    return window.formatARMoney(v);
+  }
+  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+}
+
 function shortMoney(v) {
-  v = Number(v || 0);
-  const isVi = getLang() === "vi";
-  if (v >= 1000000000) return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
-  if (v >= 1000000) return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
-  return formatMoney(v);
+  if (window.formatARShortMoney) {
+    return window.formatARShortMoney(v, null, typeof getLang === "function" ? getLang() : null);
+  }
+  return money(v);
 }
 
 function formatDateLocale(val) {
