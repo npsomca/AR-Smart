@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>AR‑Smart | Hoạt động thu hồi</title>
+<title>AR‑Smart | Lịch sử thu tiền</title>
 
 <style>
 *{
@@ -38,18 +38,21 @@ body{
     text-decoration:none;
     font-size:26px;
     font-weight:700;
+    flex-shrink:0;
 }
 
 .nav-links{
     display:flex;
     align-items:center;
-    gap:28px;
+    gap:24px;
+    flex-wrap:wrap;
 }
 
 .nav-links a{
     color:white;
     text-decoration:none;
     font-weight:600;
+    font-size:15px;
 }
 
 .nav-links a:hover{
@@ -71,6 +74,7 @@ body{
     font: inherit;
     color: #ffffff;
     font-weight: 600;
+    font-size:15px;
     cursor: pointer;
     padding: 8px 0;
     -webkit-tap-highlight-color: transparent;
@@ -173,7 +177,7 @@ body{
 
 .kpi{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
     gap:20px;
     margin-bottom:25px;
 }
@@ -186,6 +190,11 @@ body{
     display:flex;
     justify-content:space-between;
     align-items:flex-start;
+    transition:transform 0.2s ease;
+}
+
+.card:hover{
+    transform:translateY(-3px);
 }
 
 .card h3{
@@ -214,19 +223,20 @@ body{
     align-items:center;
     justify-content:center;
     font-size:22px;
+    flex-shrink:0;
 }
 
-.total{ border-left:6px solid #2563eb; }
-.total .kpi-icon{ background:#dbeafe; }
+.total{ border-left:6px solid #10b981; }
+.total .kpi-icon{ background:#dcfce7; }
 
-.call{ border-left:6px solid #10b981; }
-.call .kpi-icon{ background:#dcfce7; }
+.count{ border-left:6px solid #2563eb; }
+.count .kpi-icon{ background:#dbeafe; }
 
-.email{ border-left:6px solid #8b5cf6; }
-.email .kpi-icon{ background:#f3e8ff; }
+.transfer{ border-left:6px solid #8b5cf6; }
+.transfer .kpi-icon{ background:#f3e8ff; }
 
-.promise{ border-left:6px solid #f59e0b; }
-.promise .kpi-icon{ background:#fef3c7; }
+.cash{ border-left:6px solid #f59e0b; }
+.cash .kpi-icon{ background:#fef3c7; }
 
 /* =======================
    TOOLBAR
@@ -324,11 +334,20 @@ td{
     padding:14px;
     border-top:1px solid #f3f4f6;
     font-size:14px;
-    vertical-align:middle;
 }
 
 tr:hover{
     background:#f9fafb;
+}
+
+.receipt-no{
+    font-weight:700;
+    color:#2563eb;
+}
+
+.amount-val{
+    font-weight:700;
+    color:#16a34a;
 }
 
 .badge{
@@ -340,28 +359,23 @@ tr:hover{
     white-space:nowrap;
 }
 
-.call-badge{
-    background:#dcfce7;
-    color:#166534;
-}
-
-.email-badge{
+.bank-badge{
     background:#ede9fe;
     color:#6d28d9;
 }
 
-.promise-badge{
+.cash-badge{
     background:#fef3c7;
     color:#92400e;
 }
 
-.visit-badge{
-    background:#dbeafe;
-    color:#1d4ed8;
+.other-badge{
+    background:#e0f2fe;
+    color:#0369a1;
 }
 
 /* =======================
-   MODAL GHI NHẬN HOẠT ĐỘNG
+   MODAL GHI NHẬN THU TIỀN
 ======================== */
 .modal-overlay{
     display:none;
@@ -425,13 +439,12 @@ tr:hover{
     margin-bottom:4px;
 }
 
-.modal-form input, .modal-form select, .modal-form textarea{
+.modal-form input, .modal-form select{
     width:100%;
     padding:10px 12px;
     border:1px solid #d1d5db;
     border-radius:10px;
     font-size:14px;
-    font-family:inherit;
 }
 
 .modal-actions{
@@ -452,7 +465,7 @@ tr:hover{
 }
 
 .btn-save{
-    background:#2563eb;
+    background:#10b981;
     color:white;
     border:none;
     padding:10px 20px;
@@ -522,13 +535,13 @@ tr:hover{
     <a href="dashboard.html">📊 Tổng quan</a>
     <a href="customers.html">👥 Khách hàng</a>
     <a href="invoices.html">📄 Hóa đơn</a>
-    <a href="collections.html">💰 Thu tiền</a>
+    <a href="collections.html" class="active">💰 Thu tiền</a>
 
     <div class="dropdown">
       <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
       <div class="dropdown-menu" id="otherMenu">
         <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-        <a href="collectionactivities.html" class="active">📞 Hoạt động thu hồi</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
         <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
         <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
       </div>
@@ -541,10 +554,10 @@ tr:hover{
 <div class="header">
   <div class="header-inner">
     <div>
-      <h1>📞 Hoạt động thu hồi</h1>
-      <p>Nhật ký cuộc gọi, email nhắc nợ, gặp gỡ khách hàng và cam kết thanh toán</p>
+      <h1>💰 Lịch sử thu tiền</h1>
+      <p>Theo dõi các khoản thanh toán, phiếu thu và tự động trừ dư nợ công nợ</p>
     </div>
-    <button type="button" class="add-btn" onclick="openActivityModal()">+ Ghi nhận hoạt động</button>
+    <button type="button" class="add-btn" onclick="openPayModal()">+ <span id="addPayBtnLabel">Ghi nhận thu tiền</span></button>
   </div>
 </div>
 
@@ -553,51 +566,49 @@ tr:hover{
 <div class="kpi">
   <div class="card total">
     <div>
-      <h3>Tổng hoạt động</h3>
-      <div class="value" id="totalActivities">0</div>
-      <div class="sub-text">Đã ghi nhận trong hệ thống</div>
+      <h3>Tổng tiền đã thu</h3>
+      <div class="value" id="totalCollected">0</div>
+      <div class="sub-text">Tổng giá trị các phiếu thu</div>
     </div>
-    <div class="kpi-icon">📋</div>
+    <div class="kpi-icon">💵</div>
   </div>
 
-  <div class="card call">
+  <div class="card count">
     <div>
-      <h3>Cuộc gọi nhắc nợ</h3>
-      <div class="value" id="callCount">0</div>
-      <div class="sub-text">Trao đổi trực tiếp qua điện thoại</div>
+      <h3>Số phiếu thu</h3>
+      <div class="value" id="receiptCount">0</div>
+      <div class="sub-text">Giao dịch ghi nhận</div>
     </div>
-    <div class="kpi-icon">📞</div>
+    <div class="kpi-icon">🧾</div>
   </div>
 
-  <div class="card email">
+  <div class="card transfer">
     <div>
-      <h3>Gửi Email</h3>
-      <div class="value" id="emailCount">0</div>
-      <div class="sub-text">Thông báo & đối chiếu công nợ</div>
+      <h3>Chuyển khoản</h3>
+      <div class="value" id="bankTotal">0</div>
+      <div class="sub-text" id="bankPctSub">0% tổng tiền thu</div>
     </div>
-    <div class="kpi-icon">📧</div>
+    <div class="kpi-icon">🏦</div>
   </div>
 
-  <div class="card promise">
+  <div class="card cash">
     <div>
-      <h3>Cam kết / Gặp mặt</h3>
-      <div class="value" id="promiseCount">0</div>
-      <div class="sub-text">Chốt lịch trả hoặc làm việc trực tiếp</div>
+      <h3>Tiền mặt / Khác</h3>
+      <div class="value" id="cashTotal">0</div>
+      <div class="sub-text">Thanh toán trực tiếp</div>
     </div>
-    <div class="kpi-icon">🤝</div>
+    <div class="kpi-icon">🪙</div>
   </div>
 </div>
 
 <div class="toolbar">
   <div class="search-box">
-    <input type="text" id="searchInput" placeholder="🔍 Tìm theo khách hàng, kết quả trao đổi hoặc người phụ trách..." oninput="applyFilters()">
+    <input type="text" id="searchInput" placeholder="🔍 Tìm theo số phiếu thu, khách hàng hoặc hóa đơn..." oninput="applyFilters()">
   </div>
   <div class="filter-group">
-    <button type="button" class="filter-btn active-filter" data-type="all" onclick="setTypeFilter('all', this)">Tất cả</button>
-    <button type="button" class="filter-btn" data-type="call" onclick="setTypeFilter('call', this)">Cuộc gọi</button>
-    <button type="button" class="filter-btn" data-type="email" onclick="setTypeFilter('email', this)">Email</button>
-    <button type="button" class="filter-btn" data-type="promise" onclick="setTypeFilter('promise', this)">Cam kết</button>
-    <button type="button" class="filter-btn" data-type="visit" onclick="setTypeFilter('visit', this)">Gặp mặt</button>
+    <button type="button" class="filter-btn active-filter" data-method="all" onclick="setMethodFilter('all', this)">Tất cả</button>
+    <button type="button" class="filter-btn" data-method="bank" onclick="setMethodFilter('bank', this)">Chuyển khoản</button>
+    <button type="button" class="filter-btn" data-method="cash" onclick="setMethodFilter('cash', this)">Tiền mặt</button>
   </div>
 </div>
 
@@ -606,15 +617,16 @@ tr:hover{
     <table>
       <thead>
         <tr>
-          <th>Ngày</th>
+          <th>Số phiếu thu</th>
           <th>Khách hàng</th>
+          <th>Hóa đơn</th>
+          <th>Ngày thu</th>
+          <th>Số tiền thu</th>
           <th>Hình thức</th>
-          <th>Kết quả</th>
-          <th>Người phụ trách</th>
         </tr>
       </thead>
-      <tbody id="activityBody">
-        <tr><td colspan="5" style="text-align:center;color:#6b7280;">Đang tải dữ liệu...</td></tr>
+      <tbody id="collectionBody">
+        <tr><td colspan="6" style="text-align:center;color:#6b7280;">Đang tải dữ liệu...</td></tr>
       </tbody>
     </table>
   </div>
@@ -622,50 +634,57 @@ tr:hover{
 
 </div>
 
-<!-- MODAL GHI NHẬN HOẠT ĐỘNG -->
-<div class="modal-overlay" id="activityModal">
+<!-- MODAL GHI NHẬN THU TIỀN -->
+<div class="modal-overlay" id="payModal">
   <div class="modal-box">
     <div class="modal-header">
-      <h2>📞 Ghi nhận hoạt động thu hồi</h2>
-      <button type="button" class="close-modal" onclick="closeActivityModal()">✕</button>
+      <h2>💵 Ghi nhận phiếu thu tiền</h2>
+      <button type="button" class="close-modal" onclick="closePayModal()">✕</button>
     </div>
-    <form class="modal-form" id="addActivityForm">
+    <form class="modal-form" id="addCollectionForm">
       <div class="modal-row">
         <div>
-          <label>Ngày thực hiện *</label>
-          <input type="date" id="actDate" required>
+          <label>Số phiếu thu *</label>
+          <input type="text" id="payReceiptNo" placeholder="VD: PT2026001" required>
         </div>
         <div>
-          <label>Hình thức *</label>
-          <select id="actType">
-            <option value="call">📞 Cuộc gọi</option>
-            <option value="email">📧 Email</option>
-            <option value="promise">🤝 Cam kết thanh toán</option>
-            <option value="visit">🏢 Gặp trực tiếp</option>
-          </select>
+          <label>Ngày thu tiền *</label>
+          <input type="date" id="payDate" required>
         </div>
       </div>
 
       <div>
         <label>Khách hàng *</label>
-        <select id="actCustomer" required>
+        <select id="payCustomerId" onchange="onCustomerChange()" required>
           <option value="">-- Chọn khách hàng --</option>
         </select>
       </div>
 
       <div>
-        <label>Kết quả trao đổi *</label>
-        <textarea id="actResult" rows="3" placeholder="VD: Khách hứa thanh toán 50% hóa đơn vào ngày 25..." required></textarea>
+        <label>Hóa đơn thanh toán (tùy chọn)</label>
+        <select id="payInvoiceId" onchange="onInvoiceChange()">
+          <option value="">-- Thanh toán chung / Trừ dư nợ khách hàng --</option>
+        </select>
       </div>
 
-      <div>
-        <label>Người phụ trách *</label>
-        <input type="text" id="actOwner" placeholder="VD: Nguyễn Văn A" required>
+      <div class="modal-row">
+        <div>
+          <label>Số tiền thu (VNĐ) *</label>
+          <input type="number" id="payAmount" placeholder="VD: 150000000" min="1" required>
+        </div>
+        <div>
+          <label>Hình thức thanh toán *</label>
+          <select id="payMethod">
+            <option value="Chuyển khoản">Chuyển khoản</option>
+            <option value="Tiền mặt">Tiền mặt</option>
+            <option value="Séc">Séc</option>
+          </select>
+        </div>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn-cancel" onclick="closeActivityModal()">Hủy</button>
-        <button type="submit" class="btn-save" id="saveActBtn">Lưu hoạt động</button>
+        <button type="button" class="btn-cancel" onclick="closePayModal()">Hủy</button>
+        <button type="submit" class="btn-save" id="savePayBtn">Lưu phiếu thu</button>
       </div>
     </form>
   </div>
@@ -681,97 +700,97 @@ Powered by Google Sheets + Apps Script + Vercel
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
 
-const ACT_DICT = {
-  "AR‑Smart | Hoạt động thu hồi": {
-    en: "AR-Smart | Collection Activities",
-    fr: "AR-Smart | Activités de recouvrement",
-    zh: "AR-Smart | 催收活动",
-    ja: "AR-Smart | 回収活動",
-    ko: "AR-Smart | 채권 회수 활동"
+const COLLECTION_DICT = {
+  "AR‑Smart | Lịch sử thu tiền": {
+    en: "AR-Smart | Collection History",
+    fr: "AR-Smart | Historique des encaissements",
+    zh: "AR-Smart | 回款记录",
+    ja: "AR-Smart | 入金履歴",
+    ko: "AR-Smart | 수금 내역"
   },
-  "Hoạt động thu hồi": {
-    en: "Collection Activities",
-    fr: "Activités de recouvrement",
-    zh: "催收活动",
-    ja: "回収活動",
-    ko: "채권 회수 활동"
+  "Lịch sử thu tiền": {
+    en: "Collection History",
+    fr: "Historique des encaissements",
+    zh: "回款记录",
+    ja: "入金履歴",
+    ko: "수금 내역"
   },
-  "Nhật ký cuộc gọi, email nhắc nợ, gặp gỡ khách hàng và cam kết thanh toán": {
-    en: "Log of calls, payment reminders, customer meetings, and payment promises",
-    fr: "Journal des appels, relances e-mail, visites clients et promesses de paiement",
-    zh: "电话沟通、催款邮件、客户拜访及付款承诺记录",
-    ja: "架電・督促メール・顧客訪問・支払約束のログ",
-    ko: "전화 통화, 납부 독촉 이메일, 고객 미팅 및 지급 약속 기록"
+  "Theo dõi các khoản thanh toán, phiếu thu và tự động trừ dư nợ công nợ": {
+    en: "Track payments, receipts, and automatic AR balance deductions",
+    fr: "Suivez les paiements, reçus et déductions automatiques des créances",
+    zh: "跟踪付款、收据并自动冲减应收账款余额",
+    ja: "入金・領収書を追跡し、売掛残高を自動消込",
+    ko: "결제 내역과 영수증을 추적하고 미수 잔액을 자동 차감"
   },
-  "Ghi nhận hoạt động": {
-    en: "Log Activity",
-    fr: "Enregistrer activité",
-    zh: "记录活动",
-    ja: "活動を記録",
-    ko: "활동 기록"
+  "Ghi nhận thu tiền": {
+    en: "Record Payment",
+    fr: "Enregistrer un paiement",
+    zh: "登记收款",
+    ja: "入金を記録",
+    ko: "수금 등록"
   },
-  "Tổng hoạt động": {
-    en: "Total Activities",
-    fr: "Total activités",
-    zh: "活动总数",
-    ja: "活動総数",
-    ko: "총 활동 수"
+  "Tổng tiền đã thu": {
+    en: "Total Collected",
+    fr: "Total encaissé",
+    zh: "已收总额",
+    ja: "回収総額",
+    ko: "총 수금액"
   },
-  "Đã ghi nhận trong hệ thống": {
-    en: "Recorded in the system",
-    fr: "Enregistrées dans le système",
-    zh: "已记录在系统中",
-    ja: "システムに記録済み",
-    ko: "시스템에 기록됨"
+  "Tổng giá trị các phiếu thu": {
+    en: "Total value of all receipts",
+    fr: "Montant total de tous les reçus",
+    zh: "所有收据单据总金额",
+    ja: "全領収書の合計金額",
+    ko: "전체 영수증 총액"
   },
-  "Cuộc gọi nhắc nợ": {
-    en: "Reminder Calls",
-    fr: "Appels de relance",
-    zh: "催款电话",
-    ja: "督促架電",
-    ko: "독촉 전화"
+  "Số phiếu thu": {
+    en: "Receipt No.",
+    fr: "N° reçu",
+    zh: "收据编号",
+    ja: "領収書番号",
+    ko: "영수증 번호"
   },
-  "Trao đổi trực tiếp qua điện thoại": {
-    en: "Direct follow-up by phone",
-    fr: "Échanges directs par téléphone",
-    zh: "通过电话直接沟通",
-    ja: "電話での直接連絡",
-    ko: "전화를 통한 직접 소통"
+  "Giao dịch ghi nhận": {
+    en: "Recorded transactions",
+    fr: "Transactions enregistrées",
+    zh: "已记录交易",
+    ja: "記録済み取引",
+    ko: "기록된 거래"
   },
-  "Gửi Email": {
-    en: "Emails Sent",
-    fr: "E-mails envoyés",
-    zh: "发送邮件",
-    ja: "メール送信",
-    ko: "이메일 발송"
+  "Chuyển khoản": {
+    en: "Bank Transfer",
+    fr: "Virement bancaire",
+    zh: "银行转账",
+    ja: "銀行振込",
+    ko: "계좌이체"
   },
-  "Thông báo & đối chiếu công nợ": {
-    en: "Notices & balance reconciliation",
-    fr: "Notifications et rapprochement des soldes",
-    zh: "通知与对账",
-    ja: "通知および残高照合",
-    ko: "안내 및 잔액 대사"
+  "tổng tiền thu": {
+    en: "of total collected",
+    fr: "du total encaissé",
+    zh: "占已收总额",
+    ja: "回収総額比",
+    ko: "총 수금액 중"
   },
-  "Cam kết / Gặp mặt": {
-    en: "Promises / Meetings",
-    fr: "Promesses / Rencontres",
-    zh: "承诺 / 拜访",
-    ja: "約束 / 面談",
-    ko: "약속 / 방문 미팅"
+  "Tiền mặt / Khác": {
+    en: "Cash / Other",
+    fr: "Espèces / Autre",
+    zh: "现金 / 其他",
+    ja: "現金 / その他",
+    ko: "현금 / 기타"
   },
-  "Chốt lịch trả hoặc làm việc trực tiếp": {
-    en: "Payment schedule or on-site meeting",
-    fr: "Calendrier de paiement ou visite sur site",
-    zh: "确认还款计划或现场沟通",
-    ja: "支払予定の確定または直接面談",
-    ko: "상환 일정 확정 또는 현장 미팅"
+  "Thanh toán trực tiếp": {
+    en: "Direct payment",
+    fr: "Paiement direct",
+    zh: "直接支付",
+    ja: "直接支払い",
+    ko: "직접 결제"
   },
-  "🔍 Tìm theo khách hàng, kết quả trao đổi hoặc người phụ trách...": {
-    en: "🔍 Search by customer, outcome, or owner...",
-    fr: "🔍 Rechercher par client, résultat ou responsable...",
-    zh: "🔍 按客户、沟通结果或负责人搜索...",
-    ja: "🔍 顧客・結果・担当者で検索...",
-    ko: "🔍 고객사, 논의 결과 또는 담당자 검색..."
+  "🔍 Tìm theo số phiếu thu, khách hàng hoặc hóa đơn...": {
+    en: "🔍 Search by receipt no., customer, or invoice...",
+    fr: "🔍 Rechercher par N° reçu, client ou facture...",
+    zh: "🔍 按收据号、客户或发票搜索...",
+    ja: "🔍 領収書番号・顧客・請求書で検索...",
+    ko: "🔍 영수증 번호, 고객사 또는 청구서로 검색..."
   },
   "Tất cả": {
     en: "All",
@@ -780,68 +799,54 @@ const ACT_DICT = {
     ja: "すべて",
     ko: "전체"
   },
-  "Cuộc gọi": {
-    en: "Calls",
-    fr: "Appels",
-    zh: "电话",
-    ja: "架電",
-    ko: "전화"
+  "Tiền mặt": {
+    en: "Cash",
+    fr: "Espèces",
+    zh: "现金",
+    ja: "現金",
+    ko: "현금"
   },
-  "Email": {
-    en: "Email",
-    fr: "E-mail",
-    zh: "邮件",
-    ja: "メール",
-    ko: "이메일"
-  },
-  "Cam kết": {
-    en: "Promises",
-    fr: "Promesses",
-    zh: "承诺",
-    ja: "約束",
-    ko: "약속"
-  },
-  "Gặp mặt": {
-    en: "Meetings",
-    fr: "Rencontres",
-    zh: "拜访",
-    ja: "面談",
-    ko: "미팅"
-  },
-  "Ngày": {
-    en: "Date",
-    fr: "Date",
-    zh: "日期",
-    ja: "日付",
-    ko: "날짜"
+  "Séc": {
+    en: "Check",
+    fr: "Chèque",
+    zh: "支票",
+    ja: "小切手",
+    ko: "수표"
   },
   "Khách hàng": {
     en: "Customer",
     fr: "Client",
-    zh: "客户",
-    ja: "顧客",
+    zh: "客户名称",
+    ja: "顧客名",
     ko: "고객사"
   },
+  "Hóa đơn": {
+    en: "Invoice",
+    fr: "Facture",
+    zh: "发票",
+    ja: "請求書",
+    ko: "청구서"
+  },
+  "Ngày thu": {
+    en: "Payment Date",
+    fr: "Date d'encaissement",
+    zh: "收款日期",
+    ja: "入金日",
+    ko: "수금일"
+  },
+  "Số tiền thu": {
+    en: "Amount Collected",
+    fr: "Montant encaissé",
+    zh: "收款金额",
+    ja: "入金額",
+    ko: "수금액"
+  },
   "Hình thức": {
-    en: "Channel",
-    fr: "Type",
-    zh: "方式",
-    ja: "手段",
-    ko: "유형"
-  },
-  "Kết quả": {
-    en: "Outcome",
-    fr: "Résultat",
-    zh: "结果",
-    ja: "結果",
-    ko: "결과"
-  },
-  "Người phụ trách": {
-    en: "Owner",
-    fr: "Responsable",
-    zh: "负责人",
-    ja: "担当者",
-    ko: "담당자"
+    en: "Method",
+    fr: "Mode",
+    zh: "付款方式",
+    ja: "支払方法",
+    ko: "결제 수단"
   },
   "Đang tải dữ liệu...": {
     en: "Loading data...",
@@ -850,68 +855,54 @@ const ACT_DICT = {
     ja: "データを読み込んでいます...",
     ko: "데이터를 불러오는 중..."
   },
-  "Không thể tải danh sách hoạt động.": {
-    en: "Failed to load collection activities.",
-    fr: "Impossible de charger les activités de recouvrement.",
-    zh: "无法加载催收活动列表。",
-    ja: "回収活動リストを読み込めませんでした。",
-    ko: "회수 활동 목록을 불러올 수 없습니다."
+  "Không có phiếu thu phù hợp.": {
+    en: "No matching receipts found.",
+    fr: "Aucun reçu correspondant.",
+    zh: "未找到匹配的收据。",
+    ja: "該当する入金記録が見つかりません。",
+    ko: "일치하는 수금 내역이 없습니다."
   },
-  "Không có hoạt động phù hợp.": {
-    en: "No matching activities found.",
-    fr: "Aucune activité correspondante.",
-    zh: "未找到匹配的催收活动。",
-    ja: "該当する活動がありません。",
-    ko: "일치하는 활동이 없습니다."
+  "Không thể tải lịch sử thu tiền.": {
+    en: "Unable to load collection history.",
+    fr: "Impossible de charger l'historique des encaissements.",
+    zh: "无法加载回款记录。",
+    ja: "入金履歴を読み込めませんでした。",
+    ko: "수금 내역을 불러올 수 없습니다."
   },
-  "Ghi nhận hoạt động thu hồi": {
-    en: "Log Collection Activity",
-    fr: "Enregistrer une activité de recouvrement",
-    zh: "记录催收活动",
-    ja: "回収活動の記録",
-    ko: "회수 활동 기록"
+  "Chung": {
+    en: "General",
+    fr: "Général",
+    zh: "一般",
+    ja: "一般",
+    ko: "일반"
   },
-  "Ngày thực hiện *": {
-    en: "Activity Date *",
-    fr: "Date d'activité *",
-    zh: "执行日期 *",
-    ja: "実施日 *",
-    ko: "실행일 *"
+  "Ghi nhận phiếu thu tiền": {
+    en: "Record Payment Receipt",
+    fr: "Enregistrer un reçu de paiement",
+    zh: "登记收款单据",
+    ja: "入金領収書を記録",
+    ko: "입금 영수증 등록"
   },
-  "Hình thức *": {
-    en: "Channel *",
-    fr: "Type *",
-    zh: "沟通方式 *",
-    ja: "手段 *",
-    ko: "유형 *"
+  "Số phiếu thu *": {
+    en: "Receipt No. *",
+    fr: "N° reçu *",
+    zh: "收据编号 *",
+    ja: "領収書番号 *",
+    ko: "영수증 번호 *"
   },
-  "📞 Cuộc gọi": {
-    en: "📞 Phone Call",
-    fr: "📞 Appel téléphonique",
-    zh: "📞 电话沟通",
-    ja: "📞 架電",
-    ko: "📞 전화"
+  "VD: PT2026001": {
+    en: "e.g., PT2026001",
+    fr: "Ex. : PT2026001",
+    zh: "例如：PT2026001",
+    ja: "例：PT2026001",
+    ko: "예: PT2026001"
   },
-  "📧 Email": {
-    en: "📧 Email",
-    fr: "📧 E-mail",
-    zh: "📧 电子邮件",
-    ja: "📧 メール",
-    ko: "📧 이메일"
-  },
-  "🤝 Cam kết thanh toán": {
-    en: "🤝 Promise to Pay",
-    fr: "🤝 Promesse de paiement",
-    zh: "🤝 付款承诺",
-    ja: "🤝 支払約束",
-    ko: "🤝 지급 약속"
-  },
-  "🏢 Gặp trực tiếp": {
-    en: "🏢 In-Person Meeting",
-    fr: "🏢 Visite sur place",
-    zh: "🏢 现场拜访",
-    ja: "🏢 直接面談",
-    ko: "🏢 방문 미팅"
+  "Ngày thu tiền *": {
+    en: "Payment Date *",
+    fr: "Date de paiement *",
+    zh: "收款日期 *",
+    ja: "入金日 *",
+    ko: "수금일 *"
   },
   "Khách hàng *": {
     en: "Customer *",
@@ -927,33 +918,40 @@ const ACT_DICT = {
     ja: "-- 顧客を選択 --",
     ko: "-- 고객사 선택 --"
   },
-  "Kết quả trao đổi *": {
-    en: "Discussion Outcome *",
-    fr: "Résultat de l'échange *",
-    zh: "沟通结果 *",
-    ja: "交渉・連絡結果 *",
-    ko: "논의 결과 *"
+  "Hóa đơn thanh toán (tùy chọn)": {
+    en: "Invoice to pay (optional)",
+    fr: "Facture à régler (optionnel)",
+    zh: "对应发票（可选）",
+    ja: "対象請求書（任意）",
+    ko: "결제 청구서 (선택)"
   },
-  "VD: Khách hứa thanh toán 50% hóa đơn vào ngày 25...": {
-    en: "e.g., Customer promised to pay 50% of the invoice on the 25th...",
-    fr: "Ex. : Le client a promis de régler 50 % de la facture le 25...",
-    zh: "例如：客户承诺于25日支付50%的发票款项...",
-    ja: "例：25日に請求額の50％を支払う約束を得た...",
-    ko: "예: 25일에 청구 금액의 50%를 지급하기로 약속함..."
+  "-- Thanh toán chung / Trừ dư nợ khách hàng --": {
+    en: "-- General payment / Deduct customer balance --",
+    fr: "-- Paiement général / Déduire solde client --",
+    zh: "-- 一般收款 / 冲减客户余额 --",
+    ja: "-- 一括入金 / 顧客残高から相殺 --",
+    ko: "-- 일반 수금 / 고객 잔액 차감 --"
   },
-  "Người phụ trách *": {
-    en: "Assigned Owner *",
-    fr: "Responsable *",
-    zh: "负责人 *",
-    ja: "担当者 *",
-    ko: "담당자 *"
+  "Số tiền thu (VNĐ) *": {
+    en: "Amount Collected (VND) *",
+    fr: "Montant encaissé (VND) *",
+    zh: "收款金额 (VND) *",
+    ja: "入金額 (VND) *",
+    ko: "수금액 (VND) *"
   },
-  "VD: Nguyễn Văn A": {
-    en: "e.g., Nguyen Van A",
-    fr: "Ex. : Jean Dupont",
-    zh: "例如：张三",
-    ja: "例：山田太郎",
-    ko: "예: 홍길동"
+  "VD: 150000000": {
+    en: "e.g., 150000000",
+    fr: "Ex. : 150000000",
+    zh: "例如：150000000",
+    ja: "例：150000000",
+    ko: "예: 150000000"
+  },
+  "Hình thức thanh toán *": {
+    en: "Payment Method *",
+    fr: "Mode de paiement *",
+    zh: "付款方式 *",
+    ja: "支払方法 *",
+    ko: "결제 수단 *"
   },
   "Hủy": {
     en: "Cancel",
@@ -962,12 +960,12 @@ const ACT_DICT = {
     ja: "キャンセル",
     ko: "취소"
   },
-  "Lưu hoạt động": {
-    en: "Save Activity",
-    fr: "Enregistrer l'activité",
-    zh: "保存活动",
-    ja: "活動を保存",
-    ko: "활동 저장"
+  "Lưu phiếu thu": {
+    en: "Save Receipt",
+    fr: "Enregistrer le reçu",
+    zh: "保存收据",
+    ja: "領収書を保存",
+    ko: "영수증 저장"
   },
   "Đang lưu...": {
     en: "Saving...",
@@ -976,12 +974,12 @@ const ACT_DICT = {
     ja: "保存中...",
     ko: "저장 중..."
   },
-  "Không thể lưu hoạt động: ": {
-    en: "Failed to save activity: ",
-    fr: "Impossible d'enregistrer l'activité : ",
-    zh: "无法保存活动：",
-    ja: "活動を保存できませんでした：",
-    ko: "활동을 저장할 수 없습니다: "
+  "Không thể lưu phiếu thu: ": {
+    en: "Failed to save receipt: ",
+    fr: "Impossible d'enregistrer le reçu : ",
+    zh: "无法保存收据：",
+    ja: "領収書を保存できませんでした：",
+    ko: "영수증을 저장할 수 없습니다: "
   },
   "Lỗi kết nối: ": {
     en: "Connection error: ",
@@ -989,41 +987,20 @@ const ACT_DICT = {
     zh: "连接错误：",
     ja: "接続エラー：",
     ko: "연결 오류: "
-  }
-};
-
-const TYPE_META_I18N = {
-  call: {
-    vi: "📞 Cuộc gọi",
-    en: "📞 Call",
-    fr: "📞 Appel",
-    zh: "📞 电话",
-    ja: "📞 架電",
-    ko: "📞 전화"
   },
-  email: {
-    vi: "📧 Email",
-    en: "📧 Email",
-    fr: "📧 E-mail",
-    zh: "📧 邮件",
-    ja: "📧 メール",
-    ko: "📧 이메일"
+  "Dư nợ:": {
+    en: "Balance:",
+    fr: "Solde :",
+    zh: "余额：",
+    ja: "残高：",
+    ko: "잔액:"
   },
-  promise: {
-    vi: "🤝 Cam kết",
-    en: "🤝 Promise",
-    fr: "🤝 Promesse",
-    zh: "🤝 承诺",
-    ja: "🤝 約束",
-    ko: "🤝 약속"
-  },
-  visit: {
-    vi: "🏢 Gặp mặt",
-    en: "🏢 Meeting",
-    fr: "🏢 Rencontre",
-    zh: "🏢 拜访",
-    ja: "🏢 面談",
-    ko: "🏢 미팅"
+  "Còn nợ:": {
+    en: "Due:",
+    fr: "Reste :",
+    zh: "欠款：",
+    ja: "残高：",
+    ko: "미수:"
   }
 };
 
@@ -1032,24 +1009,54 @@ function getLang() {
   return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
 }
 
-function tAct(key) {
+function tCol(key) {
   const lang = getLang();
   if (lang === "vi") return key;
-  return (ACT_DICT[key] && ACT_DICT[key][lang]) ? ACT_DICT[key][lang] : key;
+  return (COLLECTION_DICT[key] && COLLECTION_DICT[key][lang]) ? COLLECTION_DICT[key][lang] : key;
 }
 
-function getTypeLabel(typeKey) {
+function translateMethodLabel(methodRaw) {
   const lang = getLang();
-  const map = TYPE_META_I18N[typeKey];
-  if (map) return map[lang] || map.vi;
-  return typeKey || (lang === "vi" ? "Khác" : "Other");
+  if (lang === "vi") return methodRaw;
+  const low = String(methodRaw || "").trim().toLowerCase();
+  if (low.includes("chuyển khoản") || low.includes("bank")) return tCol("Chuyển khoản");
+  if (low.includes("tiền mặt") || low.includes("cash")) return tCol("Tiền mặt");
+  if (low.includes("séc") || low.includes("check")) return tCol("Séc");
+  return methodRaw;
 }
 
-function applyActPageLanguage() {
-  const lang = getLang();
-  document.title = tAct("AR‑Smart | Hoạt động thu hồi");
+const API_URL =
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
 
-  const entries = Object.entries(ACT_DICT).sort((a, b) => b[0].length - a[0].length);
+let allCollections = [];
+let allCustomers = [];
+let allInvoices = [];
+let currentMethodFilter = "all";
+
+function money(v){
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
+}
+
+function shortMoney(v){
+  v = Number(v || 0);
+  const isVi = getLang() === "vi";
+  if(v >= 1000000000){
+    return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
+  }
+  if(v >= 1000000){
+    return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
+  }
+  return money(v);
+}
+
+function applyCollectionPageLanguage() {
+  const lang = getLang();
+  document.title = tCol("AR‑Smart | Lịch sử thu tiền");
+
+  const entries = Object.entries(COLLECTION_DICT).sort((a, b) => b[0].length - a[0].length);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
   let node;
   while ((node = walker.nextNode())) {
@@ -1057,11 +1064,11 @@ function applyActPageLanguage() {
     if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
 
     if (lang === "vi") {
-      if (node._actOrig !== undefined) node.nodeValue = node._actOrig;
+      if (node._colOrig !== undefined) node.nodeValue = node._colOrig;
       continue;
     }
 
-    const base = node._actOrig !== undefined ? node._actOrig : node.nodeValue;
+    const base = node._colOrig !== undefined ? node._colOrig : node.nodeValue;
     if (!base || !base.trim()) continue;
 
     let nextVal = base;
@@ -1070,23 +1077,24 @@ function applyActPageLanguage() {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
     }
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
 
     if (nextVal !== base) {
-      if (node._actOrig === undefined) node._actOrig = base;
+      if (node._colOrig === undefined) node._colOrig = base;
       node.nodeValue = nextVal;
     }
   }
 
-  // Dịch các option trong modal #actType
-  document.querySelectorAll("#actType option").forEach(opt => {
+  // Dịch các option trong modal #payMethod
+  document.querySelectorAll("#payMethod option").forEach(opt => {
     if (!opt.dataset.origText) opt.dataset.origText = opt.textContent;
-    opt.textContent = lang === "vi" ? opt.dataset.origText : tAct(opt.dataset.origText);
+    opt.textContent = lang === "vi" ? opt.dataset.origText : tCol(opt.dataset.origText);
   });
 
   document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
     if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
     const origPh = el.dataset.origPh;
-    el.setAttribute("placeholder", lang === "vi" ? origPh : tAct(origPh));
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tCol(origPh));
   });
 
   if (typeof applySystemLanguage === "function") {
@@ -1094,77 +1102,97 @@ function applyActPageLanguage() {
   }
 }
 
-function refreshActView() {
-  populateCustomerDropdown();
-  updateKPIs(allActivities);
+function refreshCollectionsView() {
+  populateCustomerSelect();
+  updateKPIs(allCollections);
   applyFilters();
-  applyActPageLanguage();
+  applyCollectionPageLanguage();
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-
-let allActivities = [];
-let allCustomers = [];
-let currentTypeFilter = "all";
-
-const typeMeta = {
-  call: { badgeClass: "call-badge" },
-  email: { badgeClass: "email-badge" },
-  promise: { badgeClass: "promise-badge" },
-  visit: { badgeClass: "visit-badge" }
-};
-
-async function loadActivities(){
+async function loadCollections(){
   try {
-    const [actRes, custRes] = await Promise.all([
-      fetch(API_URL + "?action=activities"),
-      fetch(API_URL + "?action=customers")
+    const [colRes, custRes, invRes] = await Promise.all([
+      fetch(API_URL + "?action=collections"),
+      fetch(API_URL + "?action=customers"),
+      fetch(API_URL + "?action=invoices")
     ]);
 
-    const rawActs = await actRes.json();
+    const rawCols = await colRes.json();
     const rawCusts = await custRes.json();
+    const rawInvs = await invRes.json();
 
-    allActivities = Array.isArray(rawActs) ? rawActs : [];
+    allCollections = Array.isArray(rawCols) ? rawCols : [];
     allCustomers = Array.isArray(rawCusts) ? rawCusts : [];
+    allInvoices = Array.isArray(rawInvs) ? rawInvs : [];
 
-    populateCustomerDropdown();
-    updateKPIs(allActivities);
-    applyFilters();
-    applyActPageLanguage();
+    refreshCollectionsView();
   } catch (err) {
     console.error(err);
-    document.getElementById("activityBody").innerHTML =
-      `<tr><td colspan="5" style="text-align:center;color:#ef4444;">${tAct("Không thể tải danh sách hoạt động.")}</td></tr>`;
-    applyActPageLanguage();
+    document.getElementById("collectionBody").innerHTML =
+      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">${tCol("Không thể tải lịch sử thu tiền.")}</td></tr>`;
+    applyCollectionPageLanguage();
   }
 }
 
-function populateCustomerDropdown(){
-  const sel = document.getElementById("actCustomer");
+function populateCustomerSelect(){
+  const sel = document.getElementById("payCustomerId");
   const prevVal = sel.value;
-  sel.innerHTML = `<option value="">${tAct("-- Chọn khách hàng --")}</option>`;
+  sel.innerHTML = `<option value="">${tCol("-- Chọn khách hàng --")}</option>`;
+  const balLabel = tCol("Dư nợ:");
   allCustomers.forEach(c => {
-    sel.innerHTML += `<option value="${c.customerName}">${c.customerName}</option>`;
+    sel.innerHTML += `<option value="${c.customerId}">${c.customerName} (${balLabel} ${shortMoney(c.currentBalance)})</option>`;
   });
-  if (prevVal) sel.value = prevVal;
+  if (prevVal) {
+    sel.value = prevVal;
+    onCustomerChange();
+  } else {
+    onCustomerChange();
+  }
 }
 
-function updateKPIs(list){
-  const total = list.length;
-  const calls = list.filter(x => x.type === "call").length;
-  const emails = list.filter(x => x.type === "email").length;
-  const others = list.filter(x => x.type === "promise" || x.type === "visit").length;
+function onCustomerChange(){
+  const custId = document.getElementById("payCustomerId").value;
+  const invSel = document.getElementById("payInvoiceId");
+  invSel.innerHTML = `<option value="">${tCol("-- Thanh toán chung / Trừ dư nợ khách hàng --")}</option>`;
 
-  document.getElementById("totalActivities").innerText = total;
-  document.getElementById("callCount").innerText = calls;
-  document.getElementById("emailCount").innerText = emails;
-  document.getElementById("promiseCount").innerText = others;
+  if (!custId) return;
+
+  const dueLabel = tCol("Còn nợ:");
+  const unitLabel = getLang() === "vi" ? "đ" : "VND";
+  const custInvs = allInvoices.filter(
+    i => String(i.customerId) === String(custId) && Number(i.outstanding || 0) > 0
+  );
+  custInvs.forEach(i => {
+    invSel.innerHTML += `<option value="${i.invoiceId}" data-out="${i.outstanding}">${i.invoiceNo} — ${dueLabel} ${money(i.outstanding)} ${unitLabel}</option>`;
+  });
 }
 
-function setTypeFilter(typeKey, btnEl){
-  currentTypeFilter = typeKey;
+function onInvoiceChange(){
+  const invSel = document.getElementById("payInvoiceId");
+  const opt = invSel.options[invSel.selectedIndex];
+  const out = opt ? opt.getAttribute("data-out") : "";
+  if (out) {
+    document.getElementById("payAmount").value = Number(out);
+  }
+}
+
+function updateKPIs(cols){
+  const totalAmt = cols.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+  const bankAmt = cols
+    .filter(c => String(c.paymentMethod || "").toLowerCase().includes("chuyển khoản") || String(c.paymentMethod || "").toLowerCase().includes("bank"))
+    .reduce((sum, c) => sum + Number(c.amount || 0), 0);
+  const cashAmt = Math.max(0, totalAmt - bankAmt);
+  const bankPct = totalAmt > 0 ? Math.round((bankAmt / totalAmt) * 100) : 0;
+
+  document.getElementById("totalCollected").innerText = shortMoney(totalAmt);
+  document.getElementById("receiptCount").innerText = cols.length;
+  document.getElementById("bankTotal").innerText = shortMoney(bankAmt);
+  document.getElementById("bankPctSub").innerText = `${bankPct}% ${tCol("tổng tiền thu")}`;
+  document.getElementById("cashTotal").innerText = shortMoney(cashAmt);
+}
+
+function setMethodFilter(methodKey, btnEl){
+  currentMethodFilter = methodKey;
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active-filter"));
   btnEl.classList.add("active-filter");
   applyFilters();
@@ -1173,92 +1201,116 @@ function setTypeFilter(typeKey, btnEl){
 function applyFilters(){
   const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
 
-  const filtered = allActivities.filter(a => {
-    const cust = String(a.customer || "").toLowerCase();
-    const res = String(a.result || "").toLowerCase();
-    const owner = String(a.owner || "").toLowerCase();
-    const matchText = !keyword || cust.includes(keyword) || res.includes(keyword) || owner.includes(keyword);
-    const matchType = currentTypeFilter === "all" || a.type === currentTypeFilter;
-    return matchText && matchType;
+  const custMap = {};
+  allCustomers.forEach(c => { custMap[String(c.customerId)] = c.customerName; });
+
+  const invMap = {};
+  allInvoices.forEach(i => { invMap[String(i.invoiceId)] = i.invoiceNo; });
+
+  const filtered = allCollections.filter(c => {
+    const rc = String(c.receiptNo || "").toLowerCase();
+    const custName = String(custMap[String(c.customerId)] || c.customerId || "").toLowerCase();
+    const invNo = String(invMap[String(c.invoiceId)] || c.invoiceId || "").toLowerCase();
+
+    const matchText = !keyword || rc.includes(keyword) || custName.includes(keyword) || invNo.includes(keyword);
+
+    const mRaw = String(c.paymentMethod || "").toLowerCase();
+    const isBank = mRaw.includes("chuyển khoản") || mRaw.includes("bank");
+    const matchMethod =
+      currentMethodFilter === "all" ||
+      (currentMethodFilter === "bank" && isBank) ||
+      (currentMethodFilter === "cash" && !isBank);
+
+    return matchText && matchMethod;
   });
 
-  renderTable(filtered);
+  renderTable(filtered, custMap, invMap);
 }
 
-function renderTable(list){
-  const tbody = document.getElementById("activityBody");
+function renderTable(list, custMap, invMap){
+  const tbody = document.getElementById("collectionBody");
   tbody.innerHTML = "";
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#6b7280;">${tAct("Không có hoạt động phù hợp.")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tCol("Không có phiếu thu phù hợp.")}</td></tr>`;
     return;
   }
 
   const lang = getLang();
   const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
   const dateLocale = localeMap[lang] || "vi-VN";
+  const generalLabel = tCol("Chung");
 
-  list.slice().reverse().forEach(a => {
-    const meta = typeMeta[a.type] || { badgeClass: "visit-badge" };
-    const labelText = getTypeLabel(a.type);
+  list.slice().reverse().forEach(c => {
+    const custName = custMap[String(c.customerId)] || c.customerId || "-";
+    const invNo = invMap[String(c.invoiceId)] || c.invoiceId || generalLabel;
+    const mRaw = String(c.paymentMethod || "Chuyển khoản");
+    const isBank = mRaw.toLowerCase().includes("chuyển khoản") || mRaw.toLowerCase().includes("bank");
+    const isCash = mRaw.toLowerCase().includes("tiền mặt") || mRaw.toLowerCase().includes("cash");
+    const badgeClass = isBank ? "bank-badge" : (isCash ? "cash-badge" : "other-badge");
+    const displayMethod = translateMethodLabel(mRaw);
+
     tbody.innerHTML += `
       <tr>
-        <td>${a.date ? new Date(a.date).toLocaleDateString(dateLocale) : "-"}</td>
-        <td style="font-weight:700;color:#111827;">${a.customer || "-"}</td>
-        <td><span class="badge ${meta.badgeClass}">${labelText}</span></td>
-        <td>${a.result || "-"}</td>
-        <td>${a.owner || "-"}</td>
+        <td class="receipt-no">${c.receiptNo || "-"}</td>
+        <td>
+          <a href="customer-detail.html?id=${c.customerId}" style="color:#111827;font-weight:600;text-decoration:none;">
+            ${custName}
+          </a>
+        </td>
+        <td>${invNo}</td>
+        <td>${c.paymentDate ? new Date(c.paymentDate).toLocaleDateString(dateLocale) : "-"}</td>
+        <td class="amount-val">${money(c.amount)}</td>
+        <td><span class="badge ${badgeClass}">${displayMethod}</span></td>
       </tr>`;
   });
 }
 
-function openActivityModal(){
-  document.getElementById("actDate").value = new Date().toISOString().slice(0, 10);
-  if (typeof currentUser !== "undefined" && currentUser) {
-    document.getElementById("actOwner").value = currentUser.name || currentUser.username || "";
-  }
-  document.getElementById("activityModal").classList.add("open");
-  applyActPageLanguage();
+function openPayModal(){
+  document.getElementById("payDate").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("payModal").classList.add("open");
+  applyCollectionPageLanguage();
 }
 
-function closeActivityModal(){
-  document.getElementById("activityModal").classList.remove("open");
+function closePayModal(){
+  document.getElementById("payModal").classList.remove("open");
 }
 
-document.getElementById("addActivityForm").addEventListener("submit", async function(e){
+document.getElementById("addCollectionForm").addEventListener("submit", async function(e){
   e.preventDefault();
-  const btn = document.getElementById("saveActBtn");
+  const btn = document.getElementById("savePayBtn");
   btn.disabled = true;
-  btn.innerText = tAct("Đang lưu...");
+  btn.innerText = tCol("Đang lưu...");
 
   const payload = {
-    date: document.getElementById("actDate").value,
-    customer: document.getElementById("actCustomer").value,
-    type: document.getElementById("actType").value,
-    result: document.getElementById("actResult").value.trim(),
-    owner: document.getElementById("actOwner").value.trim()
+    receiptNo: document.getElementById("payReceiptNo").value.trim(),
+    customerId: document.getElementById("payCustomerId").value,
+    invoiceId: document.getElementById("payInvoiceId").value,
+    paymentDate: document.getElementById("payDate").value,
+    amount: Number(document.getElementById("payAmount").value || 0),
+    paymentMethod: document.getElementById("payMethod").value
   };
 
   try {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "addActivity", data: payload })
+      body: JSON.stringify({ action: "addCollection", data: payload })
     });
     const result = await res.json();
 
     if (result.success) {
       this.reset();
-      closeActivityModal();
-      await loadActivities();
+      closePayModal();
+      await loadCollections();
     } else {
-      alert(tAct("Không thể lưu hoạt động: ") + (result.error || "Unknown error"));
+      alert(tCol("Không thể lưu phiếu thu: ") + (result.error || "Unknown error"));
     }
   } catch (err) {
-    alert(tAct("Lỗi kết nối: ") + err.message);
+    alert(tCol("Lỗi kết nối: ") + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = tAct("Lưu hoạt động");
+    btn.innerText = tCol("Lưu phiếu thu");
   }
 });
 
@@ -1282,18 +1334,18 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "globalLangSelect") {
       localStorage.setItem("arsmart_lang", e.target.value);
-      setTimeout(refreshActView, 0);
+      setTimeout(refreshCollectionsView, 0);
     }
   });
 
   window.addEventListener("storage", function (e) {
     if (!e.key || e.key === "arsmart_lang") {
-      refreshActView();
+      refreshCollectionsView();
     }
   });
 
-  applyActPageLanguage();
-  loadActivities();
+  applyCollectionPageLanguage();
+  loadCollections();
 });
 </script>
 
