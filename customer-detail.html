@@ -7,7 +7,6 @@
 <title>AR‑Smart | Chi tiết khách hàng</title>
 
 <style>
-
 *{
     margin:0;
     padding:0;
@@ -23,7 +22,6 @@ body{
 /* =======================
    NAVBAR
 ======================== */
-
 .navbar{
     background:#111827;
     display:flex;
@@ -120,7 +118,6 @@ body{
 /* =======================
    HEADER
 ======================== */
-
 .header{
     background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);
     color:white;
@@ -164,18 +161,13 @@ body{
 }
 
 /* =======================
-   CONTAINER
+   CONTAINER & KPI
 ======================== */
-
 .container{
     width:min(1400px,95%);
     margin:auto;
     padding:25px 0;
 }
-
-/* =======================
-   KPI
-======================== */
 
 .kpi{
     display:grid;
@@ -235,9 +227,8 @@ body{
 .avail .kpi-icon{ background:#f3e8ff; }
 
 /* =======================
-   SECTION
+   SECTION & INFO
 ======================== */
-
 .section{
     background:white;
     border-radius:18px;
@@ -309,7 +300,6 @@ body{
 /* =======================
    TABLE
 ======================== */
-
 .table-container{
     overflow-x:auto;
 }
@@ -392,7 +382,6 @@ tr:hover{
 /* =======================
    MODAL GHI NHẬN HOẠT ĐỘNG
 ======================== */
-
 .modal-overlay{
     display:none;
     position:fixed;
@@ -472,19 +461,14 @@ tr:hover{
 }
 
 /* =======================
-   FOOTER
+   FOOTER & MOBILE
 ======================== */
-
 .footer{
     text-align:center;
     color:#6b7280;
     padding:30px;
     font-size:14px;
 }
-
-/* =======================
-   MOBILE
-======================== */
 
 @media(max-width:992px){
     .navbar{
@@ -518,55 +502,31 @@ tr:hover{
         grid-template-columns:1fr;
     }
 }
-
 </style>
-
 </head>
 <body>
 
 <nav class="navbar">
+  <a href="index.html" class="logo">AR‑Smart</a>
 
-<a href="index.html" class="logo">
-AR‑Smart
-</a>
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html" class="active">👥 Khách hàng</a>
+    <a href="invoices.html">📄 Hóa đơn</a>
+    <a href="collections.html">💰 Thu tiền</a>
 
-<div class="nav-links">
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
+      <div class="dropdown-menu" id="otherMenu">
+        <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+        <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+        <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+      </div>
+    </div>
 
-<a href="dashboard.html">
-📊 Tổng quan
-</a>
-
-<a href="customers.html" class="active">
-👥 Khách hàng
-</a>
-
-<a href="invoices.html">
-📄 Hóa đơn
-</a>
-
-<a href="collections.html">
-💰 Thu tiền
-</a>
-
-<div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn">
-    ⚙️ Khác ▾
-  </button>
-
-  <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+    <a href="index.html">🏠 Trang chủ</a>
   </div>
-</div>
-
-<a href="index.html">
-🏠 Trang chủ
-</a>
-
-</div>
-
 </nav>
 
 <div class="header">
@@ -582,43 +542,41 @@ AR‑Smart
 <div class="container">
 
 <div class="kpi">
-
-<div class="card limit">
-  <div>
-    <h3>Hạn mức tín dụng</h3>
-    <div class="value" id="creditLimit">0</div>
-    <div class="sub-text">Hạn mức được phê duyệt</div>
+  <div class="card limit">
+    <div>
+      <h3>Hạn mức tín dụng</h3>
+      <div class="value" id="creditLimit">0</div>
+      <div class="sub-text">Hạn mức được phê duyệt</div>
+    </div>
+    <div class="kpi-icon">💳</div>
   </div>
-  <div class="kpi-icon">💳</div>
-</div>
 
-<div class="card balance">
-  <div>
-    <h3>Dư nợ hiện tại</h3>
-    <div class="value" id="currentBalance">0</div>
-    <div class="sub-text" id="utilPctSub">Tỷ lệ dùng: 0%</div>
+  <div class="card balance">
+    <div>
+      <h3>Dư nợ hiện tại</h3>
+      <div class="value" id="currentBalance">0</div>
+      <div class="sub-text" id="utilPctSub">Tỷ lệ dùng: 0%</div>
+    </div>
+    <div class="kpi-icon">💰</div>
   </div>
-  <div class="kpi-icon">💰</div>
-</div>
 
-<div class="card overdue">
-  <div>
-    <h3>Nợ quá hạn</h3>
-    <div class="value" id="overdueAmount">0</div>
-    <div class="sub-text" id="overdueInvSub">0 hóa đơn quá hạn</div>
+  <div class="card overdue">
+    <div>
+      <h3>Nợ quá hạn</h3>
+      <div class="value" id="overdueAmount">0</div>
+      <div class="sub-text" id="overdueInvSub">0 hóa đơn quá hạn</div>
+    </div>
+    <div class="kpi-icon">🚨</div>
   </div>
-  <div class="kpi-icon">🚨</div>
-</div>
 
-<div class="card avail">
-  <div>
-    <h3>Hạn mức khả dụng</h3>
-    <div class="value" id="availableLimit">0</div>
-    <div class="sub-text">Có thể xuất thêm hóa đơn</div>
+  <div class="card avail">
+    <div>
+      <h3>Hạn mức khả dụng</h3>
+      <div class="value" id="availableLimit">0</div>
+      <div class="sub-text">Có thể xuất thêm hóa đơn</div>
+    </div>
+    <div class="kpi-icon">✅</div>
   </div>
-  <div class="kpi-icon">✅</div>
-</div>
-
 </div>
 
 <div class="section">
@@ -770,6 +728,7 @@ AR‑Smart v1.0 MVP
 <br><br>
 Powered by Google Sheets + Apps Script + Vercel
 </div>
+
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -1027,20 +986,6 @@ const CUST_DETAIL_DICT = {
     ja: "期日内",
     ko: "정상"
   },
-  "入金履歴 gần đây": {
-    en: "Recent Collections",
-    fr: "Encaissements récents",
-    zh: "近期回款记录",
-    ja: "最近の回収履歴",
-    ko: "최근 수금 이력"
-  },
-  "回収履歴 nợ": {
-    en: "Collection Activities",
-    fr: "Actions de recouvrement",
-    zh: "催收活动",
-    ja: "債権回収活動",
-    ko: "채권 회수 활동"
-  },
   "Lịch sử thu tiền gần đây": {
     en: "Recent Collections",
     fr: "Encaissements récents",
@@ -1082,6 +1027,20 @@ const CUST_DETAIL_DICT = {
     zh: "银行转账",
     ja: "銀行振込",
     ko: "계좌이체"
+  },
+  "Tiền mặt": {
+    en: "Cash",
+    fr: "Espèces",
+    zh: "现金",
+    ja: "現金",
+    ko: "현금"
+  },
+  "Séc": {
+    en: "Check",
+    fr: "Chèque",
+    zh: "支票",
+    ja: "小切手",
+    ko: "수표"
   },
   "Đang tải lịch sử thu tiền...": {
     en: "Loading collection history...",
@@ -1152,6 +1111,34 @@ const CUST_DETAIL_DICT = {
     zh: "暂无催收跟进记录。",
     ja: "督促履歴はまだありません。",
     ko: "독촉 기록이 아직 없습니다."
+  },
+  "📞 Gọi điện": {
+    en: "📞 Phone Call",
+    fr: "📞 Appel téléphonique",
+    zh: "📞 电话沟通",
+    ja: "📞 電話",
+    ko: "📞 전화"
+  },
+  "📧 Gửi Email": {
+    en: "📧 Send Email",
+    fr: "📧 Envoyer un e-mail",
+    zh: "📧 发送邮件",
+    ja: "📧 メール送信",
+    ko: "📧 이메일 발송"
+  },
+  "🏢 Gặp trực tiếp": {
+    en: "🏢 In-Person Visit",
+    fr: "🏢 Visite sur place",
+    zh: "🏢 上门拜访",
+    ja: "🏢 対面訪問",
+    ko: "🏢 방문 상담"
+  },
+  "🤝 Cam kết thanh toán": {
+    en: "🤝 Promise to Pay",
+    fr: "🤝 Promesse de paiement",
+    zh: "🤝 付款承诺",
+    ja: "🤝 支払約束",
+    ko: "🤝 지급 약속"
   },
   "Gọi điện": {
     en: "Phone Call",
@@ -1229,52 +1216,39 @@ const CUST_DETAIL_DICT = {
     zh: "正在保存...",
     ja: "保存中...",
     ko: "저장 중..."
+  },
+  "Lỗi lưu hoạt động: ": {
+    en: "Failed to save activity: ",
+    fr: "Échec de l'enregistrement : ",
+    zh: "保存活动失败：",
+    ja: "活動の保存に失敗しました：",
+    ko: "활동 저장 실패: "
+  },
+  "Lỗi kết nối: ": {
+    en: "Connection error: ",
+    fr: "Erreur de connexion : ",
+    zh: "连接错误：",
+    ja: "接続エラー：",
+    ko: "연결 오류: "
   }
 };
 
-function normalizeLang(raw) {
-  if (!raw) return null;
-  const s = String(raw).trim().toLowerCase();
-  if (SUPPORTED_LANGS.includes(s)) return s;
-  if (s.startsWith("vi") || s === "vn") return "vi";
-  if (s.startsWith("en") || s === "us") return "en";
-  if (s.startsWith("fr")) return "fr";
-  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
-  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
-  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
-  return null;
-}
-
 function getLang() {
-  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
-  if (fromStorage) return fromStorage;
-  const sel = document.getElementById("globalLangSelect");
-  if (sel) {
-    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
-    if (fromSel) return fromSel;
-  }
-  if (typeof window.arCurrentLang === "string") {
-    const fromGlobal = normalizeLang(window.arCurrentLang);
-    if (fromGlobal) return fromGlobal;
-  }
-  return "vi";
+  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
+  return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
 }
 
-function tCust(key, fallback) {
+function tCust(key) {
   const lang = getLang();
-  if (lang === "vi") return fallback !== undefined ? fallback : key;
-  const item = CUST_DETAIL_DICT[key];
-  if (item && item[lang]) return item[lang];
-  return fallback !== undefined ? fallback : key;
+  if (lang === "vi") return key;
+  return (CUST_DETAIL_DICT[key] && CUST_DETAIL_DICT[key][lang]) ? CUST_DETAIL_DICT[key][lang] : key;
 }
 
 function applyCustDetailLanguage() {
   const lang = getLang();
-  localStorage.setItem("arsmart_lang", lang);
-
   const baseTitle = currentCustomerObj
     ? "AR‑Smart | " + currentCustomerObj.customerName
-    : tCust("AR‑Smart | Chi tiết khách hàng", "AR‑Smart | Chi tiết khách hàng");
+    : tCust("AR‑Smart | Chi tiết khách hàng");
   document.title = baseTitle;
 
   const entries = Object.entries(CUST_DETAIL_DICT).sort((a, b) => b[0].length - a[0].length);
@@ -1282,7 +1256,7 @@ function applyCustDetailLanguage() {
   let node;
   while ((node = walker.nextNode())) {
     const parentTag = node.parentElement ? node.parentElement.tagName : "";
-    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
 
     if (lang === "vi") {
       if (node._custOrig !== undefined) node.nodeValue = node._custOrig;
@@ -1293,20 +1267,12 @@ function applyCustDetailLanguage() {
     if (!base || !base.trim()) continue;
 
     let nextVal = base;
-    for (let i = 0; i < entries.length; i++) {
-      const [viText, map] = entries[i];
+    for (const [viText, map] of entries) {
       if (map[lang] && nextVal.includes(viText)) {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
     }
     nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
-    if (nextVal.includes("gần đây") || nextVal.includes("nợ")) {
-      nextVal = nextVal
-        .replace(/\s*gần đây\s*/gi, " ")
-        .replace(/\s*nợ\s*/gi, " ")
-        .replace(/\s{2,}/g, " ")
-        .trim();
-    }
 
     if (nextVal !== base) {
       if (node._custOrig === undefined) node._custOrig = base;
@@ -1314,10 +1280,16 @@ function applyCustDetailLanguage() {
     }
   }
 
+  // Dịch các option trong modal #actType
+  document.querySelectorAll("#actType option").forEach(opt => {
+    if (!opt.dataset.origText) opt.dataset.origText = opt.textContent;
+    opt.textContent = lang === "vi" ? opt.dataset.origText : tCust(opt.dataset.origText);
+  });
+
   document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
     if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
     const origPh = el.dataset.origPh;
-    el.setAttribute("placeholder", lang === "vi" ? origPh : tCust(origPh, origPh));
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tCust(origPh));
   });
 
   if (typeof applySystemLanguage === "function") {
@@ -1361,7 +1333,7 @@ function shortMoney(v){
 
 async function loadCustomerDetail(){
   if (!customerId) {
-    document.getElementById("customerName").innerText = tCust("Chưa chọn khách hàng", "Chưa chọn khách hàng");
+    document.getElementById("customerName").innerText = tCust("Chưa chọn khách hàng");
     applyCustDetailLanguage();
     return;
   }
@@ -1384,7 +1356,7 @@ async function loadCustomerDetail(){
     );
 
     if (!customer) {
-      document.getElementById("customerName").innerText = tCust("Không tìm thấy khách hàng", "Không tìm thấy khách hàng");
+      document.getElementById("customerName").innerText = tCust("Không tìm thấy khách hàng");
       applyCustDetailLanguage();
       return;
     }
@@ -1406,7 +1378,7 @@ async function loadCustomerDetail(){
     document.getElementById("creditLimit").innerText = shortMoney(lim);
     document.getElementById("currentBalance").innerText = shortMoney(bal);
     document.getElementById("availableLimit").innerText = shortMoney(avail);
-    document.getElementById("utilPctSub").innerText = `${tCust("Tỷ lệ dùng:", "Tỷ lệ dùng:")} ${utilPct}%`;
+    document.getElementById("utilPctSub").innerText = `${tCust("Tỷ lệ dùng:")} ${utilPct}%`;
 
     document.getElementById("utilBarText").innerText = `${utilPct}% (${money(bal)} / ${money(lim)})`;
     const fillEl = document.getElementById("utilBarFill");
@@ -1415,10 +1387,10 @@ async function loadCustomerDetail(){
 
     const badge = document.getElementById("custHealthBadge");
     if (utilPct >= 80) {
-      badge.innerText = tCust("Cảnh báo hạn mức", "Cảnh báo hạn mức");
+      badge.innerText = tCust("Cảnh báo hạn mức");
       badge.className = "badge overdue-status";
     } else {
-      badge.innerText = tCust("Tín dụng tốt", "Tín dụng tốt");
+      badge.innerText = tCust("Tín dụng tốt");
       badge.className = "badge paid";
     }
 
@@ -1444,13 +1416,13 @@ async function loadCustomerDetail(){
     const overdueSum = overdueInvs.reduce((a, b) => a + Number(b.outstanding || 0), 0);
 
     document.getElementById("overdueAmount").innerText = shortMoney(overdueSum);
-    document.getElementById("overdueInvSub").innerText = `${overdueInvs.length} ${tCust("hóa đơn quá hạn", "hóa đơn quá hạn")}`;
+    document.getElementById("overdueInvSub").innerText = `${overdueInvs.length} ${tCust("hóa đơn quá hạn")}`;
 
     const tbody = document.getElementById("invoiceBody");
     tbody.innerHTML = "";
 
     if (!customerInvoices.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;">${tCust("Khách hàng chưa có hóa đơn nào.", "Khách hàng chưa có hóa đơn nào.")}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;">${tCust("Khách hàng chưa có hóa đơn nào.")}</td></tr>`;
     } else {
       customerInvoices.forEach(inv => {
         const out = Number(inv.outstanding || 0);
@@ -1463,12 +1435,12 @@ async function loadCustomerDetail(){
 
         if (out <= 0 || inv.status === "Paid") {
           badgeClass = "paid";
-          statusLabel = tCust("Đã thanh toán", "Đã thanh toán");
+          statusLabel = tCust("Đã thanh toán");
         } else if (isLate) {
           badgeClass = "overdue-status";
-          statusLabel = tCust("Quá hạn", "Quá hạn");
+          statusLabel = tCust("Quá hạn");
         } else {
-          statusLabel = tCust("Trong hạn", "Trong hạn");
+          statusLabel = tCust("Trong hạn");
         }
 
         tbody.innerHTML += `
@@ -1495,31 +1467,31 @@ async function loadCustomerDetail(){
     );
     const colBody = document.getElementById("collectionBody");
     if (!custCols.length) {
-      colBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${tCust("Chưa có phiếu thu nào cho khách hàng này.", "Chưa có phiếu thu nào cho khách hàng này.")}</td></tr>`;
+      colBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${tCust("Chưa có phiếu thu nào cho khách hàng này.")}</td></tr>`;
     } else {
       colBody.innerHTML = custCols.slice().reverse().map(c => `
         <tr>
           <td style="font-weight:700;color:#2563eb;">${c.receiptNo || "-"}</td>
           <td>${c.paymentDate ? new Date(c.paymentDate).toLocaleDateString(dateLocale) : "-"}</td>
           <td style="color:#16a34a;font-weight:700;">${money(c.amount)}</td>
-          <td>${c.paymentMethod ? tCust(c.paymentMethod, c.paymentMethod) : tCust("Chuyển khoản", "Chuyển khoản")}</td>
+          <td>${c.paymentMethod ? tCust(c.paymentMethod) : tCust("Chuyển khoản")}</td>
         </tr>
       `).join("");
     }
 
     // 3. Hoạt động thu hồi nợ thực từ Google Sheets
     const typeLabels = {
-      call: `📞 ${tCust("Gọi điện", "Gọi điện")}`,
-      email: `📧 ${tCust("Gửi Email", "Gửi Email")}`,
-      visit: `🏢 ${tCust("Gặp trực tiếp", "Gặp trực tiếp")}`,
-      promise: `🤝 ${tCust("Cam kết thanh toán", "Cam kết thanh toán")}`
+      call: `📞 ${tCust("Gọi điện")}`,
+      email: `📧 ${tCust("Gửi Email")}`,
+      visit: `🏢 ${tCust("Gặp trực tiếp")}`,
+      promise: `🤝 ${tCust("Cam kết thanh toán")}`
     };
     const custActs = (Array.isArray(activities) ? activities : []).filter(
       a => String(a.customer || "").toLowerCase() === String(customer.customerName || "").toLowerCase()
     );
     const actBody = document.getElementById("activityBody");
     if (!custActs.length) {
-      actBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${tCust("Chưa có nhật ký nhắc nợ nào.", "Chưa có nhật ký nhắc nợ nào.")}</td></tr>`;
+      actBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${tCust("Chưa có nhật ký nhắc nợ nào.")}</td></tr>`;
     } else {
       actBody.innerHTML = custActs.slice().reverse().map(a => `
         <tr>
@@ -1556,7 +1528,7 @@ document.getElementById("activityForm").addEventListener("submit", async functio
 
   const btn = document.getElementById("saveActBtn");
   btn.disabled = true;
-  btn.innerText = tCust("Đang lưu...", "Đang lưu...");
+  btn.innerText = tCust("Đang lưu...");
 
   try {
     const payload = {
@@ -1579,13 +1551,13 @@ document.getElementById("activityForm").addEventListener("submit", async functio
       closeActivityModal();
       await loadCustomerDetail();
     } else {
-      alert("Lỗi lưu hoạt động: " + (result.error || "Không xác định"));
+      alert(tCust("Lỗi lưu hoạt động: ") + (result.error || "Unknown error"));
     }
   } catch (err) {
-    alert("Lỗi kết nối: " + err.message);
+    alert(tCust("Lỗi kết nối: ") + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = tCust("Lưu vào Google Sheets", "Lưu vào Google Sheets");
+    btn.innerText = tCust("Lưu vào Google Sheets");
   }
 });
 
@@ -1608,10 +1580,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "globalLangSelect") {
-      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
-      if (normalized) {
-        localStorage.setItem("arsmart_lang", normalized);
-      }
+      localStorage.setItem("arsmart_lang", e.target.value);
       setTimeout(refreshCustDetailView, 0);
     }
   });
@@ -1625,8 +1594,8 @@ document.addEventListener("DOMContentLoaded", function () {
   applyCustDetailLanguage();
   loadCustomerDetail();
 });
-
 </script>
 
 </body>
 </html>
+
