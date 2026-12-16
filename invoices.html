@@ -8,8 +8,8 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#1f2937;}
 .navbar{background:#111827;display:flex;justify-content:space-between;align-items:center;padding:16px 35px;position:sticky;top:0;z-index:1000;}
-.logo{color:#60a5fa;text-decoration:none;font-size:26px;font-weight:700;}
-.nav-links{display:flex;align-items:center;gap:24px;}
+.logo{color:#60a5fa;text-decoration:none;font-size:26px;font-weight:700;flex-shrink:0;}
+.nav-links{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
 .nav-links a{color:white;text-decoration:none;font-weight:600;font-size:15px;}
 .nav-links a:hover,.active{color:#60a5fa !important;}
 .dropdown{position:relative;display:inline-block;}
@@ -197,40 +197,333 @@ tr:hover{background:#f9fafb;}
 
 <div class="footer">AR‑Smart v2.2 | 2-Way Sync with Google Sheets</div>
 
+<script src="auth.js"></script>
 <script>
-// 1. KIỂM TRA XÁC THỰC ĐĂNG NHẬP
-const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
-if (!currentUser) {
-  window.location.href = "login.html";
-} else {
-  document.getElementById("navUserName").innerText = currentUser.name || currentUser.username || "Nhân viên";
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const INVOICE_DICT = {
+  "Quản lý hóa đơn & Công nợ": {
+    en: "Invoice & AR Management",
+    fr: "Gestion des factures et créances",
+    zh: "发票与应收账款管理",
+    ja: "請求書・債権管理",
+    ko: "청구서 및 채권 관리"
+  },
+  "Theo dõi hạn thanh toán, tuổi nợ từng hóa đơn và gửi thông báo nhắc nợ Zalo nhanh": {
+    en: "Track due dates, invoice aging, and send quick Zalo payment reminders",
+    fr: "Suivez les échéances, l'ancienneté des factures et envoyez des rappels Zalo rapides",
+    zh: "跟踪到期日与账龄，并快速发送 Zalo 催款通知",
+    ja: "支払期日や滞留期間を追跡し、Zaloで迅速に督促メッセージを送信",
+    ko: "만기일과 청구서 연령을 추적하고 Zalo로 빠르게 미수 알림을 전송"
+  },
+  "Tổng giá trị hóa đơn": {
+    en: "Total Invoice Value",
+    fr: "Montant total des factures",
+    zh: "发票总金额",
+    ja: "請求書総額",
+    ko: "총 청구 금액"
+  },
+  "chứng từ trên hệ thống": {
+    en: "documents in system",
+    fr: "documents dans le système",
+    zh: "份系统单据",
+    ja: "件のシステム登録伝票",
+    ko: "건의 시스템 등록 문서"
+  },
+  "Tổng dư nợ phải thu": {
+    en: "Total Open Receivables",
+    fr: "Encours total à recevoir",
+    zh: "应收未结总额",
+    ja: "未収売掛金合計",
+    ko: "총 미수 채권액"
+  },
+  "hóa đơn chưa tất toán": {
+    en: "unsettled invoices",
+    fr: "factures non soldées",
+    zh: "张未结清发票",
+    ja: "件の未決済請求書",
+    ko: "건 미결제 청구서"
+  },
+  "Dư nợ quá hạn": {
+    en: "Overdue Balance",
+    fr: "Encours échu",
+    zh: "逾期欠款金额",
+    ja: "延滞残高",
+    ko: "연체 미수금"
+  },
+  "hóa đơn cần ưu tiên": {
+    en: "invoices needing priority",
+    fr: "factures prioritaires",
+    zh: "张需优先跟进发票",
+    ja: "件の優先対応請求書",
+    ko: "건 우선 처리 청구서"
+  },
+  "Đã thu hồi": {
+    en: "Collected",
+    fr: "Encaissé",
+    zh: "已回款",
+    ja: "回収済",
+    ko: "수금 완료"
+  },
+  "Tỷ lệ thu hồi:": {
+    en: "Collection Rate:",
+    fr: "Taux de recouvrement :",
+    zh: "回款率：",
+    ja: "回収率：",
+    ko: "수금률:"
+  },
+  "Tìm theo số hóa đơn hoặc tên khách hàng...": {
+    en: "Search by invoice no. or customer name...",
+    fr: "Rechercher par N° facture ou nom du client...",
+    zh: "按发票号或客户名称搜索...",
+    ja: "請求書番号または顧客名で検索...",
+    ko: "청구서 번호 또는 고객명으로 검색..."
+  },
+  "Tất cả": {
+    en: "All",
+    fr: "Tous",
+    zh: "全部",
+    ja: "すべて",
+    ko: "전체"
+  },
+  "Quá hạn": {
+    en: "Overdue",
+    fr: "En retard",
+    zh: "逾期",
+    ja: "延滞",
+    ko: "연체"
+  },
+  "Trong hạn / Thu 1 phần": {
+    en: "Current / Partial Paid",
+    fr: "Non échu / Paiement partiel",
+    zh: "正常 / 部分收款",
+    ja: "期日内 / 一部入金",
+    ko: "정상 / 일부 수금"
+  },
+  "Đã thanh toán": {
+    en: "Paid",
+    fr: "Payé",
+    zh: "已结清",
+    ja: "支払済",
+    ko: "결제 완료"
+  },
+  "Số hóa đơn": {
+    en: "Invoice No.",
+    fr: "N° Facture",
+    zh: "发票号码",
+    ja: "請求書番号",
+    ko: "청구서 번호"
+  },
+  "Khách hàng": {
+    en: "Customer",
+    fr: "Client",
+    zh: "客户名称",
+    ja: "顧客名",
+    ko: "고객사"
+  },
+  "Ngày phát hành": {
+    en: "Issue Date",
+    fr: "Date d'émission",
+    zh: "开票日期",
+    ja: "発行日",
+    ko: "발행일"
+  },
+  "Ngày đến hạn": {
+    en: "Due Date",
+    fr: "Date d'échéance",
+    zh: "到期日",
+    ja: "支払期日",
+    ko: "만기일"
+  },
+  "Giá trị HĐ": {
+    en: "Invoice Amount",
+    fr: "Montant facture",
+    zh: "发票金额",
+    ja: "請求金額",
+    ko: "청구 금액"
+  },
+  "Đã thu": {
+    en: "Paid",
+    fr: "Encaissé",
+    zh: "已收",
+    ja: "入金済",
+    ko: "수금됨"
+  },
+  "Còn phải thu": {
+    en: "Balance Due",
+    fr: "Reste à payer",
+    zh: "待收余额",
+    ja: "未収残高",
+    ko: "미수 잔액"
+  },
+  "Trạng thái": {
+    en: "Status",
+    fr: "Statut",
+    zh: "状态",
+    ja: "ステータス",
+    ko: "상태"
+  },
+  "Nhắc nợ": {
+    en: "Remind",
+    fr: "Relance",
+    zh: "催款",
+    ja: "督促",
+    ko: "독촉"
+  },
+  "Nhắc Zalo": {
+    en: "Zalo Remind",
+    fr: "Relance Zalo",
+    zh: "Zalo 催款",
+    ja: "Zalo督促",
+    ko: "Zalo 알림"
+  },
+  "Đã tất toán": {
+    en: "Settled",
+    fr: "Soldé",
+    zh: "已结清",
+    ja: "精算済",
+    ko: "정산 완료"
+  },
+  "Đang tải dữ liệu hóa đơn...": {
+    en: "Loading invoice data...",
+    fr: "Chargement des factures...",
+    zh: "正在加载发票数据...",
+    ja: "請求書データを読み込んでいます...",
+    ko: "청구서 데이터를 불러오는 중..."
+  },
+  "Không tìm thấy hóa đơn phù hợp.": {
+    en: "No matching invoices found.",
+    fr: "Aucune facture correspondante.",
+    zh: "未找到匹配的发票。",
+    ja: "該当する請求書が見つかりません。",
+    ko: "일치하는 청구서가 없습니다."
+  },
+  "Mẫu tin nhắn nhắc nợ Zalo": {
+    en: "Zalo Payment Reminder Template",
+    fr: "Modèle de relance Zalo",
+    zh: "Zalo 催款消息模板",
+    ja: "Zalo督促メッセージ雛形",
+    ko: "Zalo 미수 독촉 메시지 양식"
+  },
+  "Đóng": {
+    en: "Close",
+    fr: "Fermer",
+    zh: "关闭",
+    ja: "閉じる",
+    ko: "닫기"
+  },
+  "Sao chép gửi Zalo": {
+    en: "Copy for Zalo",
+    fr: "Copier pour Zalo",
+    zh: "复制以发送 Zalo",
+    ja: "Zalo送信用にコピー",
+    ko: "Zalo 전송용 복사"
+  },
+  "Đã chép! Dán vào Zalo ngay": {
+    en: "Copied! Paste into Zalo now",
+    fr: "Copié ! Collez dans Zalo",
+    zh: "已复制！请粘贴到 Zalo",
+    ja: "コピー完了！Zaloに貼り付けてください",
+    ko: "복사됨! Zalo에 붙여넣으세요"
+  },
+  "Đến hạn hôm nay": {
+    en: "Due today",
+    fr: "Échéance aujourd'hui",
+    zh: "今日到期",
+    ja: "本日が期日",
+    ko: "오늘 만기"
+  },
+  "Còn": {
+    en: "In",
+    fr: "Dans",
+    zh: "剩余",
+    ja: "あと",
+    ko: "남은 기간"
+  },
+  "ngày": {
+    en: "days",
+    fr: "jours",
+    zh: "天",
+    ja: "日",
+    ko: "일"
+  },
+  "Quá hạn": {
+    en: "Overdue",
+    fr: "En retard",
+    zh: "逾期",
+    ja: "延滞",
+    ko: "연체"
+  },
+  "Thu một phần": {
+    en: "Partially Paid",
+    fr: "Partiellement payé",
+    zh: "部分收款",
+    ja: "一部入金",
+    ko: "일부 수금"
+  },
+  "Trong hạn": {
+    en: "Current",
+    fr: "Non échu",
+    zh: "正常",
+    ja: "期日内",
+    ko: "정상"
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
 }
 
-function logoutARSmart() {
-  localStorage.removeItem("arsmart_user");
-  window.location.href = "login.html";
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
 }
 
-// 2. XỬ LÝ MENU DROPDOWN
-const otherMenuBtn = document.getElementById("otherMenuBtn");
-const otherMenu = document.getElementById("otherMenu");
-otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
-document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
+function tInvoice(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = INVOICE_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
 
-// 3. CẤU HÌNH API & BIẾN DỮ LIỆU
-const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+const API_URL =
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 let invoices = [];
 let customerMap = {};
 let currentFilter = "ALL";
 
 function formatMoney(v) {
-  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
 }
 
 function shortMoney(v) {
   v = Number(v || 0);
-  if (v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
-  if (v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
+  const isVi = getLang() === "vi";
+  if (v >= 1000000000) return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
+  if (v >= 1000000) return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
   return formatMoney(v);
 }
 
@@ -244,7 +537,7 @@ function getComputedStatus(inv) {
   const out = Number(inv.outstanding || 0);
   const paid = Number(inv.paidAmount || 0);
   if (out <= 0 || String(inv.status).toLowerCase() === "paid") {
-    return { code: "PAID", label: "Đã thanh toán", cls: "status-paid", diffDays: 0 };
+    return { code: "PAID", label: tInvoice("Đã thanh toán", "Đã thanh toán"), cls: "status-paid", diffDays: 0 };
   }
 
   const due = new Date(inv.dueDate);
@@ -255,12 +548,66 @@ function getComputedStatus(inv) {
 
   if (diffDays > 0 || String(inv.status).toLowerCase() === "overdue") {
     const days = Math.max(1, diffDays);
-    return { code: "OVERDUE", label: `Quá hạn ${days} ngày`, cls: "status-overdue", diffDays: days };
+    return { code: "OVERDUE", label: `${tInvoice("Quá hạn", "Quá hạn")} ${days} ${tInvoice("ngày", "ngày")}`, cls: "status-overdue", diffDays: days };
   }
   if (paid > 0 || String(inv.status).toLowerCase().includes("partial")) {
-    return { code: "OPEN", label: "Thu một phần", cls: "status-partial", diffDays };
+    return { code: "OPEN", label: tInvoice("Thu một phần", "Thu một phần"), cls: "status-partial", diffDays };
   }
-  return { code: "OPEN", label: "Trong hạn", cls: "status-open", diffDays };
+  return { code: "OPEN", label: tInvoice("Trong hạn", "Trong hạn"), cls: "status-open", diffDays };
+}
+
+function applyInvoicePageLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  const entries = Object.entries(INVOICE_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION" || parentTag === "TEXTAREA") continue;
+
+    if (lang === "vi") {
+      if (node._invOrig !== undefined) node.nodeValue = node._invOrig;
+      continue;
+    }
+
+    const base = node._invOrig !== undefined ? node._invOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._invOrig === undefined) node._invOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  const searchEl = document.getElementById("searchInput");
+  if (searchEl) {
+    if (!searchEl.dataset.origPh) searchEl.dataset.origPh = searchEl.getAttribute("placeholder") || "";
+    const origPh = searchEl.dataset.origPh;
+    searchEl.setAttribute("placeholder", lang === "vi" ? origPh : tInvoice(origPh, origPh));
+  }
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshInvoicesView() {
+  if (invoices.length) {
+    updateKPI();
+    applyFilters();
+  }
+  applyInvoicePageLanguage();
 }
 
 async function fetchSafeJson(url) {
@@ -283,8 +630,7 @@ async function loadInvoices() {
       });
     }
 
-    updateKPI();
-    applyFilters();
+    refreshInvoicesView();
   } catch (e) {
     document.getElementById("invoiceTable").innerHTML = `
       <tr>
@@ -292,6 +638,7 @@ async function loadInvoices() {
           Không tải được dữ liệu hóa đơn: ${e.message}
         </td>
       </tr>`;
+    applyInvoicePageLanguage();
   }
 }
 
@@ -321,20 +668,20 @@ function updateKPI() {
   const collectRate = totalAmt > 0 ? ((totalPaid / totalAmt) * 100).toFixed(1) : "0.0";
 
   document.getElementById("kpiTotalAmt").innerText = shortMoney(totalAmt);
-  document.getElementById("kpiTotalCount").innerText = `${invoices.length} chứng từ trên hệ thống`;
+  document.getElementById("kpiTotalCount").innerText = `${invoices.length} ${tInvoice("chứng từ trên hệ thống", "chứng từ trên hệ thống")}`;
   document.getElementById("kpiOutstanding").innerText = shortMoney(totalOut);
-  document.getElementById("kpiOpenCount").innerText = `${openCount} hóa đơn chưa tất toán`;
+  document.getElementById("kpiOpenCount").innerText = `${openCount} ${tInvoice("hóa đơn chưa tất toán", "hóa đơn chưa tất toán")}`;
   document.getElementById("kpiOverdueAmt").innerText = shortMoney(overdueAmt);
-  document.getElementById("kpiOverdueCount").innerText = `${overdueCount} hóa đơn cần ưu tiên`;
+  document.getElementById("kpiOverdueCount").innerText = `${overdueCount} ${tInvoice("hóa đơn cần ưu tiên", "hóa đơn cần ưu tiên")}`;
   document.getElementById("kpiPaidAmt").innerText = shortMoney(totalPaid);
-  document.getElementById("kpiCollectRate").innerText = `Tỷ lệ thu hồi: ${collectRate}%`;
+  document.getElementById("kpiCollectRate").innerText = `${tInvoice("Tỷ lệ thu hồi:", "Tỷ lệ thu hồi:")} ${collectRate}%`;
 }
 
 function renderTable(data) {
   const tbody = document.getElementById("invoiceTable");
   tbody.innerHTML = "";
   if (!data.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;padding:24px;">Không tìm thấy hóa đơn phù hợp.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;padding:24px;">${tInvoice("Không tìm thấy hóa đơn phù hợp.", "Không tìm thấy hóa đơn phù hợp.")}</td></tr>`;
     return;
   }
 
@@ -353,8 +700,8 @@ function renderTable(data) {
     if (st.code === "OPEN" && st.diffDays <= 0) {
       const rem = Math.abs(st.diffDays);
       dueSub = rem === 0
-        ? `<span class="due-note" style="color:#d97706;">Đến hạn hôm nay</span>`
-        : `<span class="due-note" style="color:#6b7280;">Còn ${rem} ngày</span>`;
+        ? `<span class="due-note" style="color:#d97706;">${tInvoice("Đến hạn hôm nay", "Đến hạn hôm nay")}</span>`
+        : `<span class="due-note" style="color:#6b7280;">${tInvoice("Còn", "Còn")} ${rem} ${tInvoice("ngày", "ngày")}</span>`;
     }
 
     const safeCust = custName.replace(/'/g, "\\'");
@@ -372,8 +719,8 @@ function renderTable(data) {
         <td><span class="status ${st.cls}">${st.label}</span></td>
         <td>
           ${outAmt > 0
-            ? `<button type="button" class="btn-zalo" onclick="openZaloReminder('${safeCust}', '${safeInvNo}', ${outAmt}, '${dueVN}', ${st.diffDays})">💬 Nhắc Zalo</button>`
-            : `<span style="color:#9ca3af;font-size:12px;">Đã tất toán</span>`}
+            ? `<button type="button" class="btn-zalo" onclick="openZaloReminder('${safeCust}', '${safeInvNo}', ${outAmt}, '${dueVN}', ${st.diffDays})">💬 ${tInvoice("Nhắc Zalo", "Nhắc Zalo")}</button>`
+            : `<span style="color:#9ca3af;font-size:12px;">${tInvoice("Đã tất toán", "Đã tất toán")}</span>`}
         </td>
       </tr>`;
   });
@@ -395,17 +742,21 @@ function applyFilters() {
   renderTable(filtered);
 }
 
-document.getElementById("searchInput").addEventListener("input", applyFilters);
+document.getElementById("searchInput").addEventListener("input", () => {
+  applyFilters();
+  applyInvoicePageLanguage();
+});
+
 document.querySelectorAll(".filter-btn").forEach(btn => {
   btn.addEventListener("click", function() {
     document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("selected"));
     this.classList.add("selected");
     currentFilter = this.dataset.status;
     applyFilters();
+    applyInvoicePageLanguage();
   });
 });
 
-// 4. TẠO MẪU TIN NHẮN NHẮC NỢ ZALO
 function openZaloReminder(custName, invoiceNo, outstanding, dueDateVN, diffDays) {
   const moneyFormatted = formatMoney(outstanding) + " VNĐ";
   let statusSentence = `sẽ đến hạn thanh toán vào ngày ${dueDateVN}`;
@@ -416,7 +767,9 @@ function openZaloReminder(custName, invoiceNo, outstanding, dueDateVN, diffDays)
     statusSentence = `đến hạn thanh toán trong hôm nay (${dueDateVN})`;
   }
 
-  const senderName = currentUser ? (currentUser.name || currentUser.username) : "Phòng Kế toán Công nợ";
+  const senderName = (typeof currentUser !== "undefined" && currentUser)
+    ? (currentUser.name || currentUser.username)
+    : "Phòng Kế toán Công nợ";
 
   const template =
 `Kính gửi Quý khách hàng ${custName},
@@ -429,8 +782,9 @@ Nội dung chuyển khoản: Thanh toan HD ${invoiceNo}
 Nếu Quý khách đã thanh toán, vui lòng bỏ qua thông báo này hoặc gửi giúp em ủy nhiệm chi để đối chiếu. Trân trọng cảm ơn!`;
 
   document.getElementById("zaloMsgText").value = template;
-  document.getElementById("copyZaloBtn").innerText = "📋 Sao chép gửi Zalo";
+  document.getElementById("copyZaloBtn").innerText = "📋 " + tInvoice("Sao chép gửi Zalo", "Sao chép gửi Zalo");
   document.getElementById("zaloModal").classList.add("open");
+  applyInvoicePageLanguage();
 }
 
 function closeZaloModal() {
@@ -442,10 +796,41 @@ function copyZaloMessage() {
   textarea.select();
   navigator.clipboard.writeText(textarea.value);
   const btn = document.getElementById("copyZaloBtn");
-  btn.innerText = "✅ Đã chép! Dán vào Zalo ngay";
+  btn.innerText = "✅ " + tInvoice("Đã chép! Dán vào Zalo ngay", "Đã chép! Dán vào Zalo ngay");
 }
 
-loadInvoices();
+document.addEventListener("DOMContentLoaded", function () {
+  const otherMenuBtn = document.getElementById("otherMenuBtn");
+  const otherMenu = document.getElementById("otherMenu");
+  if (otherMenuBtn && otherMenu) {
+    otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
+    document.addEventListener("click", e => { if (!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshInvoicesView, 0);
+    }
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshInvoicesView();
+    }
+  });
+
+  applyInvoicePageLanguage();
+  loadInvoices();
+});
 </script>
 </body>
-</html>
+</html>"""
+
+with open("invoices.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Saved invoices.html successfully, length:", len(html_content))
