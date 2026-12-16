@@ -346,6 +346,13 @@ const PTP_DICT = {
     ja: "約束コード *",
     ko: "약속 코드 *"
   },
+  "VD: PTP24004": {
+    en: "e.g. PTP24004",
+    fr: "ex. PTP24004",
+    zh: "例如：PTP24004",
+    ja: "例：PTP24004",
+    ko: "예: PTP24004"
+  },
   "Khách hàng *": {
     en: "Customer *",
     fr: "Client *",
@@ -353,12 +360,26 @@ const PTP_DICT = {
     ja: "顧客 *",
     ko: "고객사 *"
   },
+  "VD: Vinamilk": {
+    en: "e.g. Vinamilk",
+    fr: "ex. Vinamilk",
+    zh: "例如：Vinamilk",
+    ja: "例：Vinamilk",
+    ko: "예: Vinamilk"
+  },
   "Số tiền cam kết (VNĐ) *": {
     en: "Promised Amount (VND) *",
     fr: "Montant promis (VND) *",
     zh: "承诺金额 (VND) *",
     ja: "約束金額 (VND) *",
     ko: "약속 금액 (VND) *"
+  },
+  "VD: 250000000": {
+    en: "e.g. 250000000",
+    fr: "ex. 250000000",
+    zh: "例如：250000000",
+    ja: "例：250000000",
+    ko: "예: 250000000"
   },
   "Ngày hẹn thanh toán *": {
     en: "Promise Date *",
@@ -373,6 +394,13 @@ const PTP_DICT = {
     zh: "负责人 *",
     ja: "担当者 *",
     ko: "담당자 *"
+  },
+  "VD: Nguyễn Văn A": {
+    en: "e.g. John Doe",
+    fr: "ex. Jean Dupont",
+    zh: "例如：张伟",
+    ja: "例：山田 太郎",
+    ko: "예: 홍길동"
   },
   "Hủy": {
     en: "Cancel",
@@ -394,6 +422,27 @@ const PTP_DICT = {
     zh: "正在保存...",
     ja: "保存中...",
     ko: "저장 중..."
+  },
+  "Lỗi cập nhật trạng thái:": {
+    en: "Status update error:",
+    fr: "Erreur de mise à jour :",
+    zh: "状态更新错误：",
+    ja: "ステータス更新エラー：",
+    ko: "상태 업데이트 오류:"
+  },
+  "Lỗi:": {
+    en: "Error:",
+    fr: "Erreur :",
+    zh: "错误：",
+    ja: "エラー：",
+    ko: "오류:"
+  },
+  "Lỗi kết nối:": {
+    en: "Connection error:",
+    fr: "Erreur de connexion :",
+    zh: "连接错误：",
+    ja: "接続エラー：",
+    ko: "연결 오류:"
   }
 };
 
@@ -497,7 +546,7 @@ function applyPTPPageLanguage() {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
     }
-    nextVal = nextVal.replace(/(\\d+(?:\\.\\d+)?)\\s*Tỷ\\b/g, "$1B").replace(/(\\d+(?:\\.\\d+)?)\\s*Tr\\b/g, "$1M");
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
 
     if (nextVal !== base) {
       if (node._ptpOrig === undefined) node._ptpOrig = base;
@@ -531,7 +580,9 @@ if (otherMenuBtn && otherMenu) {
   document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
 }
 
-const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+const API_URL =
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 let ptpList = [];
 let currentFilter = "ALL";
 
@@ -630,7 +681,7 @@ async function changeStatus(id, newStatus){
         const res = await postToSheet("updatePTPStatus", { id, status: newStatus });
         if(res.success) await loadPTP();
     } catch (e) {
-        alert("Lỗi cập nhật trạng thái: " + e.message);
+        alert(`${tPTP("Lỗi cập nhật trạng thái:", "Lỗi cập nhật trạng thái:")} ${e.message}`);
     }
 }
 
@@ -645,7 +696,11 @@ function applyFilters(){
     renderPTP(filtered);
 }
 
-document.getElementById("searchInput").addEventListener("input", applyFilters);
+document.getElementById("searchInput").addEventListener("input", () => {
+    applyFilters();
+    applyPTPPageLanguage();
+});
+
 document.querySelectorAll(".filter-btn").forEach(btn => {
     btn.addEventListener("click", function(){
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("selected"));
@@ -658,6 +713,9 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 
 function openPTPModal(){
     document.getElementById("ptpDate").value = new Date().toISOString().slice(0, 10);
+    if (typeof currentUser !== "undefined" && currentUser) {
+        document.getElementById("ptpOwner").value = currentUser.name || currentUser.username || "";
+    }
     document.getElementById("ptpModal").classList.add("open");
     applyPTPPageLanguage();
 }
@@ -680,9 +738,9 @@ document.getElementById("newPTPForm").addEventListener("submit", async function(
             this.reset();
             closePTPModal();
             await loadPTP();
-        } else alert("Lỗi: " + res.error);
+        } else alert(`${tPTP("Lỗi:", "Lỗi:")} ${res.error}`);
     } catch (err) {
-        alert("Lỗi kết nối: " + err.message);
+        alert(`${tPTP("Lỗi kết nối:", "Lỗi kết nối:")} ${err.message}`);
     } finally {
         btn.disabled = false; btn.innerText = tPTP("Lưu vào Google Sheets", "Lưu vào Google Sheets");
     }
