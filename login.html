@@ -141,6 +141,40 @@ const LOGIN_TEXT = {
   }
 };
 
+const SERVER_ERROR_MAP = {
+  "Sai tên đăng nhập hoặc mật khẩu!": {
+    en: "Invalid username or password!",
+    fr: "Nom d'utilisateur ou mot de passe incorrect !",
+    zh: "用户名或密码错误！",
+    ja: "ユーザー名またはパスワードが正しくありません！",
+    ko: "사용자 이름 또는 비밀번호가 올바르지 않습니다!"
+  },
+  "Tài khoản này đang bị tạm khóa!": {
+    en: "This account is temporarily suspended!",
+    fr: "Ce compte est temporairement suspendu !",
+    zh: "该账号已被暂时停用！",
+    ja: "このアカウントは一時的に停止されています！",
+    ko: "이 계정은 일시적으로 정지되었습니다!"
+  },
+  "Chưa có dữ liệu trong sheet User": {
+    en: "No user data found in the system.",
+    fr: "Aucune donnée utilisateur trouvée dans le système.",
+    zh: "系统中暂无用户数据。",
+    ja: "システムにユーザーデータがありません。",
+    ko: "시스템에 사용자 데이터가 없습니다."
+  }
+};
+
+function translateLoginError(rawMsg, lang) {
+  if (!rawMsg) return LOGIN_TEXT[lang].errDefault;
+  const trimmed = String(rawMsg).trim();
+  if (lang === "vi") return trimmed;
+  if (SERVER_ERROR_MAP[trimmed] && SERVER_ERROR_MAP[trimmed][lang]) {
+    return SERVER_ERROR_MAP[trimmed][lang];
+  }
+  return trimmed;
+}
+
 function getLoginLang() {
   const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
   return LOGIN_TEXT[saved] ? saved : "vi";
@@ -161,6 +195,11 @@ function applyLoginLang(lang) {
   const btn = document.getElementById("loginBtn");
   if (!btn.disabled) btn.innerText = t.btnLogin;
   document.getElementById("footerNote").innerText = t.footer;
+
+  const errBox = document.getElementById("errorBox");
+  if (errBox && errBox.style.display === "block" && errBox.dataset.rawError) {
+    errBox.innerText = translateLoginError(errBox.dataset.rawError, l);
+  }
 }
 
 // Nếu đã đăng nhập trước đó thì chuyển thẳng vào Tổng quan
@@ -201,10 +240,13 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
       localStorage.setItem("arsmart_user", JSON.stringify(result.user));
       window.location.href = "dashboard.html";
     } else {
-      errBox.innerText = result.error || t.errDefault;
+      const rawErr = result.error || "Sai tên đăng nhập hoặc mật khẩu!";
+      errBox.dataset.rawError = rawErr;
+      errBox.innerText = translateLoginError(rawErr, getLoginLang());
       errBox.style.display = "block";
     }
   } catch (err) {
+    errBox.dataset.rawError = "";
     errBox.innerText = t.errConn + err.message;
     errBox.style.display = "block";
   } finally {
