@@ -3,7 +3,7 @@
 ========================================================= */
 const MASTER_API_URL =
   "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-   
+
 const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
 if (!currentUser) {
   window.location.href = "login.html";
