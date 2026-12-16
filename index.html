@@ -1126,10 +1126,42 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  document.getElementById("trialForm").addEventListener("submit", function (e) {
+  document.getElementById("trialForm").addEventListener("submit", async function (e) {
     e.preventDefault();
-    document.getElementById("formSuccessMsg").style.display = "block";
-    this.reset();
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerText;
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Đang gửi...";
+
+    const payload = {
+      submittedAt: new Date().toISOString(),
+      companyName: this.elements[0]?.value.trim() || "",
+      contactName: this.elements[1]?.value.trim() || "",
+      email: this.elements[2]?.value.trim() || "",
+      phone: this.elements[3]?.value.trim() || "",
+      notes: this.elements[4]?.value.trim() || ""
+    };
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "addTrialRequest", data: payload })
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        document.getElementById("formSuccessMsg").style.display = "block";
+        this.reset();
+      } else {
+        alert("Lỗi lưu yêu cầu: " + (result.error || "Không xác định"));
+      }
+    } catch (err) {
+      alert("Lỗi kết nối: " + err.message);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerText = originalText;
+    }
   });
 });
 </script>
