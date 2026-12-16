@@ -202,6 +202,13 @@ tr:hover{background:#f9fafb;}
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
 
 const INVOICE_DICT = {
+  "AR‑Smart | Quản lý hóa đơn": {
+    en: "AR-Smart | Invoice Management",
+    fr: "AR-Smart | Gestion des factures",
+    zh: "AR-Smart | 发票管理",
+    ja: "AR-Smart | 請求書管理",
+    ko: "AR-Smart | 청구서 관리"
+  },
   "Quản lý hóa đơn & Công nợ": {
     en: "Invoice & AR Management",
     fr: "Gestion des factures et créances",
@@ -391,6 +398,13 @@ const INVOICE_DICT = {
     ja: "請求書データを読み込んでいます...",
     ko: "청구서 데이터를 불러오는 중..."
   },
+  "Không tải được dữ liệu hóa đơn:": {
+    en: "Unable to load invoice data:",
+    fr: "Impossible de charger les factures :",
+    zh: "无法加载发票数据：",
+    ja: "請求書データを読み込めません：",
+    ko: "청구서 데이터를 불러올 수 없습니다:"
+  },
   "Không tìm thấy hóa đơn phù hợp.": {
     en: "No matching invoices found.",
     fr: "Aucune facture correspondante.",
@@ -446,13 +460,6 @@ const INVOICE_DICT = {
     zh: "天",
     ja: "日",
     ko: "일"
-  },
-  "Quá hạn": {
-    en: "Overdue",
-    fr: "En retard",
-    zh: "逾期",
-    ja: "延滞",
-    ko: "연체"
   },
   "Thu một phần": {
     en: "Partially Paid",
@@ -512,6 +519,7 @@ const API_URL =
 let invoices = [];
 let customerMap = {};
 let currentFilter = "ALL";
+let activeZaloPayload = null;
 
 function formatMoney(v) {
   const lang = getLang();
@@ -527,10 +535,13 @@ function shortMoney(v) {
   return formatMoney(v);
 }
 
-function formatDateVN(val) {
+function formatDateLocale(val) {
   if (!val) return "-";
   const d = new Date(val);
-  return isNaN(d) ? val : d.toLocaleDateString("vi-VN");
+  if (isNaN(d)) return val;
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return d.toLocaleDateString(localeMap[lang] || "vi-VN");
 }
 
 function getComputedStatus(inv) {
@@ -559,6 +570,7 @@ function getComputedStatus(inv) {
 function applyInvoicePageLanguage() {
   const lang = getLang();
   localStorage.setItem("arsmart_lang", lang);
+  document.title = tInvoice("AR‑Smart | Quản lý hóa đơn", "AR‑Smart | Quản lý hóa đơn");
 
   const entries = Object.entries(INVOICE_DICT).sort((a, b) => b[0].length - a[0].length);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -607,6 +619,10 @@ function refreshInvoicesView() {
     updateKPI();
     applyFilters();
   }
+  if (activeZaloPayload && document.getElementById("zaloModal").classList.contains("open")) {
+    const p = activeZaloPayload;
+    openZaloReminder(p.custName, p.invoiceNo, p.outstanding, p.dueDateRaw, p.diffDays);
+  }
   applyInvoicePageLanguage();
 }
 
@@ -635,7 +651,7 @@ async function loadInvoices() {
     document.getElementById("invoiceTable").innerHTML = `
       <tr>
         <td colspan="9" style="color:#dc2626;padding:20px;">
-          Không tải được dữ liệu hóa đơn: ${e.message}
+          ${tInvoice("Không tải được dữ liệu hóa đơn:", "Không tải được dữ liệu hóa đơn:")} ${e.message}
         </td>
       </tr>`;
     applyInvoicePageLanguage();
@@ -694,7 +710,7 @@ function renderTable(data) {
       : Math.max(0, invAmt - outAmt);
 
     const st = getComputedStatus(inv);
-    const dueVN = formatDateVN(inv.dueDate);
+    const dueFormatted = formatDateLocale(inv.dueDate);
 
     let dueSub = "";
     if (st.code === "OPEN" && st.diffDays <= 0) {
@@ -704,22 +720,23 @@ function renderTable(data) {
         : `<span class="due-note" style="color:#6b7280;">${tInvoice("Còn", "Còn")} ${rem} ${tInvoice("ngày", "ngày")}</span>`;
     }
 
-    const safeCust = custName.replace(/'/g, "\\'");
-    const safeInvNo = String(inv.invoiceNo || "").replace(/'/g, "\\'");
+    const safeCust = custName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const safeInvNo = String(inv.invoiceNo || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const safeDueRaw = String(inv.dueDate || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
     tbody.innerHTML += `
       <tr>
         <td><a href="invoice-detail.html?id=${inv.invoiceId}" class="inv-link">${inv.invoiceNo}</a></td>
         <td><a href="customer-detail.html?id=${inv.customerId}" class="cust-link">${custName}</a></td>
-        <td>${formatDateVN(inv.invoiceDate)}</td>
-        <td>${dueVN}${dueSub}</td>
+        <td>${formatDateLocale(inv.invoiceDate)}</td>
+        <td>${dueFormatted}${dueSub}</td>
         <td>${formatMoney(invAmt)}</td>
         <td style="color:#16a34a;font-weight:600;">${formatMoney(paidAmt)}</td>
         <td style="font-weight:700;color:${outAmt > 0 ? '#111827' : '#9ca3af'};">${formatMoney(outAmt)}</td>
         <td><span class="status ${st.cls}">${st.label}</span></td>
         <td>
           ${outAmt > 0
-            ? `<button type="button" class="btn-zalo" onclick="openZaloReminder('${safeCust}', '${safeInvNo}', ${outAmt}, '${dueVN}', ${st.diffDays})">💬 ${tInvoice("Nhắc Zalo", "Nhắc Zalo")}</button>`
+            ? `<button type="button" class="btn-zalo" onclick="openZaloReminder('${safeCust}', '${safeInvNo}', ${outAmt}, '${safeDueRaw}', ${st.diffDays})">💬 ${tInvoice("Nhắc Zalo", "Nhắc Zalo")}</button>`
             : `<span style="color:#9ca3af;font-size:12px;">${tInvoice("Đã tất toán", "Đã tất toán")}</span>`}
         </td>
       </tr>`;
@@ -757,37 +774,72 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
   });
 });
 
-function openZaloReminder(custName, invoiceNo, outstanding, dueDateVN, diffDays) {
-  const moneyFormatted = formatMoney(outstanding) + " VNĐ";
-  let statusSentence = `sẽ đến hạn thanh toán vào ngày ${dueDateVN}`;
-
-  if (diffDays > 0) {
-    statusSentence = `đã quá hạn thanh toán ${diffDays} ngày (hạn chót: ${dueDateVN})`;
-  } else if (diffDays === 0) {
-    statusSentence = `đến hạn thanh toán trong hôm nay (${dueDateVN})`;
-  }
-
+function buildZaloTemplate(lang, custName, invoiceNo, moneyFormatted, dueFormatted, diffDays) {
   const senderName = (typeof currentUser !== "undefined" && currentUser)
     ? (currentUser.name || currentUser.username)
-    : "Phòng Kế toán Công nợ";
+    : (lang === "vi" ? "Phòng Kế toán Công nợ" : "AR Accounting Dept.");
 
-  const template =
-`Kính gửi Quý khách hàng ${custName},
+  if (lang === "en") {
+    const statusEn = diffDays > 0
+      ? `is overdue by ${diffDays} day(s) (due date: ${dueFormatted})`
+      : (diffDays === 0 ? `is due today (${dueFormatted})` : `will be due on ${dueFormatted}`);
+    return `Dear ${custName},\n\nThis is ${senderName} from the Accounts Receivable Department. We would like to kindly remind you regarding Invoice #${invoiceNo} with an outstanding balance of ${moneyFormatted}, which ${statusEn}.\n\nPlease arrange payment at your earliest convenience to ensure smooth order fulfillment and maintain your credit limit.\nPayment Reference: Payment INV ${invoiceNo}\n\nIf you have already made the payment, please disregard this message or share the bank transfer receipt for reconciliation. Thank you!`;
+  }
+  if (lang === "fr") {
+    const statusFr = diffDays > 0
+      ? `est en retard de ${diffDays} jour(s) (échéance : ${dueFormatted})`
+      : (diffDays === 0 ? `arrive à échéance aujourd'hui (${dueFormatted})` : `arrivera à échéance le ${dueFormatted}`);
+    return `Cher client ${custName},\n\nIci ${senderName} du service Comptabilité Clients. Nous vous informons que la facture n° ${invoiceNo}, d'un solde restant de ${moneyFormatted}, ${statusFr}.\n\nMerci d'organiser le règlement dans les meilleurs délais afin de préserver votre limite de crédit.\nLibellé de virement : Paiement Facture ${invoiceNo}\n\nSi le paiement a déjà été effectué, veuillez ignorer ce message ou nous transmettre l'avis de virement. Cordialement !`;
+  }
+  if (lang === "zh") {
+    const statusZh = diffDays > 0
+      ? `已逾期 ${diffDays} 天（原到期日：${dueFormatted}）`
+      : (diffDays === 0 ? `将于今日（${dueFormatted}）到期` : `将于 ${dueFormatted} 到期`);
+    return `尊敬的客户 ${custName}：\n\n您好！我是应收账款部 ${senderName}。特此提醒您，贵司发票号 ${invoiceNo} 尚有未结金额 ${moneyFormatted}，${statusZh}。\n\n请尽快安排付款，以确保后续供货顺畅并维持您的信用额度。\n转账备注：付款发票 ${invoiceNo}\n\n如贵司已完成付款，请忽略此通知或发送付款回单以便核对。谢谢！`;
+  }
+  if (lang === "ja") {
+    const statusJa = diffDays > 0
+      ? `${diffDays}日延滞しております（支払期日：${dueFormatted}）`
+      : (diffDays === 0 ? `本日（${dueFormatted}）が支払期日となっております` : `${dueFormatted} に支払期日を迎えます`);
+    return `${custName} 御中\n\nいつもお世話になっております。売掛管理担当の ${senderName} です。請求書番号 ${invoiceNo} の未収残高 ${moneyFormatted} につきまして、${statusJa}。\n\n円滑な出荷および与信枠維持のため、お早めにお支払いのお手続きをお願いいたします。\n振込明細：請求書 ${invoiceNo} 支払い\n\nすでにお支払い済みの場合は、行き違いをご容赦いただき振込控をご共有ください。よろしくお願いいたします。`;
+  }
+  if (lang === "ko") {
+    const statusKo = diffDays > 0
+      ? `${diffDays}일 연체되었습니다 (만기일: ${dueFormatted})`
+      : (diffDays === 0 ? `오늘(${dueFormatted}) 만기입니다` : `${dueFormatted} 만기 예정입니다`);
+    return `존경하는 ${custName} 고객님께,\n\n안녕하세요, 채권관리팀 ${senderName}입니다. 청구서 번호 ${invoiceNo}의 미수 잔액 ${moneyFormatted} 건이 ${statusKo}.\n\n원활한 출고 진행과 여신 한도 유지를 위해 조속한 결제를 부탁드립니다.\n입금 적요: 청구서 ${invoiceNo} 결제\n\n이미 결제하신 경우 본 안내를 양해해 주시고 이체 확인증을 보내주시면 감사하겠습니다.`;
+  }
 
-Em là ${senderName} - Bộ phận Kế toán Công nợ xin trân trọng thông báo khoản công nợ theo hóa đơn số ${invoiceNo} với số tiền còn lại là ${moneyFormatted} ${statusSentence}.
+  let statusSentence = `sẽ đến hạn thanh toán vào ngày ${dueFormatted}`;
+  if (diffDays > 0) {
+    statusSentence = `đã quá hạn thanh toán ${diffDays} ngày (hạn chót: ${dueFormatted})`;
+  } else if (diffDays === 0) {
+    statusSentence = `đến hạn thanh toán trong hôm nay (${dueFormatted})`;
+  }
+  return `Kính gửi Quý khách hàng ${custName},\n\nEm là ${senderName} - Bộ phận Kế toán Công nợ xin trân trọng thông báo khoản công nợ theo hóa đơn số ${invoiceNo} với số tiền còn lại là ${moneyFormatted} ${statusSentence}.\n\nQuý khách vui lòng kiểm tra và sắp xếp thanh toán sớm giúp công ty để đảm bảo tiến độ giao hàng và duy trì hạn mức tín dụng.\nNội dung chuyển khoản: Thanh toan HD ${invoiceNo}\n\nNếu Quý khách đã thanh toán, vui lòng bỏ qua thông báo này hoặc gửi giúp em ủy nhiệm chi để đối chiếu. Trân trọng cảm ơn!`;
+}
 
-Quý khách vui lòng kiểm tra và sắp xếp thanh toán sớm giúp công ty để đảm bảo tiến độ giao hàng và duy trì hạn mức tín dụng.
-Nội dung chuyển khoản: Thanh toan HD ${invoiceNo}
+function openZaloReminder(custName, invoiceNo, outstanding, dueDateRaw, diffDays) {
+  activeZaloPayload = { custName, invoiceNo, outstanding, dueDateRaw, diffDays };
+  const lang = getLang();
+  const dueFormatted = formatDateLocale(dueDateRaw);
+  const moneyFormatted = formatMoney(outstanding) + (lang === "vi" ? " VNĐ" : " VND");
 
-Nếu Quý khách đã thanh toán, vui lòng bỏ qua thông báo này hoặc gửi giúp em ủy nhiệm chi để đối chiếu. Trân trọng cảm ơn!`;
-
-  document.getElementById("zaloMsgText").value = template;
+  document.getElementById("zaloMsgText").value = buildZaloTemplate(
+    lang,
+    custName,
+    invoiceNo,
+    moneyFormatted,
+    dueFormatted,
+    diffDays
+  );
   document.getElementById("copyZaloBtn").innerText = "📋 " + tInvoice("Sao chép gửi Zalo", "Sao chép gửi Zalo");
   document.getElementById("zaloModal").classList.add("open");
   applyInvoicePageLanguage();
 }
 
 function closeZaloModal() {
+  activeZaloPayload = null;
   document.getElementById("zaloModal").classList.remove("open");
 }
 
@@ -828,9 +880,5 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 </body>
-</html>"""
+</html>
 
-with open("invoices.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Saved invoices.html successfully, length:", len(html_content))
