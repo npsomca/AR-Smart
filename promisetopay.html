@@ -591,12 +591,18 @@ function formatMoney(v){
   const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
   return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
 }
-function shortMoney(v){
-    v = Number(v || 0);
-    const isVi = getLang() === "vi";
-    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
-    if(v >= 1000000) return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
-    return formatMoney(v);
+function money(v) {
+  if (window.formatARMoney) {
+    return window.formatARMoney(v);
+  }
+  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+}
+
+function shortMoney(v) {
+  if (window.formatARShortMoney) {
+    return window.formatARShortMoney(v, null, typeof getLang === "function" ? getLang() : null);
+  }
+  return money(v);
 }
 
 async function postToSheet(action, data){
