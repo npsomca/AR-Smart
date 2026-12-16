@@ -134,6 +134,7 @@ td{padding:11px 14px;border-top:1px solid #f3f4f6;font-size:13px;}
 </div>
 
 <div class="footer">AR‑Smart v2.0 | Bulk Excel & CSV Importer</div>
+
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -160,21 +161,7 @@ const IMPORT_DICT = {
     ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込",
     ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기"
   },
-  "Nhập hàng loạt danh mục Customer hoặc Hóa đơn công nợ vào Google Sheets": {
-    en: "Bulk import Customer master data or AR Invoices into Google Sheets",
-    fr: "Import en masse des clients ou factures dans Google Sheets",
-    zh: "批量导入客户名录或应收发票至 Google 表格",
-    ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込",
-    ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기"
-  },
   "1. Import Danh mục Khách hàng": {
-    en: "1. Import Customer Directory",
-    fr: "1. Importer la liste des clients",
-    zh: "1. 导入客户名录",
-    ja: "1. 顧客一覧のインポート",
-    ko: "1. 고객 목록 가져오기"
-  },
-  "1. Import Danh mục Customer": {
     en: "1. Import Customer Directory",
     fr: "1. Importer la liste des clients",
     zh: "1. 导入客户名录",
@@ -188,13 +175,6 @@ const IMPORT_DICT = {
     ja: "標準列：",
     ko: "표준 열:"
   },
-  "(Code Client hoặc Tên KH)": {
-    en: "(Customer Code or Customer Name)",
-    fr: "(Code client ou nom du client)",
-    zh: "（客户编码或客户名称）",
-    ja: "（顧客コードまたは顧客名）",
-    ko: "(고객 코드 또는 고객명)"
-  },
   "(Mã KH hoặc Tên KH)": {
     en: "(Customer Code or Customer Name)",
     fr: "(Code ou nom client)",
@@ -202,21 +182,7 @@ const IMPORT_DICT = {
     ja: "（顧客コードまたは顧客名）",
     ko: "(고객 코드 또는 고객명)"
   },
-  "(Customer Code hoặc Tên KH)": {
-    en: "(Customer Code or Customer Name)",
-    fr: "(Code ou nom client)",
-    zh: "（客户编码或客户名称）",
-    ja: "（顧客コードまたは顧客名）",
-    ko: "(고객 코드 또는 고객명)"
-  },
   "Chọn hoặc kéo thả file Excel / CSV Khách hàng": {
-    en: "Select or drag and drop Customer Excel / CSV file",
-    fr: "Sélectionner ou glisser un fichier Excel / CSV clients",
-    zh: "选择或拖放客户 Excel / CSV 文件",
-    ja: "顧客 Excel / CSV ファイルを選択またはドラッグ＆ドロップ",
-    ko: "고객 Excel / CSV 파일 선택 또는 끌어다 놓기"
-  },
-  "Chọn hoặc kéo thả file Excel / CSV Customer": {
     en: "Select or drag and drop Customer Excel / CSV file",
     fr: "Sélectionner ou glisser un fichier Excel / CSV clients",
     zh: "选择或拖放客户 Excel / CSV 文件",
@@ -435,51 +401,24 @@ const IMPORT_DICT = {
   }
 };
 
-function normalizeLang(raw) {
-  if (!raw) return null;
-  const s = String(raw).trim().toLowerCase();
-  if (SUPPORTED_LANGS.includes(s)) return s;
-  if (s.startsWith("vi") || s === "vn") return "vi";
-  if (s.startsWith("en") || s === "us") return "en";
-  if (s.startsWith("fr")) return "fr";
-  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
-  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
-  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
-  return null;
-}
-
 function getLang() {
-  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
-  if (fromStorage) return fromStorage;
-  const sel = document.getElementById("globalLangSelect");
-  if (sel) {
-    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
-    if (fromSel) return fromSel;
-  }
-  if (typeof window.arCurrentLang === "string") {
-    const fromGlobal = normalizeLang(window.arCurrentLang);
-    if (fromGlobal) return fromGlobal;
-  }
-  return "vi";
+  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
+  return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
 }
 
-function tImp(key, fallback) {
+function tImp(key) {
   const lang = getLang();
-  if (lang === "vi") return fallback !== undefined ? fallback : key;
-  const item = IMPORT_DICT[key];
-  if (item && item[lang]) return item[lang];
-  return fallback !== undefined ? fallback : key;
+  if (lang === "vi") return key;
+  return (IMPORT_DICT[key] && IMPORT_DICT[key][lang]) ? IMPORT_DICT[key][lang] : key;
 }
 
 let _isApplyingImportLang = false;
-let _importObserver = null;
 
 function translateStringForLang(str, lang) {
   if (!str || lang === "vi") return str;
   const entries = Object.entries(IMPORT_DICT).sort((a, b) => b[0].length - a[0].length);
   let out = str;
-  for (let i = 0; i < entries.length; i++) {
-    const [viText, map] = entries[i];
+  for (const [viText, map] of entries) {
     if (map[lang] && out.includes(viText)) {
       out = out.split(viText).join(map[lang]);
     }
@@ -493,20 +432,13 @@ function applyImportLanguage() {
 
   try {
     const lang = getLang();
-    localStorage.setItem("arsmart_lang", lang);
-
-    if (!document.body.dataset.viTitle) {
-      document.body.dataset.viTitle = document.title;
-    }
-    document.title = lang === "vi"
-      ? document.body.dataset.viTitle
-      : translateStringForLang(document.body.dataset.viTitle, lang);
+    document.title = tImp("AR‑Smart | Import Excel / CSV");
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     let node;
     while ((node = walker.nextNode())) {
       const parentTag = node.parentElement ? node.parentElement.tagName : "";
-      if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+      if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
       if (!node.nodeValue || !node.nodeValue.trim()) continue;
 
       if (node._impOrig === undefined) {
@@ -519,7 +451,7 @@ function applyImportLanguage() {
         }
       } else {
         const translated = translateStringForLang(node._impOrig, lang);
-        if (translated !== node._impOrig && node.nodeValue !== translated) {
+        if (node.nodeValue !== translated) {
           node.nodeValue = translated;
         }
       }
@@ -527,19 +459,6 @@ function applyImportLanguage() {
 
     if (typeof applySystemLanguage === "function") {
       applySystemLanguage(lang);
-    }
-
-    if (lang !== "vi") {
-      const walkerAfter = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-      let nAfter;
-      while ((nAfter = walkerAfter.nextNode())) {
-        const pTag = nAfter.parentElement ? nAfter.parentElement.tagName : "";
-        if (pTag === "SCRIPT" || pTag === "STYLE" || !nAfter.nodeValue || !nAfter.nodeValue.trim()) continue;
-        const fixed = translateStringForLang(nAfter.nodeValue, lang);
-        if (fixed !== nAfter.nodeValue) {
-          nAfter.nodeValue = fixed;
-        }
-      }
     }
   } finally {
     _isApplyingImportLang = false;
@@ -551,6 +470,8 @@ function refreshImportView() {
     const rows = activePreviewType === "customers" ? parsedCustomers : parsedInvoices;
     renderPreview(activePreviewType, rows);
   }
+  if (lastImportResults.customers) renderStatusMsg("customers", lastImportResults.customers);
+  if (lastImportResults.invoices) renderStatusMsg("invoices", lastImportResults.invoices);
   applyImportLanguage();
 }
 
@@ -566,6 +487,7 @@ const API_URL =
 let parsedCustomers = [];
 let parsedInvoices = [];
 let activePreviewType = null;
+let lastImportResults = { customers: null, invoices: null };
 
 function money(v){
   const lang = getLang();
@@ -637,7 +559,9 @@ setupDropZone("invDropZone", "invFileInput");
 document.getElementById("custFileInput").addEventListener("change", function(e){
     const file = e.target.files[0];
     if(!file) return;
-    document.getElementById("custFileName").innerText = "📄 " + file.name;
+    const nameEl = document.getElementById("custFileName");
+    nameEl.innerText = "📄 " + file.name;
+    if (nameEl.firstChild) nameEl.firstChild._impOrig = nameEl.innerText;
 
     readSpreadsheet(file, rows => {
         parsedCustomers = rows.map(r => ({
@@ -659,7 +583,9 @@ document.getElementById("custFileInput").addEventListener("change", function(e){
 document.getElementById("invFileInput").addEventListener("change", function(e){
     const file = e.target.files[0];
     if(!file) return;
-    document.getElementById("invFileName").innerText = "📄 " + file.name;
+    const nameEl = document.getElementById("invFileName");
+    nameEl.innerText = "📄 " + file.name;
+    if (nameEl.firstChild) nameEl.firstChild._impOrig = nameEl.innerText;
 
     readSpreadsheet(file, rows => {
         parsedInvoices = rows.map(r => {
@@ -684,19 +610,22 @@ document.getElementById("invFileInput").addEventListener("change", function(e){
 });
 
 function renderPreview(type, rows){
-    const countLabel = rows.length > 0 ? `${rows.length} ${tImp("dòng hợp lệ", "dòng hợp lệ")}` : `0 ${tImp("dòng", "dòng")}`;
-    document.getElementById("previewTitle").innerText = `👁️ ${tImp("Xem trước dữ liệu", "Xem trước dữ liệu")} (${countLabel})`;
+    const countLabel = rows.length > 0 ? `${rows.length} ${tImp("dòng hợp lệ")}` : `0 ${tImp("dòng")}`;
+    const titleEl = document.getElementById("previewTitle");
+    titleEl.innerText = `👁️ ${tImp("Xem trước dữ liệu")} (${countLabel})`;
+    if (titleEl.firstChild) titleEl.firstChild._impOrig = `👁️ Xem trước dữ liệu (${rows.length > 0 ? rows.length + " dòng hợp lệ" : "0 dòng"})`;
+
     const thead = document.getElementById("previewHead");
     const tbody = document.getElementById("previewBody");
 
     if(!rows.length){
         thead.innerHTML = "";
-        tbody.innerHTML = `<tr><td style="text-align:center;color:#ef4444;padding:20px;">${tImp("Không tìm thấy dòng dữ liệu hợp lệ trong file.", "Không tìm thấy dòng dữ liệu hợp lệ trong file.")}</td></tr>`;
+        tbody.innerHTML = `<tr><td style="text-align:center;color:#ef4444;padding:20px;">${tImp("Không tìm thấy dòng dữ liệu hợp lệ trong file.")}</td></tr>`;
         return;
     }
 
     if(type === "customers"){
-        thead.innerHTML = `<tr><th>${tImp("Mã KH", "Mã KH")}</th><th>${tImp("Tên khách hàng", "Tên khách hàng")}</th><th>${tImp("MST", "MST")}</th><th>${tImp("Ngành hàng", "Ngành hàng")}</th><th>${tImp("Hạn mức", "Hạn mức")}</th></tr>`;
+        thead.innerHTML = `<tr><th>${tImp("Mã KH")}</th><th>${tImp("Tên khách hàng")}</th><th>${tImp("MST")}</th><th>${tImp("Ngành hàng")}</th><th>${tImp("Hạn mức")}</th></tr>`;
         tbody.innerHTML = rows.slice(0, 50).map(r => `
             <tr>
                 <td style="font-weight:700;color:#2563eb;">${r.customerCode}</td>
@@ -707,7 +636,7 @@ function renderPreview(type, rows){
             </tr>
         `).join("");
     } else {
-        thead.innerHTML = `<tr><th>${tImp("Số HĐ", "Số HĐ")}</th><th>${tImp("Khách hàng (Key)", "Khách hàng (Key)")}</th><th>${tImp("Ngày HĐ", "Ngày HĐ")}</th><th>${tImp("Hạn TT", "Hạn TT")}</th><th>${tImp("Giá trị HĐ", "Giá trị HĐ")}</th><th>${tImp("Còn nợ", "Còn nợ")}</th></tr>`;
+        thead.innerHTML = `<tr><th>${tImp("Số HĐ")}</th><th>${tImp("Khách hàng (Key)")}</th><th>${tImp("Ngày HĐ")}</th><th>${tImp("Hạn TT")}</th><th>${tImp("Giá trị HĐ")}</th><th>${tImp("Còn nợ")}</th></tr>`;
         tbody.innerHTML = rows.slice(0, 50).map(r => `
             <tr>
                 <td style="font-weight:700;color:#2563eb;">${r.invoiceNo}</td>
@@ -721,6 +650,26 @@ function renderPreview(type, rows){
     }
 }
 
+function renderStatusMsg(type, info) {
+    const msgEl = document.getElementById(type === "customers" ? "custStatusMsg" : "invStatusMsg");
+    if (!msgEl || !info) return;
+    if (info.ok) {
+        msgEl.className = "status-msg msg-ok";
+        msgEl.innerText = `✅ ${tImp("Đã import thành công")} ${info.inserted} ${tImp("dòng")} (${tImp("bỏ qua")} ${info.skipped} ${tImp("dòng trùng/không khớp")}).`;
+    } else if (info.connErr) {
+        msgEl.className = "status-msg msg-err";
+        msgEl.innerText = `❌ ${tImp("Lỗi kết nối:")} ${info.detail}`;
+    } else {
+        msgEl.className = "status-msg msg-err";
+        msgEl.innerText = `❌ ${tImp("Lỗi:")} ${info.detail || tImp("Không thể import")}`;
+    }
+    if (msgEl.firstChild) {
+        msgEl.firstChild._impOrig = info.ok
+            ? `✅ Đã import thành công ${info.inserted} dòng (bỏ qua ${info.skipped} dòng trùng/không khớp).`
+            : (info.connErr ? `❌ Lỗi kết nối: ${info.detail}` : `❌ Lỗi: ${info.detail || "Không thể import"}`);
+    }
+}
+
 async function uploadBatch(type){
     const isCust = type === "customers";
     const rows = isCust ? parsedCustomers : parsedInvoices;
@@ -728,7 +677,7 @@ async function uploadBatch(type){
     const msgEl = document.getElementById(isCust ? "custStatusMsg" : "invStatusMsg");
 
     btn.disabled = true;
-    btn.innerText = tImp("Đang đẩy lên Sheets...", "Đang đẩy lên Sheets...");
+    btn.innerText = tImp("Đang đẩy lên Sheets...");
     msgEl.className = "status-msg";
     msgEl.style.display = "none";
 
@@ -744,30 +693,28 @@ async function uploadBatch(type){
         const result = await res.json();
 
         if(result.success){
-            msgEl.className = "status-msg msg-ok";
-            msgEl.innerText = `✅ ${tImp("Đã import thành công", "Đã import thành công")} ${result.inserted} ${tImp("dòng", "dòng")} (${tImp("bỏ qua", "bỏ qua")} ${result.skipped} ${tImp("dòng trùng/không khớp", "dòng trùng/không khớp")}).`;
+            lastImportResults[type] = { ok: true, inserted: result.inserted, skipped: result.skipped };
+            renderStatusMsg(type, lastImportResults[type]);
             if(isCust) parsedCustomers = []; else parsedInvoices = [];
         } else {
-            msgEl.className = "status-msg msg-err";
-            msgEl.innerText = `❌ ${tImp("Lỗi:", "Lỗi:")} ` + (result.error || tImp("Không thể import", "Không thể import"));
+            lastImportResults[type] = { ok: false, detail: result.error };
+            renderStatusMsg(type, lastImportResults[type]);
             btn.disabled = false;
         }
     } catch (err) {
-        msgEl.className = "status-msg msg-err";
-        msgEl.innerText = `❌ ${tImp("Lỗi kết nối:", "Lỗi kết nối:")} ` + err.message;
+        lastImportResults[type] = { ok: false, connErr: true, detail: err.message };
+        renderStatusMsg(type, lastImportResults[type]);
         btn.disabled = false;
     } finally {
-        btn.innerText = `🚀 ${tImp("Đẩy dữ liệu lên hệ thống", "Đẩy dữ liệu lên hệ thống")}`;
+        btn.innerText = `🚀 ${tImp("Đẩy dữ liệu lên hệ thống")}`;
+        if (btn.firstChild) btn.firstChild._impOrig = "🚀 Đẩy dữ liệu lên hệ thống";
     }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "globalLangSelect") {
-      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
-      if (normalized) {
-        localStorage.setItem("arsmart_lang", normalized);
-      }
+      localStorage.setItem("arsmart_lang", e.target.value);
       setTimeout(refreshImportView, 0);
     }
   });
@@ -783,3 +730,4 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 </body>
 </html>
+
