@@ -985,16 +985,18 @@ let previewNumbers = {
   b90: 0
 };
 
-function shortMoney(v){
-  v = Number(v || 0);
-  if (currentLang === "vi") {
-    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
-    if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
-    return new Intl.NumberFormat("vi-VN").format(v);
+function money(v) {
+  if (window.formatARMoney) {
+    return window.formatARMoney(v);
   }
-  if (v >= 1000000000) return (v / 1000000000).toFixed(2) + "B";
-  if (v >= 1000000) return (v / 1000000).toFixed(0) + "M";
-  return new Intl.NumberFormat("en-US").format(v);
+  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+}
+
+function shortMoney(v) {
+  if (window.formatARShortMoney) {
+    return window.formatARShortMoney(v, null, typeof getLang === "function" ? getLang() : null);
+  }
+  return money(v);
 }
 
 function renderPreviewNumbers(){
