@@ -8,12 +8,12 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#1f2937;}
 .navbar{background:#111827;display:flex;justify-content:space-between;align-items:center;padding:16px 35px;position:sticky;top:0;z-index:1000;}
-.logo{color:#60a5fa;text-decoration:none;font-size:26px;font-weight:700;}
-.nav-links{display:flex;align-items:center;gap:28px;}
-.nav-links a{color:white;text-decoration:none;font-weight:600;}
+.logo{color:#60a5fa;text-decoration:none;font-size:26px;font-weight:700;flex-shrink:0;}
+.nav-links{display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.nav-links a{color:white;text-decoration:none;font-weight:600;font-size:15px;}
 .nav-links a:hover,.active{color:#60a5fa !important;}
 .dropdown{position:relative;display:inline-block;}
-.dropdown-btn{background:none;border:none;font:inherit;color:white;font-weight:600;cursor:pointer;padding:8px 0;-webkit-tap-highlight-color:transparent;}
+.dropdown-btn{background:none;border:none;font:inherit;color:white;font-weight:600;font-size:15px;cursor:pointer;padding:8px 0;-webkit-tap-highlight-color:transparent;}
 .dropdown-btn:hover{color:#60a5fa;}
 .dropdown-menu{display:none;position:absolute;top:100%;left:0;min-width:240px;background:white;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:1001;}
 .dropdown-menu.show{display:block;}
@@ -30,7 +30,7 @@ body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#1f2937;}
 .card h3{color:#6b7280;font-size:14px;margin-bottom:10px;}
 .card .value{font-size:32px;font-weight:700;color:#111827;}
 .card .sub-text{font-size:12px;color:#6b7280;margin-top:6px;}
-.kpi-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.kpi-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
 .total{border-left:6px solid #8b5cf6;}.total .kpi-icon{background:#f3e8ff;}
 .pending{border-left:6px solid #f59e0b;}.pending .kpi-icon{background:#fef3c7;}
 .kept{border-left:6px solid #10b981;}.kept .kpi-icon{background:#dcfce7;}
@@ -168,20 +168,411 @@ tr:hover{background:#f9fafb;}
 <div class="footer">AR‑Smart v2.0 | 2-Way Sync with Google Sheets</div>
 <script src="auth.js"></script>
 <script>
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const PTP_DICT = {
+  "AR‑Smart | Cam kết thanh toán": {
+    en: "AR-Smart | Promise to Pay (PTP)",
+    fr: "AR-Smart | Promesses de paiement (PTP)",
+    zh: "AR-Smart | 付款承诺 (PTP)",
+    ja: "AR-Smart | 支払約束 (PTP)",
+    ko: "AR-Smart | 지급 약속 (PTP)"
+  },
+  "Cam kết thanh toán (PTP)": {
+    en: "Promise to Pay (PTP)",
+    fr: "Promesses de paiement (PTP)",
+    zh: "付款承诺 (PTP)",
+    ja: "支払約束 (PTP)",
+    ko: "지급 약속 (PTP)"
+  },
+  "Theo dõi lịch hẹn thanh toán và đồng bộ trực tiếp với sheet PromiseToPay": {
+    en: "Track payment promises and sync directly with the PromiseToPay sheet",
+    fr: "Suivez les promesses de paiement et synchronisez avec la feuille PromiseToPay",
+    zh: "跟踪付款承诺并与 PromiseToPay 表格实时同步",
+    ja: "支払約束を追跡し、PromiseToPayシートと直接同期",
+    ko: "지급 약속 일정을 추적하고 PromiseToPay 시트와 직접 동기화"
+  },
+  "Tổng cam kết": {
+    en: "Total PTPs",
+    fr: "Total promesses",
+    zh: "承诺总数",
+    ja: "約束総数",
+    ko: "총 약속 건수"
+  },
+  "Tổng giá trị:": {
+    en: "Total value:",
+    fr: "Valeur totale :",
+    zh: "总金额：",
+    ja: "合計金額：",
+    ko: "총 금액:"
+  },
+  "Đang chờ": {
+    en: "Pending",
+    fr: "En attente",
+    zh: "待履行",
+    ja: "待機中",
+    ko: "대기 중"
+  },
+  "Đã thực hiện": {
+    en: "Kept",
+    fr: "Tenue",
+    zh: "已履行",
+    ja: "履行済み",
+    ko: "이행됨"
+  },
+  "Thất hứa": {
+    en: "Broken",
+    fr: "Non tenue",
+    zh: "违约",
+    ja: "不履行",
+    ko: "미이행"
+  },
+  "Giá trị:": {
+    en: "Value:",
+    fr: "Valeur :",
+    zh: "金额：",
+    ja: "金額：",
+    ko: "금액:"
+  },
+  "Tìm khách hàng, mã cam kết hoặc nhân viên thu hồi...": {
+    en: "Search customer, PTP code, or collector...",
+    fr: "Rechercher client, code PTP ou chargé de recouvrement...",
+    zh: "搜索客户、承诺编号或催收人员...",
+    ja: "顧客・約束コード・回収担当者で検索...",
+    ko: "고객사, 약속 코드 또는 회수 담당자 검색..."
+  },
+  "Tất cả": {
+    en: "All",
+    fr: "Tous",
+    zh: "全部",
+    ja: "すべて",
+    ko: "전체"
+  },
+  "Đang chờ": {
+    en: "Pending",
+    fr: "En attente",
+    zh: "待履行",
+    ja: "待機中",
+    ko: "대기 중"
+  },
+  "Đã thực hiện": {
+    en: "Kept",
+    fr: "Tenue",
+    zh: "已履行",
+    ja: "履行済み",
+    ko: "이행됨"
+  },
+  "Thất hứa": {
+    en: "Broken",
+    fr: "Non tenue",
+    zh: "违约",
+    ja: "不履行",
+    ko: "미이행"
+  },
+  "Tạo cam kết mới": {
+    en: "New PTP",
+    fr: "Nouvelle promesse",
+    zh: "新建承诺",
+    ja: "新規約束を作成",
+    ko: "새 약속 생성"
+  },
+  "Mã cam kết": {
+    en: "PTP Code",
+    fr: "Code PTP",
+    zh: "承诺编号",
+    ja: "約束コード",
+    ko: "약속 코드"
+  },
+  "Khách hàng": {
+    en: "Customer",
+    fr: "Client",
+    zh: "客户",
+    ja: "顧客",
+    ko: "고객사"
+  },
+  "Số tiền cam kết": {
+    en: "Promised Amount",
+    fr: "Montant promis",
+    zh: "承诺金额",
+    ja: "約束金額",
+    ko: "약속 금액"
+  },
+  "Ngày cam kết": {
+    en: "Promise Date",
+    fr: "Date promise",
+    zh: "承诺日期",
+    ja: "約束日",
+    ko: "약속일"
+  },
+  "Trạng thái": {
+    en: "Status",
+    fr: "Statut",
+    zh: "状态",
+    ja: "ステータス",
+    ko: "상태"
+  },
+  "Nhân viên thu hồi": {
+    en: "Collector",
+    fr: "Chargé de recouvrement",
+    zh: "催收人员",
+    ja: "回収担当者",
+    ko: "회수 담당자"
+  },
+  "Cập nhật nhanh": {
+    en: "Quick Update",
+    fr: "Mise à jour rapide",
+    zh: "快捷更新",
+    ja: "クイック更新",
+    ko: "빠른 업데이트"
+  },
+  "Đã thu": {
+    en: "Kept",
+    fr: "Tenue",
+    zh: "已收款",
+    ja: "回収済",
+    ko: "수금완료"
+  },
+  "Thất hứa": {
+    en: "Broken",
+    fr: "Non tenue",
+    zh: "违约",
+    ja: "不履行",
+    ko: "미이행"
+  },
+  "Đang tải dữ liệu cam kết...": {
+    en: "Loading payment promises...",
+    fr: "Chargement des promesses de paiement...",
+    zh: "正在加载付款承诺数据...",
+    ja: "支払約束データを読み込んでいます...",
+    ko: "지급 약속 데이터를 불러오는 중..."
+  },
+  "Chưa có cam kết thanh toán nào.": {
+    en: "No payment promises found.",
+    fr: "Aucune promesse de paiement trouvée.",
+    zh: "暂无付款承诺记录。",
+    ja: "支払約束がありません。",
+    ko: "지급 약속 내역이 없습니다."
+  },
+  "Không tải được dữ liệu cam kết.": {
+    en: "Failed to load payment promises.",
+    fr: "Échec du chargement des promesses de paiement.",
+    zh: "无法加载付款承诺数据。",
+    ja: "支払約束データを読み込めませんでした。",
+    ko: "지급 약속 데이터를 불러올 수 없습니다."
+  },
+  "Tạo cam kết thanh toán mới": {
+    en: "Create New Promise to Pay",
+    fr: "Créer une nouvelle promesse de paiement",
+    zh: "创建新的付款承诺",
+    ja: "新規支払約束の作成",
+    ko: "새 지급 약속 만들기"
+  },
+  "Mã cam kết *": {
+    en: "PTP Code *",
+    fr: "Code PTP *",
+    zh: "承诺编号 *",
+    ja: "約束コード *",
+    ko: "약속 코드 *"
+  },
+  "Khách hàng *": {
+    en: "Customer *",
+    fr: "Client *",
+    zh: "客户 *",
+    ja: "顧客 *",
+    ko: "고객사 *"
+  },
+  "Số tiền cam kết (VNĐ) *": {
+    en: "Promised Amount (VND) *",
+    fr: "Montant promis (VND) *",
+    zh: "承诺金额 (VND) *",
+    ja: "約束金額 (VND) *",
+    ko: "약속 금액 (VND) *"
+  },
+  "Ngày hẹn thanh toán *": {
+    en: "Promise Date *",
+    fr: "Date de promesse *",
+    zh: "承诺付款日期 *",
+    ja: "支払約束日 *",
+    ko: "약속 지급일 *"
+  },
+  "Nhân viên phụ trách *": {
+    en: "Assigned Owner *",
+    fr: "Responsable *",
+    zh: "负责人 *",
+    ja: "担当者 *",
+    ko: "담당자 *"
+  },
+  "Hủy": {
+    en: "Cancel",
+    fr: "Annuler",
+    zh: "取消",
+    ja: "キャンセル",
+    ko: "취소"
+  },
+  "Lưu vào Google Sheets": {
+    en: "Save to Google Sheets",
+    fr: "Enregistrer dans Google Sheets",
+    zh: "保存到 Google 表格",
+    ja: "Google スプレッドシートに保存",
+    ko: "Google 스프레드시트에 저장"
+  },
+  "Đang lưu...": {
+    en: "Saving...",
+    fr: "Enregistrement...",
+    zh: "正在保存...",
+    ja: "保存中...",
+    ko: "저장 중..."
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
+}
+
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
+}
+
+function tPTP(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = PTP_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
+
+function formatDateNote(diffDays) {
+  const lang = getLang();
+  const absDays = Math.abs(diffDays);
+  if (diffDays < 0) {
+    const map = {
+      vi: `Quá hẹn ${absDays} ngày`,
+      en: `${absDays}d overdue`,
+      fr: `${absDays}j de retard`,
+      zh: `逾期 ${absDays} 天`,
+      ja: `${absDays}日超過`,
+      ko: `${absDays}일 연체`
+    };
+    return `<span class="date-note" style="color:#dc2626;">${map[lang] || map.vi}</span>`;
+  }
+  if (diffDays === 0) {
+    const map = {
+      vi: "Đến hạn hôm nay",
+      en: "Due today",
+      fr: "Échéance aujourd'hui",
+      zh: "今日到期",
+      ja: "本日期限",
+      ko: "오늘 만기"
+    };
+    return `<span class="date-note" style="color:#d97706;">${map[lang] || map.vi}</span>`;
+  }
+  const map = {
+    vi: `Còn ${diffDays} ngày`,
+    en: `${diffDays}d left`,
+    fr: `${diffDays}j restants`,
+    zh: `剩余 ${diffDays} 天`,
+    ja: `残り ${diffDays} 日`,
+    ko: `${diffDays}일 남음`
+  };
+  return `<span class="date-note" style="color:#2563eb;">${map[lang] || map.vi}</span>`;
+}
+
+function applyPTPPageLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  document.title = tPTP("AR‑Smart | Cam kết thanh toán", "AR‑Smart | Cam kết thanh toán");
+
+  const entries = Object.entries(PTP_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
+
+    if (lang === "vi") {
+      if (node._ptpOrig !== undefined) node.nodeValue = node._ptpOrig;
+      continue;
+    }
+
+    const base = node._ptpOrig !== undefined ? node._ptpOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+    nextVal = nextVal.replace(/(\\d+(?:\\.\\d+)?)\\s*Tỷ\\b/g, "$1B").replace(/(\\d+(?:\\.\\d+)?)\\s*Tr\\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._ptpOrig === undefined) node._ptpOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tPTP(origPh, origPh));
+  });
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshPTPView() {
+  if (ptpList.length) {
+    updateKPI();
+    applyFilters();
+  }
+  applyPTPPageLanguage();
+}
+
 const otherMenuBtn = document.getElementById("otherMenuBtn");
 const otherMenu = document.getElementById("otherMenu");
-otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
-document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
+if (otherMenuBtn && otherMenu) {
+  otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
+  document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
+}
 
 const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 let ptpList = [];
 let currentFilter = "ALL";
 
-function formatMoney(v){ return new Intl.NumberFormat("vi-VN").format(Number(v || 0)); }
+function formatMoney(v){
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
+}
 function shortMoney(v){
     v = Number(v || 0);
-    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
-    if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
+    const isVi = getLang() === "vi";
+    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
+    if(v >= 1000000) return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
     return formatMoney(v);
 }
 
@@ -198,10 +589,10 @@ async function loadPTP(){
     try {
         const res = await fetch(API_URL + "?action=promisetopay");
         ptpList = await res.json();
-        updateKPI();
-        applyFilters();
+        refreshPTPView();
     } catch (e) {
-        document.getElementById("ptpTable").innerHTML = `<tr><td colspan="7" style="color:#dc2626;">Không tải được dữ liệu cam kết.</td></tr>`;
+        document.getElementById("ptpTable").innerHTML = `<tr><td colspan="7" style="color:#dc2626;">${tPTP("Không tải được dữ liệu cam kết.", "Không tải được dữ liệu cam kết.")}</td></tr>`;
+        applyPTPPageLanguage();
     }
 }
 
@@ -212,49 +603,50 @@ function updateKPI(){
     const brokenItems = ptpList.filter(x => x.status === "broken");
 
     document.getElementById("totalPTP").innerText = ptpList.length;
-    document.getElementById("totalPTPAmt").innerText = `Tổng giá trị: ${shortMoney(totalAmt)}`;
+    document.getElementById("totalPTPAmt").innerText = `${tPTP("Tổng giá trị:", "Tổng giá trị:")} ${shortMoney(totalAmt)}`;
     document.getElementById("pendingPTP").innerText = pendingItems.length;
-    document.getElementById("pendingPTPAmt").innerText = `Giá trị: ${shortMoney(pendingItems.reduce((a,b)=>a+Number(b.amount||0),0))}`;
+    document.getElementById("pendingPTPAmt").innerText = `${tPTP("Giá trị:", "Giá trị:")} ${shortMoney(pendingItems.reduce((a,b)=>a+Number(b.amount||0),0))}`;
     document.getElementById("keptPTP").innerText = keptItems.length;
-    document.getElementById("keptPTPAmt").innerText = `Giá trị: ${shortMoney(keptItems.reduce((a,b)=>a+Number(b.amount||0),0))}`;
+    document.getElementById("keptPTPAmt").innerText = `${tPTP("Giá trị:", "Giá trị:")} ${shortMoney(keptItems.reduce((a,b)=>a+Number(b.amount||0),0))}`;
     document.getElementById("brokenPTP").innerText = brokenItems.length;
-    document.getElementById("brokenPTPAmt").innerText = `Giá trị: ${shortMoney(brokenItems.reduce((a,b)=>a+Number(b.amount||0),0))}`;
+    document.getElementById("brokenPTPAmt").innerText = `${tPTP("Giá trị:", "Giá trị:")} ${shortMoney(brokenItems.reduce((a,b)=>a+Number(b.amount||0),0))}`;
 }
 
 function renderPTP(data){
     const tbody = document.getElementById("ptpTable");
     tbody.innerHTML = "";
     if(!data.length){
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:24px;">Chưa có cam kết thanh toán nào.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:24px;">${tPTP("Chưa có cam kết thanh toán nào.", "Chưa có cam kết thanh toán nào.")}</td></tr>`;
         return;
     }
     const today = new Date(); today.setHours(0,0,0,0);
+    const lang = getLang();
+    const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+    const dateLocale = localeMap[lang] || "vi-VN";
 
     data.forEach(item => {
         const d = new Date(item.date); d.setHours(0,0,0,0);
         const diffDays = Math.floor((d - today) / (1000 * 60 * 60 * 24));
         let dateNote = "";
         if(item.status === "pending"){
-            if(diffDays < 0) dateNote = `<span class="date-note" style="color:#dc2626;">Quá hẹn ${Math.abs(diffDays)} ngày</span>`;
-            else if(diffDays === 0) dateNote = `<span class="date-note" style="color:#d97706;">Đến hạn hôm nay</span>`;
-            else dateNote = `<span class="date-note" style="color:#2563eb;">Còn ${diffDays} ngày</span>`;
+            dateNote = formatDateNote(diffDays);
         }
-        let badgeClass = "status-pending", statusText = "Đang chờ";
-        if(item.status === "kept"){ badgeClass = "status-kept"; statusText = "Đã thực hiện"; }
-        else if(item.status === "broken"){ badgeClass = "status-broken"; statusText = "Thất hứa"; }
+        let badgeClass = "status-pending", statusText = tPTP("Đang chờ", "Đang chờ");
+        if(item.status === "kept"){ badgeClass = "status-kept"; statusText = tPTP("Đã thực hiện", "Đã thực hiện"); }
+        else if(item.status === "broken"){ badgeClass = "status-broken"; statusText = tPTP("Thất hứa", "Thất hứa"); }
 
         tbody.innerHTML += `
         <tr>
             <td style="font-weight:700;color:#2563eb;">${item.id}</td>
             <td style="font-weight:600;">${item.customer}</td>
             <td style="font-weight:700;">${formatMoney(item.amount)}</td>
-            <td>${isNaN(d) ? item.date : d.toLocaleDateString("vi-VN")}${dateNote}</td>
+            <td>${isNaN(d) ? item.date : d.toLocaleDateString(dateLocale)}${dateNote}</td>
             <td><span class="status ${badgeClass}">${statusText}</span></td>
             <td>${item.owner}</td>
             <td>
                 <div class="action-btns">
-                    ${item.status !== "kept" ? `<button type="button" class="btn-mini btn-keep" onclick="changeStatus('${item.id}','kept')">✓ Đã thu</button>` : ""}
-                    ${item.status !== "broken" ? `<button type="button" class="btn-mini btn-break" onclick="changeStatus('${item.id}','broken')">✕ Thất hứa</button>` : ""}
+                    ${item.status !== "kept" ? `<button type="button" class="btn-mini btn-keep" onclick="changeStatus('${item.id}','kept')">✓ ${tPTP("Đã thu", "Đã thu")}</button>` : ""}
+                    ${item.status !== "broken" ? `<button type="button" class="btn-mini btn-break" onclick="changeStatus('${item.id}','broken')">✕ ${tPTP("Thất hứa", "Thất hứa")}</button>` : ""}
                 </div>
             </td>
         </tr>`;
@@ -288,19 +680,21 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
         this.classList.add("selected");
         currentFilter = this.dataset.status;
         applyFilters();
+        applyPTPPageLanguage();
     });
 });
 
 function openPTPModal(){
     document.getElementById("ptpDate").value = new Date().toISOString().slice(0, 10);
     document.getElementById("ptpModal").classList.add("open");
+    applyPTPPageLanguage();
 }
 function closePTPModal(){ document.getElementById("ptpModal").classList.remove("open"); }
 
 document.getElementById("newPTPForm").addEventListener("submit", async function(e){
     e.preventDefault();
     const btn = document.getElementById("savePTPBtn");
-    btn.disabled = true; btn.innerText = "Đang lưu...";
+    btn.disabled = true; btn.innerText = tPTP("Đang lưu...", "Đang lưu...");
     try {
         const payload = {
             id: document.getElementById("ptpCode").value.trim(),
@@ -318,11 +712,30 @@ document.getElementById("newPTPForm").addEventListener("submit", async function(
     } catch (err) {
         alert("Lỗi kết nối: " + err.message);
     } finally {
-        btn.disabled = false; btn.innerText = "Lưu vào Google Sheets";
+        btn.disabled = false; btn.innerText = tPTP("Lưu vào Google Sheets", "Lưu vào Google Sheets");
     }
 });
 
-loadPTP();
+document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshPTPView, 0);
+    }
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshPTPView();
+    }
+  });
+
+  applyPTPPageLanguage();
+  loadPTP();
+});
 </script>
 </body>
 </html>
