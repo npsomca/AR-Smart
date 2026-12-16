@@ -396,6 +396,11 @@ body{
     background:#1d4ed8;
 }
 
+.submit-btn:disabled{
+    opacity:0.65;
+    cursor:not-allowed;
+}
+
 .form-msg{
     display:none;
     background:#dcfce7;
@@ -506,7 +511,7 @@ AR‑Smart
 
 <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
   <option value="vi">🇻🇳 Tiếng Việt</option>
-  <option value="en">🇺🇸 English</option>
+  <option value="en">🇬🇧 English</option>
   <option value="fr">🇫🇷 Français</option>
   <option value="zh">🇨🇳 中文</option>
   <option value="ja">🇯🇵 日本語</option>
@@ -668,7 +673,7 @@ Nền tảng quản lý công nợ, kiểm soát hạn mức tín dụng và thu
 
 <textarea rows="4" data-i18n-ph="ph_note" placeholder="Mô tả quy mô khách hàng hoặc nhu cầu quản lý công nợ của bạn"></textarea>
 
-<button type="submit" class="submit-btn" data-i18n="form_btn">
+<button type="submit" class="submit-btn" id="trialSubmitBtn" data-i18n="form_btn">
 Gửi yêu cầu dùng thử
 </button>
 
@@ -691,7 +696,7 @@ Gửi yêu cầu dùng thử
 <script>
 const API_URL =
   window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
+  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 
 const translations = {
   vi: {
@@ -746,6 +751,10 @@ const translations = {
     ph_phone: "Số điện thoại",
     ph_note: "Mô tả quy mô khách hàng hoặc nhu cầu quản lý công nợ của bạn",
     form_btn: "Gửi yêu cầu dùng thử",
+    form_sending: "Đang gửi...",
+    form_err_save: "Lỗi lưu yêu cầu: ",
+    form_err_unknown: "Không xác định",
+    form_err_conn: "Lỗi kết nối: ",
     form_success: "✅ Cảm ơn bạn! Yêu cầu dùng thử AR-Smart đã được ghi nhận.",
     footer_text: "© 2026 AR‑Smart | Quản lý nợ thông minh - Quản trị dòng tiền hiệu quả"
   },
@@ -801,6 +810,10 @@ const translations = {
     ph_phone: "Phone Number",
     ph_note: "Describe your customer base size or accounts receivable management needs",
     form_btn: "Submit Trial Request",
+    form_sending: "Sending...",
+    form_err_save: "Error saving request: ",
+    form_err_unknown: "Unknown error",
+    form_err_conn: "Connection error: ",
     form_success: "✅ Thank you! Your AR-Smart trial request has been received.",
     footer_text: "© 2026 AR‑Smart | Smart Debt Management - Effective Cash Flow Control"
   },
@@ -856,6 +869,10 @@ const translations = {
     ph_phone: "Numéro de téléphone",
     ph_note: "Décrivez la taille de votre portefeuille clients ou vos besoins de recouvrement",
     form_btn: "Envoyer la demande d'essai",
+    form_sending: "Envoi en cours...",
+    form_err_save: "Erreur lors de l'enregistrement : ",
+    form_err_unknown: "Erreur inconnue",
+    form_err_conn: "Erreur de connexion : ",
     form_success: "✅ Merci ! Votre demande d'essai AR-Smart a bien été enregistrée.",
     footer_text: "© 2026 AR‑Smart | Gestion intelligente des créances - Maîtrise de la trésorerie"
   },
@@ -911,6 +928,10 @@ const translations = {
     ph_phone: "联系电话",
     ph_note: "请简述您的客户规模或应收账款管理需求",
     form_btn: "提交试用申请",
+    form_sending: "正在提交...",
+    form_err_save: "保存申请失败：",
+    form_err_unknown: "未知错误",
+    form_err_conn: "连接错误：",
     form_success: "✅ 感谢您的关注！您的 AR-Smart 试用申请已成功提交。",
     footer_text: "© 2026 AR‑Smart | 智能应收账款管理 - 高效企业现金流管控"
   },
@@ -966,6 +987,10 @@ const translations = {
     ph_phone: "お電話番号",
     ph_note: "取引先数や売掛金管理に関するご要望をご記入ください",
     form_btn: "トライアルを申し込む",
+    form_sending: "送信中...",
+    form_err_save: "保存エラー：",
+    form_err_unknown: "不明なエラー",
+    form_err_conn: "接続エラー：",
     form_success: "✅ ありがとうございます！AR-Smart 無料トライアルのお申し込みを受け付けました。",
     footer_text: "© 2026 AR‑Smart | スマート債権管理・キャッシュフロー最適化"
   },
@@ -1021,6 +1046,10 @@ const translations = {
     ph_phone: "연락처",
     ph_note: "고객사 규모나 매출채권 관리에 필요한 사항을 간략히 적어주세요",
     form_btn: "무료 체험 신청하기",
+    form_sending: "전송 중...",
+    form_err_save: "요청 저장 오류: ",
+    form_err_unknown: "알 수 없는 오류",
+    form_err_conn: "연결 오류: ",
     form_success: "✅ 감사합니다! AR-Smart 무료 체험 신청이 정상적으로 접수되었습니다.",
     footer_text: "© 2026 AR‑Smart | 스마트 채권 관리 - 효율적인 현금흐름 경영"
   }
@@ -1028,6 +1057,13 @@ const translations = {
 
 let currentLang = "vi";
 let isLiveSynced = false;
+let previewNumbers = {
+  total: 3370000000,
+  current: 1920000000,
+  b30: 650000000,
+  b60: 500000000,
+  b90: 350000000
+};
 
 function shortMoney(v){
   v = Number(v || 0);
@@ -1039,6 +1075,14 @@ function shortMoney(v){
   if (v >= 1000000000) return (v / 1000000000).toFixed(2) + "B";
   if (v >= 1000000) return (v / 1000000).toFixed(0) + "M";
   return new Intl.NumberFormat("en-US").format(v);
+}
+
+function renderPreviewNumbers(){
+  document.getElementById("homeTotalAR").innerText = shortMoney(previewNumbers.total);
+  document.getElementById("homeCurrent").innerText = shortMoney(previewNumbers.current);
+  document.getElementById("home30").innerText = shortMoney(previewNumbers.b30);
+  document.getElementById("home60").innerText = shortMoney(previewNumbers.b60);
+  document.getElementById("home90").innerText = shortMoney(previewNumbers.b90);
 }
 
 function setLanguage(lang){
@@ -1066,6 +1110,7 @@ function setLanguage(lang){
     syncEl.innerText = isLiveSynced ? dict.prev_live : dict.prev_fallback;
   }
 
+  renderPreviewNumbers();
   syncHomePreview();
 }
 
@@ -1095,22 +1140,26 @@ async function syncHomePreview(){
       else b90 += out;
     });
 
+    previewNumbers = { total, current, b30, b60, b90 };
     isLiveSynced = true;
     document.getElementById("syncStatus").innerText = dict.prev_live;
-    document.getElementById("homeTotalAR").innerText = shortMoney(total);
-    document.getElementById("homeCurrent").innerText = shortMoney(current);
-    document.getElementById("home30").innerText = shortMoney(b30);
-    document.getElementById("home60").innerText = shortMoney(b60);
-    document.getElementById("home90").innerText = shortMoney(b90);
+    renderPreviewNumbers();
   } catch (e) {
     isLiveSynced = false;
     document.getElementById("syncStatus").innerText = dict.prev_fallback;
+    renderPreviewNumbers();
   }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
   const savedLang = localStorage.getItem("arsmart_lang") || "vi";
   setLanguage(savedLang);
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      setLanguage(localStorage.getItem("arsmart_lang") || "vi");
+    }
+  });
 
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
@@ -1128,10 +1177,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.getElementById("trialForm").addEventListener("submit", async function (e) {
     e.preventDefault();
-    const submitBtn = this.querySelector('button[type="submit"]');
-    const originalText = submitBtn.innerText;
+    const dict = translations[currentLang] || translations.vi;
+    const submitBtn = document.getElementById("trialSubmitBtn");
     submitBtn.disabled = true;
-    submitBtn.innerText = "Đang gửi...";
+    submitBtn.innerText = dict.form_sending;
 
     const payload = {
       submittedAt: new Date().toISOString(),
@@ -1154,13 +1203,16 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("formSuccessMsg").style.display = "block";
         this.reset();
       } else {
-        alert("Lỗi lưu yêu cầu: " + (result.error || "Không xác định"));
+        const curDict = translations[currentLang] || translations.vi;
+        alert(curDict.form_err_save + (result.error || curDict.form_err_unknown));
       }
     } catch (err) {
-      alert("Lỗi kết nối: " + err.message);
+      const curDict = translations[currentLang] || translations.vi;
+      alert(curDict.form_err_conn + err.message);
     } finally {
+      const curDict = translations[currentLang] || translations.vi;
       submitBtn.disabled = false;
-      submitBtn.innerText = originalText;
+      submitBtn.innerText = curDict.form_btn;
     }
   });
 });
