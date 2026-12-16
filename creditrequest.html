@@ -1,4 +1,4 @@
-creditrequest_html = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
@@ -7,7 +7,6 @@ creditrequest_html = """<!DOCTYPE html>
 <title>AR‑Smart | Yêu cầu tín dụng</title>
 
 <style>
-
 *{
     margin:0;
     padding:0;
@@ -23,7 +22,6 @@ body{
 /* =======================
    NAVBAR
 ======================== */
-
 .navbar{
     background:#111827;
     display:flex;
@@ -120,7 +118,6 @@ body{
 /* =======================
    HEADER
 ======================== */
-
 .header{
     background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);
     color:white;
@@ -166,18 +163,13 @@ body{
 }
 
 /* =======================
-   CONTAINER
+   CONTAINER & KPI
 ======================== */
-
 .container{
     width:min(1400px,95%);
     margin:auto;
     padding:25px 0;
 }
-
-/* =======================
-   KPI
-======================== */
 
 .kpi{
     display:grid;
@@ -239,7 +231,6 @@ body{
 /* =======================
    TOOLBAR
 ======================== */
-
 .toolbar{
     background:white;
     padding:16px 20px;
@@ -301,7 +292,6 @@ body{
 /* =======================
    TABLE
 ======================== */
-
 .section{
     background:white;
     border-radius:18px;
@@ -422,7 +412,6 @@ tr:hover{
 /* =======================
    MODAL TẠO YÊU CẦU TÍN DỤNG
 ======================== */
-
 .modal-overlay{
     display:none;
     position:fixed;
@@ -523,19 +512,14 @@ tr:hover{
 }
 
 /* =======================
-   FOOTER
+   FOOTER & MOBILE
 ======================== */
-
 .footer{
     text-align:center;
     color:#6b7280;
     padding:30px;
     font-size:14px;
 }
-
-/* =======================
-   MOBILE
-======================== */
 
 @media(max-width:992px){
     .navbar{
@@ -572,55 +556,31 @@ tr:hover{
         grid-template-columns:1fr;
     }
 }
-
 </style>
-
 </head>
 <body>
 
 <nav class="navbar">
+  <a href="index.html" class="logo">AR‑Smart</a>
 
-<a href="index.html" class="logo">
-AR‑Smart
-</a>
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html">👥 Khách hàng</a>
+    <a href="invoices.html">📄 Hóa đơn</a>
+    <a href="collections.html">💰 Thu tiền</a>
 
-<div class="nav-links">
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
+      <div class="dropdown-menu" id="otherMenu">
+        <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+        <a href="creditrequest.html" class="active">💳 Yêu cầu tín dụng</a>
+        <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+      </div>
+    </div>
 
-<a href="dashboard.html">
-📊 Tổng quan
-</a>
-
-<a href="customers.html">
-👥 Khách hàng
-</a>
-
-<a href="invoices.html">
-📄 Hóa đơn
-</a>
-
-<a href="collections.html">
-💰 Thu tiền
-</a>
-
-<div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn">
-    ⚙️ Khác ▾
-  </button>
-
-  <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html" class="active">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+    <a href="index.html">🏠 Trang chủ</a>
   </div>
-</div>
-
-<a href="index.html">
-🏠 Trang chủ
-</a>
-
-</div>
-
 </nav>
 
 <div class="header">
@@ -636,43 +596,41 @@ AR‑Smart
 <div class="container">
 
 <div class="kpi">
-
-<div class="card total">
-  <div>
-    <h3>Tổng yêu cầu</h3>
-    <div class="value" id="totalRequests">0</div>
-    <div class="sub-text">Hồ sơ đề xuất tín dụng</div>
+  <div class="card total">
+    <div>
+      <h3>Tổng yêu cầu</h3>
+      <div class="value" id="totalRequests">0</div>
+      <div class="sub-text">Hồ sơ đề xuất tín dụng</div>
+    </div>
+    <div class="kpi-icon">📑</div>
   </div>
-  <div class="kpi-icon">📑</div>
-</div>
 
-<div class="card pending">
-  <div>
-    <h3>Chờ duyệt</h3>
-    <div class="value" id="pendingRequests">0</div>
-    <div class="sub-text">Cần xem xét phê duyệt</div>
+  <div class="card pending">
+    <div>
+      <h3>Chờ duyệt</h3>
+      <div class="value" id="pendingRequests">0</div>
+      <div class="sub-text">Cần xem xét phê duyệt</div>
+    </div>
+    <div class="kpi-icon">⏳</div>
   </div>
-  <div class="kpi-icon">⏳</div>
-</div>
 
-<div class="card approved">
-  <div>
-    <h3>Đã duyệt</h3>
-    <div class="value" id="approvedRequests">0</div>
-    <div class="sub-text">Hạn mức đã cập nhật</div>
+  <div class="card approved">
+    <div>
+      <h3>Đã duyệt</h3>
+      <div class="value" id="approvedRequests">0</div>
+      <div class="sub-text">Hạn mức đã cập nhật</div>
+    </div>
+    <div class="kpi-icon">✅</div>
   </div>
-  <div class="kpi-icon">✅</div>
-</div>
 
-<div class="card rejected">
-  <div>
-    <h3>Từ chối</h3>
-    <div class="value" id="rejectedRequests">0</div>
-    <div class="sub-text">Không đạt điều kiện tín dụng</div>
+  <div class="card rejected">
+    <div>
+      <h3>Từ chối</h3>
+      <div class="value" id="rejectedRequests">0</div>
+      <div class="sub-text">Không đạt điều kiện tín dụng</div>
+    </div>
+    <div class="kpi-icon">❌</div>
   </div>
-  <div class="kpi-icon">❌</div>
-</div>
-
 </div>
 
 <div class="toolbar">
@@ -756,6 +714,7 @@ AR‑Smart v1.0 MVP
 <br><br>
 Powered by Google Sheets + Apps Script + Vercel
 </div>
+
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -1033,43 +992,53 @@ const CR_DICT = {
     zh: "正在提交...",
     ja: "送信中...",
     ko: "제출 중..."
+  },
+  "Xác nhận PHÊ DUYỆT yêu cầu tín dụng này?": {
+    en: "Confirm APPROVAL of this credit request?",
+    fr: "Confirmer l'APPROBATION de cette demande de crédit ?",
+    zh: "确认批准此信用额度申请吗？",
+    ja: "この与信申請を承認してもよろしいですか？",
+    ko: "이 신용 요청을 승인하시겠습니까?"
+  },
+  "Xác nhận TỪ CHỐI yêu cầu tín dụng này?": {
+    en: "Confirm REJECTION of this credit request?",
+    fr: "Confirmer le REFUS de cette demande de crédit ?",
+    zh: "确认拒绝此信用额度申请吗？",
+    ja: "この与信申請を却下してもよろしいですか？",
+    ko: "이 신용 요청을 거절하시겠습니까?"
+  },
+  "Không thể cập nhật trạng thái: ": {
+    en: "Failed to update status: ",
+    fr: "Impossible de mettre à jour le statut : ",
+    zh: "无法更新状态：",
+    ja: "ステータスを更新できませんでした：",
+    ko: "상태를 업데이트할 수 없습니다: "
+  },
+  "Không thể tạo yêu cầu: ": {
+    en: "Failed to create request: ",
+    fr: "Impossible de créer la demande : ",
+    zh: "无法创建申请：",
+    ja: "申請を作成できませんでした：",
+    ko: "요청을 생성할 수 없습니다: "
+  },
+  "Lỗi kết nối: ": {
+    en: "Connection error: ",
+    fr: "Erreur de connexion : ",
+    zh: "连接错误：",
+    ja: "接続エラー：",
+    ko: "연결 오류: "
   }
 };
 
-function normalizeLang(raw) {
-  if (!raw) return null;
-  const s = String(raw).trim().toLowerCase();
-  if (SUPPORTED_LANGS.includes(s)) return s;
-  if (s.startsWith("vi") || s === "vn") return "vi";
-  if (s.startsWith("en") || s === "us") return "en";
-  if (s.startsWith("fr")) return "fr";
-  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
-  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
-  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
-  return null;
-}
-
 function getLang() {
-  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
-  if (fromStorage) return fromStorage;
-  const sel = document.getElementById("globalLangSelect");
-  if (sel) {
-    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
-    if (fromSel) return fromSel;
-  }
-  if (typeof window.arCurrentLang === "string") {
-    const fromGlobal = normalizeLang(window.arCurrentLang);
-    if (fromGlobal) return fromGlobal;
-  }
-  return "vi";
+  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
+  return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
 }
 
-function tCR(key, fallback) {
+function tCR(key) {
   const lang = getLang();
-  if (lang === "vi") return fallback !== undefined ? fallback : key;
-  const item = CR_DICT[key];
-  if (item && item[lang]) return item[lang];
-  return fallback !== undefined ? fallback : key;
+  if (lang === "vi") return key;
+  return (CR_DICT[key] && CR_DICT[key][lang]) ? CR_DICT[key][lang] : key;
 }
 
 function formatCurrentLimitDisplay(lim) {
@@ -1080,16 +1049,14 @@ function formatCurrentLimitDisplay(lim) {
 
 function applyCRPageLanguage() {
   const lang = getLang();
-  localStorage.setItem("arsmart_lang", lang);
-
-  document.title = tCR("AR‑Smart | Yêu cầu tín dụng", "AR‑Smart | Yêu cầu tín dụng");
+  document.title = tCR("AR‑Smart | Yêu cầu tín dụng");
 
   const entries = Object.entries(CR_DICT).sort((a, b) => b[0].length - a[0].length);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
   let node;
   while ((node = walker.nextNode())) {
     const parentTag = node.parentElement ? node.parentElement.tagName : "";
-    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
 
     if (lang === "vi") {
       if (node._crOrig !== undefined) node.nodeValue = node._crOrig;
@@ -1100,8 +1067,7 @@ function applyCRPageLanguage() {
     if (!base || !base.trim()) continue;
 
     let nextVal = base;
-    for (let i = 0; i < entries.length; i++) {
-      const [viText, map] = entries[i];
+    for (const [viText, map] of entries) {
       if (map[lang] && nextVal.includes(viText)) {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
@@ -1116,7 +1082,7 @@ function applyCRPageLanguage() {
   document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
     if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
     const origPh = el.dataset.origPh;
-    el.setAttribute("placeholder", lang === "vi" ? origPh : tCR(origPh, origPh));
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tCR(origPh));
   });
 
   const curDisp = document.getElementById("crCurrentLimitDisplay");
@@ -1131,10 +1097,9 @@ function applyCRPageLanguage() {
 }
 
 function refreshCRView() {
-  if (allRequests.length) {
-    updateKPIs(allRequests);
-    applyFilters();
-  }
+  populateCustomerDropdown();
+  updateKPIs(allRequests);
+  applyFilters();
   applyCRPageLanguage();
 }
 
@@ -1172,7 +1137,7 @@ async function loadCreditRequests(){
   } catch (err) {
     console.error(err);
     document.getElementById("creditBody").innerHTML =
-      `<tr><td colspan="9" style="text-align:center;color:#ef4444;">${tCR("Không thể tải danh sách yêu cầu tín dụng.", "Không thể tải danh sách yêu cầu tín dụng.")}</td></tr>`;
+      `<tr><td colspan="9" style="text-align:center;color:#ef4444;">${tCR("Không thể tải danh sách yêu cầu tín dụng.")}</td></tr>`;
     applyCRPageLanguage();
   }
 }
@@ -1180,7 +1145,7 @@ async function loadCreditRequests(){
 function populateCustomerDropdown(){
   const sel = document.getElementById("crCustomer");
   const prevVal = sel.value;
-  sel.innerHTML = `<option value="">${tCR("-- Chọn khách hàng --", "-- Chọn khách hàng --")}</option>`;
+  sel.innerHTML = `<option value="">${tCR("-- Chọn khách hàng --")}</option>`;
   allCustomers.forEach(c => {
     sel.innerHTML += `<option value="${c.customerName}" data-limit="${c.creditLimit || 0}">${c.customerName}</option>`;
   });
@@ -1233,7 +1198,7 @@ function renderTable(list){
   tbody.innerHTML = "";
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;">${tCR("Không có yêu cầu tín dụng phù hợp.", "Không có yêu cầu tín dụng phù hợp.")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;">${tCR("Không có yêu cầu tín dụng phù hợp.")}</td></tr>`;
     return;
   }
 
@@ -1255,21 +1220,21 @@ function renderTable(list){
     }
 
     let badgeClass = "pending-status";
-    let statusLabel = tCR("Chờ duyệt", "Chờ duyệt");
+    let statusLabel = tCR("Chờ duyệt");
     if (r.status === "approved") {
       badgeClass = "approved-status";
-      statusLabel = tCR("Đã duyệt", "Đã duyệt");
+      statusLabel = tCR("Đã duyệt");
     } else if (r.status === "rejected") {
       badgeClass = "rejected-status";
-      statusLabel = tCR("Từ chối", "Từ chối");
+      statusLabel = tCR("Từ chối");
     }
 
     const actionHtml = r.status === "pending"
       ? `<div class="action-btns">
-           <button type="button" class="btn-approve" onclick="handleDecision('${r.rawId || r.id}', 'approved')">${tCR("Duyệt", "Duyệt")}</button>
-           <button type="button" class="btn-reject" onclick="handleDecision('${r.rawId || r.id}', 'rejected')">${tCR("Từ chối", "Từ chối")}</button>
+           <button type="button" class="btn-approve" onclick="handleDecision('${r.rawId || r.id}', 'approved')">${tCR("Duyệt")}</button>
+           <button type="button" class="btn-reject" onclick="handleDecision('${r.rawId || r.id}', 'rejected')">${tCR("Từ chối")}</button>
          </div>`
-      : `<span style="color:#9ca3af;font-size:12px;">${tCR("Đã xử lý", "Đã xử lý")}</span>`;
+      : `<span style="color:#9ca3af;font-size:12px;">${tCR("Đã xử lý")}</span>`;
 
     tbody.innerHTML += `
       <tr>
@@ -1287,8 +1252,10 @@ function renderTable(list){
 }
 
 async function handleDecision(reqId, decision){
-  const label = decision === "approved" ? "PHÊ DUYỆT" : "TỪ CHỐI";
-  if (!confirm(`Xác nhận ${label} yêu cầu tín dụng này?`)) return;
+  const confirmKey = decision === "approved"
+    ? "Xác nhận PHÊ DUYỆT yêu cầu tín dụng này?"
+    : "Xác nhận TỪ CHỐI yêu cầu tín dụng này?";
+  if (!confirm(tCR(confirmKey))) return;
 
   const approverName = (typeof currentUser !== "undefined" && currentUser)
     ? (currentUser.name || currentUser.username || "Credit Manager")
@@ -1307,10 +1274,10 @@ async function handleDecision(reqId, decision){
     if (result.success) {
       await loadCreditRequests();
     } else {
-      alert("Không thể cập nhật trạng thái: " + (result.error || "Lỗi không xác định"));
+      alert(tCR("Không thể cập nhật trạng thái: ") + (result.error || "Unknown error"));
     }
   } catch (err) {
-    alert("Lỗi kết nối: " + err.message);
+    alert(tCR("Lỗi kết nối: ") + err.message);
   }
 }
 
@@ -1327,7 +1294,7 @@ document.getElementById("addCreditForm").addEventListener("submit", async functi
   e.preventDefault();
   const btn = document.getElementById("saveCrBtn");
   btn.disabled = true;
-  btn.innerText = tCR("Đang gửi...", "Đang gửi...");
+  btn.innerText = tCR("Đang gửi...");
 
   const payload = {
     date: new Date().toISOString().slice(0, 10),
@@ -1350,13 +1317,13 @@ document.getElementById("addCreditForm").addEventListener("submit", async functi
       closeCreditModal();
       await loadCreditRequests();
     } else {
-      alert("Không thể tạo yêu cầu: " + (result.error || "Lỗi không xác định"));
+      alert(tCR("Không thể tạo yêu cầu: ") + (result.error || "Unknown error"));
     }
   } catch (err) {
-    alert("Lỗi kết nối: " + err.message);
+    alert(tCR("Lỗi kết nối: ") + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = tCR("Gửi yêu cầu", "Gửi yêu cầu");
+    btn.innerText = tCR("Gửi yêu cầu");
   }
 });
 
@@ -1379,10 +1346,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "globalLangSelect") {
-      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
-      if (normalized) {
-        localStorage.setItem("arsmart_lang", normalized);
-      }
+      localStorage.setItem("arsmart_lang", e.target.value);
       setTimeout(refreshCRView, 0);
     }
   });
@@ -1396,13 +1360,7 @@ document.addEventListener("DOMContentLoaded", function () {
   applyCRPageLanguage();
   loadCreditRequests();
 });
-
 </script>
 
 </body>
-</html>"""
-
-with open("creditrequest.html", "w", encoding="utf-8") as f:
-    f.write(creditrequest_html)
-
-print("Saved creditrequest.html successfully, length:", len(creditrequest_html))
+</html>
