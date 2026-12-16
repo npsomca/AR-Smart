@@ -1,3 +1,10 @@
+/* =========================================================
+   CẤU HÌNH API CHUNG TOÀN HỆ THỐNG AR-SMART
+   (Khi nhân bản cho khách hàng mới chỉ cần đổi URL tại đây)
+========================================================= */
+window.AR_API_URL =
+  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
+
 const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
 if (!currentUser) {
   window.location.href = "login.html";
@@ -126,7 +133,6 @@ function translateString(str, lang) {
       result = result.split(viText).join(map[lang]);
     }
   }
-  // Đổi đơn vị tiền Tỷ / Tr sang B / M khi xem tiếng nước ngoài
   if (lang !== "vi") {
     result = result.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
   }
@@ -186,7 +192,6 @@ function applySystemLanguage(lang) {
 document.addEventListener("DOMContentLoaded", () => {
   const displayName = currentUser ? (currentUser.name || currentUser.username || "Nhân viên") : "Nhân viên";
 
-  // 1. Tự động chèn link "Import Excel / CSV" vào menu dropdown "Khác"
   const otherMenu = document.getElementById("otherMenu");
   if (otherMenu && !otherMenu.querySelector('a[href="import.html"]')) {
     const importLink = document.createElement("a");
@@ -195,7 +200,6 @@ document.addEventListener("DOMContentLoaded", () => {
     otherMenu.appendChild(importLink);
   }
 
-  // 2. Chèn hộp chọn 6 ngôn ngữ + Tên nhân viên + Nút Thoát lên thanh Navbar
   const navLinks = document.querySelector(".nav-links");
   if (navLinks && !document.getElementById("globalLangSelect")) {
     const langSel = document.createElement("select");
@@ -229,10 +233,8 @@ document.addEventListener("DOMContentLoaded", () => {
     navLinks.appendChild(userBox);
   }
 
-  // 3. Áp dụng ngôn ngữ ngay khi mở trang
   applySystemLanguage(arCurrentLang);
 
-  // 4. Theo dõi dữ liệu động từ Google Sheets render xong để dịch tiếp
   let translateTimer = null;
   const observer = new MutationObserver(() => {
     if (arCurrentLang !== "vi") {
