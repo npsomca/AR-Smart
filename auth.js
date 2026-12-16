@@ -70,7 +70,8 @@ const IMPORT_ONLY_PHRASES = [
   ["👁️ Xem trước dữ liệu", { en: "👁️ Data Preview", fr: "👁️ Aperçu des données", zh: "👁️ 数据预览", ja: "👁️ データプレビュー", ko: "👁️ 데이터 미리보기" }],
   ["Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets", { en: "Review data carefully before uploading to Google Sheets", fr: "Vérifiez les données avant l'envoi vers Google Sheets", zh: "上传至 Google 表格前请仔细核对数据", ja: "Google スプレッドシートへ送信する前に内容をご確認ください", ko: "Google 스프레드시트로 업로드하기 전에 데이터를 확인하세요" }],
   ["Chưa có file nào được chọn để xem trước.", { en: "No file selected for preview yet.", fr: "Aucun fichier sélectionné pour l'aperçu.", zh: "尚未选择任何文件进行预览。", ja: "プレビューするファイルが選択されていません。", ko: "미리볼 파일이 아직 선택되지 않았습니다." }],
-  ["dòng hợp lệ", { en: "valid rows", fr: "lignes valides", zh: "条有效数据", ja: "件の有効データ", ko: "개 유효 행" }]
+  ["dòng hợp lệ", { en: "valid rows", fr: "lignes valides", zh: "条有效数据", ja: "件の有効データ", ko: "개 유효 행" }],
+   ["dòng", { en: "rows", fr: "lignes", zh: "行", ja: "行", ko: "행" }]
 ].sort((a, b) => b[0].length - a[0].length);
 
 let arCurrentLang = localStorage.getItem("arsmart_lang") || "vi";
