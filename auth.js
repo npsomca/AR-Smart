@@ -2,7 +2,7 @@
    CẤU HÌNH API CHUNG TOÀN HỆ THỐNG AR-SMART
 ========================================================= */
 window.AR_API_URL =
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
+  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 
 const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
 if (!currentUser) {
@@ -15,11 +15,28 @@ function logoutARSmart() {
 }
 
 /* =========================================================
-   TỪ ĐIỂN ĐA NGÔN NGỮ TOÀN HỆ THỐNG (VI - EN - FR - ZH - JA - KO)
-   (Tự động sắp xếp cụm dài trước, ngắn sau để tránh dịch đè)
+   TIÊM CSS CHUẨN CHO NAVBAR (TÁCH LOGO KHỎI MENU TRÊN MỌI TRANG)
 ========================================================= */
-const RAW_AR_PHRASES = [
-  // Navbar & Menu
+(function injectNavbarSpacingCSS() {
+  if (document.getElementById("arsmart-navbar-fix")) return;
+  const style = document.createElement("style");
+  style.id = "arsmart-navbar-fix";
+  style.textContent = `
+    .navbar { gap: 24px !important; }
+    .navbar .logo { flex-shrink: 0 !important; margin-right: 12px !important; }
+    .navbar .nav-links { gap: 22px !important; flex-wrap: wrap !important; }
+    @media (max-width: 992px) {
+      .navbar .logo { margin-right: 0 !important; }
+    }
+  `;
+  (document.head || document.documentElement).appendChild(style);
+})();
+
+/* =========================================================
+   TỪ ĐIỂN ĐA NGÔN NGỮ THANH ĐIỀU HƯỚNG & TRANG IMPORT
+   (VI - EN - FR - ZH - JA - KO)
+========================================================= */
+const NAV_PHRASES = [
   ["📊 Tổng quan Công nợ", { en: "📊 Dashboard", fr: "📊 Tableau de bord", zh: "📊 总览看板", ja: "📊 ダッシュボード", ko: "📊 대시보드" }],
   ["📊 Tổng quan", { en: "📊 Receivables Overview", fr: "📊 Aperçu", zh: "📊 总览", ja: "📊 サマリー", ko: "📊 현황" }],
   ["👥 Khách hàng", { en: "👥 Customers", fr: "👥 Clients", zh: "👥 客户管理", ja: "👥 顧客管理", ko: "👥 고객 관리" }],
@@ -33,8 +50,11 @@ const RAW_AR_PHRASES = [
   ["📥 Import Excel / CSV", { en: "📥 Import Excel / CSV", fr: "📥 Import Excel / CSV", zh: "📥 导入 Excel / CSV", ja: "📥 Excel / CSV 取込", ko: "📥 Excel / CSV 업로드" }],
   ["🏠 Trang chủ", { en: "🏠 Home", fr: "🏠 Accueil", zh: "🏠 首页", ja: "🏠 ホーム", ko: "🏠 홈" }],
   ["Thoát", { en: "Logout", fr: "Déconnexion", zh: "退出", ja: "ログアウト", ko: "로그아웃" }],
+  ["Nhân viên", { en: "Staff", fr: "Employé", zh: "员工", ja: "担当者", ko: "직원" }]
+].sort((a, b) => b[0].length - a[0].length);
 
-  // Trang Import Excel / CSV (Fix triệt để lỗi sót tiếng Việt)
+// Chỉ bổ sung từ điển nội dung cho trang import.html (các trang khác đã có từ điển riêng đầy đủ)
+const IMPORT_ONLY_PHRASES = [
   ["Import dữ liệu Excel / CSV", { en: "Import Excel / CSV Data", fr: "Importer des données Excel / CSV", zh: "导入 Excel / CSV 数据", ja: "Excel / CSV データのインポート", ko: "Excel / CSV 데이터 가져오기" }],
   ["Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Google Sheets", { en: "Bulk import Customer master data or AR Invoices into Google Sheets", fr: "Import en masse des clients ou factures dans Google Sheets", zh: "批量导入客户名录或应收发票至 Google 表格", ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込", ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기" }],
   ["1. Import Danh mục Khách hàng", { en: "1. Import Customer Directory", fr: "1. Importer la liste des clients", zh: "1. 导入客户名录", ja: "1. 顧客一覧のインポート", ko: "1. 고객 목록 가져오기" }],
@@ -50,79 +70,50 @@ const RAW_AR_PHRASES = [
   ["👁️ Xem trước dữ liệu", { en: "👁️ Data Preview", fr: "👁️ Aperçu des données", zh: "👁️ 数据预览", ja: "👁️ データプレビュー", ko: "👁️ 데이터 미리보기" }],
   ["Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets", { en: "Review data carefully before uploading to Google Sheets", fr: "Vérifiez les données avant l'envoi vers Google Sheets", zh: "上传至 Google 表格前请仔细核对数据", ja: "Google スプレッドシートへ送信する前に内容をご確認ください", ko: "Google 스프레드시트로 업로드하기 전에 데이터를 확인하세요" }],
   ["Chưa có file nào được chọn để xem trước.", { en: "No file selected for preview yet.", fr: "Aucun fichier sélectionné pour l'aperçu.", zh: "尚未选择任何文件进行预览。", ja: "プレビューするファイルが選択されていません。", ko: "미리볼 파일이 아직 선택되지 않았습니다." }],
-  ["dòng hợp lệ", { en: "valid rows", fr: "lignes valides", zh: "条有效数据", ja: "件の有効データ", ko: "개 유효 행" }],
-  ["dòng", { en: "rows", fr: "lignes", zh: "行", ja: "行", ko: "행" }],
-
-  // Các cụm từ dùng chung toàn hệ thống
-  ["Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng", { en: "Detailed breakdown of open balances by overdue aging bucket for each customer", fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client", zh: "按逾期天数分组详细分析每位客户的未结欠款", ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析", ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석" }],
-  ["Theo dõi các khoản thanh toán, phiếu thu và tự động trừ dư nợ công nợ", { en: "Track payments, receipts, and automatic AR balance deductions", fr: "Suivez les paiements, reçus et déductions automatiques des créances", zh: "跟踪付款、收据并自动冲减应收账款余额", ja: "入金・領収書を追跡し、売掛残高を自動消込", ko: "결제 내역과 영수증을 추적하고 미수 잔액을 자동 차감" }],
-  ["Theo dõi hạn mức tín dụng, dư nợ và rủi ro tín dụng của từng khách hàng", { en: "Monitor credit limits, balances, and credit risk for each customer", fr: "Suivez les limites de crédit, soldes et risques crédit de chaque client", zh: "监控每位客户的信用额度、余额与信用风险", ja: "顧客ごとの与信枠、残高、与信リスクを監視", ko: "고객별 신용 한도, 잔액 및 신용 리스크 모니터링" }],
-  ["Nhật ký cuộc gọi, email nhắc nợ, gặp gỡ khách hàng và cam kết thanh toán", { en: "Log of calls, payment reminders, customer meetings, and payment promises", fr: "Journal des appels, relances e-mail, visites clients et promesses de paiement", zh: "电话沟通、催款邮件、客户拜访及付款承诺记录", ja: "架電・督促メール・顧客訪問・支払約束のログ", ko: "전화 통화, 납부 독촉 이메일, 고객 미팅 및 지급 약속 기록" }],
-  ["Quản lý và phê duyệt đề xuất tăng hoặc điều chỉnh hạn mức tín dụng khách hàng", { en: "Manage and approve proposals to increase or adjust customer credit limits", fr: "Gérer et approuver les demandes d'augmentation ou d'ajustement de limite de crédit", zh: "管理和审批客户信用额度的增加或调整申请", ja: "顧客の与信枠増額・調整提案の管理と承認", ko: "고객 신용 한도 증액 또는 조정 제안 관리 및 승인" }],
-  ["Báo cáo tuổi nợ (AR Aging Report)", { en: "AR Aging Report", fr: "Rapport de balance âgée (AR Aging)", zh: "应收账款账龄报告 (AR Aging)", ja: "売掛債権年齢レポート (AR Aging)", ko: "매출채권 연령 보고서 (AR Aging)" }],
-  ["Lịch sử thu tiền", { en: "Collection History", fr: "Historique des encaissements", zh: "回款记录", ja: "入金履歴", ko: "수금 내역" }],
-  ["Danh sách khách hàng", { en: "Customer Directory", fr: "Liste des clients", zh: "客户名录", ja: "顧客一覧", ko: "고객 목록" }],
-  ["Danh sách hóa đơn", { en: "Invoice List", fr: "Liste des factures", zh: "发票列表", ja: "請求書一覧", ko: "청구서 목록" }],
-  ["Hoạt động thu hồi", { en: "Collection Activities", fr: "Activités de recouvrement", zh: "催收活动", ja: "回収活動", ko: "채권 회수 활동" }],
-  ["Yêu cầu tín dụng", { en: "Credit Requests", fr: "Demandes de crédit", zh: "信用申请", ja: "与信申請", ko: "신용 요청" }],
-  ["Tổng quan", { en: "Receivables Overview", fr: "Aperçu des créances", zh: "应收账款总览", ja: "売掛金サマリー", ko: "매출채권 현황" }],
-  ["Chưa đến hạn", { en: "Current (Not Due)", fr: "Non échu", zh: "未到期", ja: "期日前", ko: "만기 전" }],
-  ["1 - 30 ngày", { en: "1 - 30 Days", fr: "1 - 30 jours", zh: "1 - 30 天", ja: "1〜30日", ko: "1 - 30일" }],
-  ["31 - 60 ngày", { en: "31 - 60 Days", fr: "31 - 60 jours", zh: "31 - 60 天", ja: "31〜60日", ko: "31 - 60일" }],
-  ["Trên 60 ngày", { en: "Over 60 Days", fr: "Plus de 60 jours", zh: "60 天以上", ja: "60日超", ko: "60일 초과" }],
-  ["Hạn mức tín dụng", { en: "Credit Limit", fr: "Limite de crédit", zh: "信用额度", ja: "与信限度額", ko: "신용한도" }],
-  ["Dư nợ hiện tại", { en: "Current Balance", fr: "Solde actuel", zh: "当前欠款", ja: "現在残高", ko: "현재 잔액" }],
-  ["Khách hàng", { en: "Customer", fr: "Client", zh: "客户", ja: "顧客", ko: "고객사" }],
-  ["Trạng thái", { en: "Status", fr: "Statut", zh: "状态", ja: "ステータス", ko: "상태" }],
-  ["Thao tác", { en: "Actions", fr: "Actions", zh: "操作", ja: "操作", ko: "작업" }],
-  ["Tất cả", { en: "All", fr: "Tous", zh: "全部", ja: "すべて", ko: "전체" }],
-  ["Hủy", { en: "Cancel", fr: "Annuler", zh: "取消", ja: "キャンセル", ko: "취소" }],
-  ["ngày", { en: "days", fr: "jours", zh: "天", ja: "日", ko: "일" }]
-];
-
-// QUAN TRỌNG: Sắp xếp cụm dài nhất lên đầu để không bao giờ bị từ ngắn dịch đè
-const AR_PHRASES = RAW_AR_PHRASES.slice().sort((a, b) => b[0].length - a[0].length);
-
-const AR_PLACEHOLDER_DICT = {
-  "Tìm theo tên khách hàng, mã KH hoặc mã số thuế": { en: "Search by customer name, code, or tax ID...", fr: "Rechercher par nom client, code ou N° fiscal...", zh: "按客户名称、编号或税号搜索...", ja: "顧客名・顧客コード・税番号で検索...", ko: "고객명, 고객 코드 또는 사업자번호로 검색..." },
-  "Tìm theo số phiếu thu, khách hàng hoặc hóa đơn": { en: "Search by receipt no., customer, or invoice...", fr: "Rechercher par N° reçu, client ou facture...", zh: "按收据号、客户或发票搜索...", ja: "領収書番号・顧客・請求書で検索...", ko: "영수증 번호, 고객사 또는 청구서로 검색..." },
-  "Tìm theo khách hàng, kết quả trao đổi": { en: "Search by customer, outcome, or owner...", fr: "Rechercher par client, résultat ou responsable...", zh: "按客户、沟通结果或负责人搜索...", ja: "顧客・結果・担当者で検索...", ko: "고객사, 논의 결과 또는 담당자 검색..." },
-  "Tìm theo khách hàng, mã yêu cầu": { en: "Search by customer, request ID, or reason...", fr: "Rechercher par client, ID de demande ou motif...", zh: "按客户、申请编号或原因搜索...", ja: "顧客・申請ID・理由で検索...", ko: "고객사, 요청 코드 또는 사유 검색..." },
-  "Tìm theo tên khách hàng": { en: "Search by customer name...", fr: "Rechercher par nom de client...", zh: "按客户名称搜索...", ja: "顧客名で検索...", ko: "고객명으로 검색..." },
-  "Tìm khách hàng": { en: "Search customer...", fr: "Rechercher un client...", zh: "搜索客户...", ja: "顧客を検索...", ko: "고객 검색..." }
-};
+  ["dòng hợp lệ", { en: "valid rows", fr: "lignes valides", zh: "条有效数据", ja: "件の有効データ", ko: "개 유효 행" }]
+].sort((a, b) => b[0].length - a[0].length);
 
 let arCurrentLang = localStorage.getItem("arsmart_lang") || "vi";
 let _isTranslatingDOM = false;
 
-function translateString(str, lang) {
+function isImportPage() {
+  return /import/i.test(window.location.pathname);
+}
+
+function translateWithDict(str, dict, lang) {
   let result = str;
-  for (let i = 0; i < AR_PHRASES.length; i++) {
-    const [viText, map] = AR_PHRASES[i];
+  for (let i = 0; i < dict.length; i++) {
+    const [viText, map] = dict[i];
     if (result.includes(viText) && map[lang]) {
       result = result.split(viText).join(map[lang]);
     }
   }
-  if (lang !== "vi") {
-    result = result.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
-  }
   return result;
 }
 
-function translateNodeText(node, lang) {
-  if (lang === "vi") {
-    if (node._origText !== undefined && node.nodeValue !== node._origText) {
-      node.nodeValue = node._origText;
-    }
-    return;
-  }
-  const baseText = node._origText !== undefined ? node._origText : node.nodeValue;
-  if (!baseText || !baseText.trim()) return;
+function translateScopedTree(rootEl, dict, lang) {
+  if (!rootEl) return;
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
 
-  const translated = translateString(baseText, lang);
-  if (translated !== baseText) {
-    if (node._origText === undefined) node._origText = baseText;
-    if (node.nodeValue !== translated) node.nodeValue = translated;
+    if (lang === "vi") {
+      if (node._navOrigText !== undefined && node.nodeValue !== node._navOrigText) {
+        node.nodeValue = node._navOrigText;
+      }
+      continue;
+    }
+
+    const baseText = node._navOrigText !== undefined ? node._navOrigText : node.nodeValue;
+    if (!baseText || !baseText.trim()) continue;
+
+    const translated = translateWithDict(baseText, dict, lang);
+    if (translated !== baseText) {
+      if (node._navOrigText === undefined) node._navOrigText = baseText;
+      if (node.nodeValue !== translated) node.nodeValue = translated;
+    }
   }
 }
 
@@ -139,28 +130,16 @@ function applySystemLanguage(lang) {
     const sel = document.getElementById("globalLangSelect");
     if (sel && sel.value !== arCurrentLang) sel.value = arCurrentLang;
 
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    while ((node = walker.nextNode())) {
-      const parentTag = node.parentElement ? node.parentElement.tagName : "";
-      if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
-      translateNodeText(node, arCurrentLang);
+    // 1. Chỉ dịch thanh điều hướng (.navbar) — KHÔNG quét nhầm vào nội dung trang con!
+    const navbar = document.querySelector(".navbar");
+    if (navbar) {
+      translateScopedTree(navbar, NAV_PHRASES, arCurrentLang);
     }
 
-    document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
-      if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder");
-      const orig = el.dataset.origPh;
-      if (arCurrentLang === "vi") {
-        el.setAttribute("placeholder", orig);
-        return;
-      }
-      for (const key in AR_PLACEHOLDER_DICT) {
-        if (orig.toLowerCase().includes(key.toLowerCase())) {
-          el.setAttribute("placeholder", AR_PLACEHOLDER_DICT[key][arCurrentLang]);
-          break;
-        }
-      }
-    });
+    // 2. Nếu là trang import.html thì hỗ trợ dịch luôn nội dung trang import
+    if (isImportPage()) {
+      translateScopedTree(document.body, IMPORT_ONLY_PHRASES, arCurrentLang);
+    }
   } finally {
     _isTranslatingDOM = false;
   }
@@ -185,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
     langSel.style.cssText = "background:#1f2937;color:#f9fafb;border:1px solid #374151;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:600;cursor:pointer;outline:none;";
     langSel.innerHTML = `
       <option value="vi">🇻🇳 VI</option>
-      <option value="en">🇺🇸 EN</option>
+      <option value="en">🇬🇧 EN</option>
       <option value="fr">🇫🇷 FR</option>
       <option value="zh">🇨🇳 中文</option>
       <option value="ja">🇯🇵 日本語</option>
@@ -212,12 +191,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   applySystemLanguage(arCurrentLang);
 
-  let translateTimer = null;
-  const observer = new MutationObserver(() => {
-    if (arCurrentLang !== "vi" && !_isTranslatingDOM) {
-      clearTimeout(translateTimer);
-      translateTimer = setTimeout(() => applySystemLanguage(arCurrentLang), 120);
-    }
-  });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  // Chỉ theo dõi thay đổi trong .navbar (hoặc trang import) để tránh phá DOM của các trang con
+  const observeTarget = isImportPage() ? document.body : document.querySelector(".navbar");
+  if (observeTarget) {
+    let translateTimer = null;
+    const observer = new MutationObserver(() => {
+      if (arCurrentLang !== "vi" && !_isTranslatingDOM) {
+        clearTimeout(translateTimer);
+        translateTimer = setTimeout(() => applySystemLanguage(arCurrentLang), 80);
+      }
+    });
+    observer.observe(observeTarget, { childList: true, subtree: true, characterData: true });
+  }
 });
