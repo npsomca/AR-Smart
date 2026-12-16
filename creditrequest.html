@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+creditrequest_html = """<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
@@ -758,6 +758,385 @@ Powered by Google Sheets + Apps Script + Vercel
 </div>
 <script src="auth.js"></script>
 <script>
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const CR_DICT = {
+  "AR‑Smart | Yêu cầu tín dụng": {
+    en: "AR-Smart | Credit Requests",
+    fr: "AR-Smart | Demandes de crédit",
+    zh: "AR-Smart | 信用申请",
+    ja: "AR-Smart | 与信申請",
+    ko: "AR-Smart | 신용 요청"
+  },
+  "Yêu cầu tín dụng": {
+    en: "Credit Requests",
+    fr: "Demandes de crédit",
+    zh: "信用申请",
+    ja: "与信申請",
+    ko: "신용 요청"
+  },
+  "Quản lý và phê duyệt đề xuất tăng hoặc điều chỉnh hạn mức tín dụng khách hàng": {
+    en: "Manage and approve proposals to increase or adjust customer credit limits",
+    fr: "Gérer et approuver les demandes d'augmentation ou d'ajustement de limite de crédit",
+    zh: "管理和审批客户信用额度的增加或调整申请",
+    ja: "顧客の与信枠増額・調整提案の管理と承認",
+    ko: "고객 신용 한도 증액 또는 조정 제안 관리 및 승인"
+  },
+  "Tạo yêu cầu": {
+    en: "New Request",
+    fr: "Nouvelle demande",
+    zh: "新建申请",
+    ja: "新規申請",
+    ko: "새 요청"
+  },
+  "Tổng yêu cầu": {
+    en: "Total Requests",
+    fr: "Total demandes",
+    zh: "申请总数",
+    ja: "申請総数",
+    ko: "총 요청 건수"
+  },
+  "Hồ sơ đề xuất tín dụng": {
+    en: "Credit limit proposals",
+    fr: "Dossiers de proposition de crédit",
+    zh: "信用额度提案档案",
+    ja: "与信提案レコード",
+    ko: "신용 한도 제안 건"
+  },
+  "Chờ duyệt": {
+    en: "Pending",
+    fr: "En attente",
+    zh: "待审批",
+    ja: "承認待ち",
+    ko: "승인 대기"
+  },
+  "Cần xem xét phê duyệt": {
+    en: "Awaiting approval review",
+    fr: "En attente de validation",
+    zh: "需要审核批准",
+    ja: "承認審査が必要",
+    ko: "승인 검토 필요"
+  },
+  "Đã duyệt": {
+    en: "Approved",
+    fr: "Approuvée",
+    zh: "已批准",
+    ja: "承認済み",
+    ko: "승인됨"
+  },
+  "Hạn mức đã cập nhật": {
+    en: "Credit limit updated",
+    fr: "Limite de crédit mise à jour",
+    zh: "信用额度已更新",
+    ja: "与信枠を更新済み",
+    ko: "신용 한도 업데이트됨"
+  },
+  "Từ chối": {
+    en: "Rejected",
+    fr: "Refusée",
+    zh: "已拒绝",
+    ja: "却下",
+    ko: "거절됨"
+  },
+  "Không đạt điều kiện tín dụng": {
+    en: "Did not meet credit criteria",
+    fr: "Critères de crédit non satisfaits",
+    zh: "未达到信用条件",
+    ja: "与信基準を満たさず",
+    ko: "신용 조건 미충족"
+  },
+  "🔍 Tìm theo khách hàng, mã yêu cầu hoặc lý do...": {
+    en: "🔍 Search by customer, request ID, or reason...",
+    fr: "🔍 Rechercher par client, ID de demande ou motif...",
+    zh: "🔍 按客户、申请编号或原因搜索...",
+    ja: "🔍 顧客・申請ID・理由で検索...",
+    ko: "🔍 고객사, 요청 코드 또는 사유 검색..."
+  },
+  "Tất cả": {
+    en: "All",
+    fr: "Tous",
+    zh: "全部",
+    ja: "すべて",
+    ko: "전체"
+  },
+  "Mã yêu cầu": {
+    en: "Request ID",
+    fr: "ID demande",
+    zh: "申请编号",
+    ja: "申請ID",
+    ko: "요청 코드"
+  },
+  "Khách hàng": {
+    en: "Customer",
+    fr: "Client",
+    zh: "客户",
+    ja: "顧客",
+    ko: "고객사"
+  },
+  "Ngày yêu cầu": {
+    en: "Request Date",
+    fr: "Date demande",
+    zh: "申请日期",
+    ja: "申請日",
+    ko: "요청일"
+  },
+  "Hạn mức hiện tại": {
+    en: "Current Limit",
+    fr: "Limite actuelle",
+    zh: "当前额度",
+    ja: "現在の与信枠",
+    ko: "현재 한도"
+  },
+  "Hạn mức đề xuất": {
+    en: "Proposed Limit",
+    fr: "Limite proposée",
+    zh: "建议额度",
+    ja: "提案与信枠",
+    ko: "제안 한도"
+  },
+  "Lý do": {
+    en: "Reason",
+    fr: "Motif",
+    zh: "原因",
+    ja: "理由",
+    ko: "사유"
+  },
+  "Trạng thái": {
+    en: "Status",
+    fr: "Statut",
+    zh: "状态",
+    ja: "ステータス",
+    ko: "상태"
+  },
+  "Người duyệt": {
+    en: "Approver",
+    fr: "Approbateur",
+    zh: "审批人",
+    ja: "承認者",
+    ko: "승인자"
+  },
+  "Thao tác": {
+    en: "Actions",
+    fr: "Actions",
+    zh: "操作",
+    ja: "操作",
+    ko: "작업"
+  },
+  "Đang tải dữ liệu...": {
+    en: "Loading data...",
+    fr: "Chargement des données...",
+    zh: "正在加载数据...",
+    ja: "データを読み込んでいます...",
+    ko: "데이터를 불러오는 중..."
+  },
+  "Không thể tải danh sách yêu cầu tín dụng.": {
+    en: "Failed to load credit requests.",
+    fr: "Impossible de charger les demandes de crédit.",
+    zh: "无法加载信用申请列表。",
+    ja: "与信申請リストを読み込めませんでした。",
+    ko: "신용 요청 목록을 불러올 수 없습니다."
+  },
+  "Không có yêu cầu tín dụng phù hợp.": {
+    en: "No matching credit requests found.",
+    fr: "Aucune demande de crédit correspondante.",
+    zh: "未找到匹配的信用申请。",
+    ja: "該当する与信申請がありません。",
+    ko: "일치하는 신용 요청이 없습니다."
+  },
+  "Duyệt": {
+    en: "Approve",
+    fr: "Approuver",
+    zh: "批准",
+    ja: "承認",
+    ko: "승인"
+  },
+  "Đã xử lý": {
+    en: "Processed",
+    fr: "Traitée",
+    zh: "已处理",
+    ja: "処理済み",
+    ko: "처리됨"
+  },
+  "Tạo yêu cầu điều chỉnh hạn mức": {
+    en: "Create Credit Limit Adjustment Request",
+    fr: "Créer une demande d'ajustement de crédit",
+    zh: "创建信用额度调整申请",
+    ja: "与信枠調整申請の作成",
+    ko: "신용 한도 조정 요청 생성"
+  },
+  "Khách hàng *": {
+    en: "Customer *",
+    fr: "Client *",
+    zh: "客户 *",
+    ja: "顧客 *",
+    ko: "고객사 *"
+  },
+  "-- Chọn khách hàng --": {
+    en: "-- Select customer --",
+    fr: "-- Sélectionner un client --",
+    zh: "-- 选择客户 --",
+    ja: "-- 顧客を選択 --",
+    ko: "-- 고객사 선택 --"
+  },
+  "Hạn mức hiện tại (VNĐ)": {
+    en: "Current Limit (VND)",
+    fr: "Limite actuelle (VND)",
+    zh: "当前额度 (VND)",
+    ja: "現在の与信枠 (VND)",
+    ko: "현재 한도 (VND)"
+  },
+  "Hạn mức đề xuất (VNĐ) *": {
+    en: "Proposed Limit (VND) *",
+    fr: "Limite proposée (VND) *",
+    zh: "建议额度 (VND) *",
+    ja: "提案与信枠 (VND) *",
+    ko: "제안 한도 (VND) *"
+  },
+  "VD: 800000000": {
+    en: "e.g., 800000000",
+    fr: "Ex. : 800000000",
+    zh: "例如：800000000",
+    ja: "例：800000000",
+    ko: "예: 800000000"
+  },
+  "Lý do đề xuất *": {
+    en: "Proposal Reason *",
+    fr: "Motif de la proposition *",
+    zh: "申请原因 *",
+    ja: "提案理由 *",
+    ko: "제안 사유 *"
+  },
+  "VD: Khách tăng sản lượng nhập hàng quý mới và lịch sử thanh toán đúng hạn...": {
+    en: "e.g., Higher order volume next quarter and consistent on-time payment history...",
+    fr: "Ex. : Hausse des commandes au prochain trimestre et historique de paiements à l'heure...",
+    zh: "例如：新季度进货量增加且付款记录良好...",
+    ja: "例：次四半期の仕入数量増加および期日内支払いの実績...",
+    ko: "예: 다음 분기 주문량 증가 및 기한 내 지급 이력 양호..."
+  },
+  "Hủy": {
+    en: "Cancel",
+    fr: "Annuler",
+    zh: "取消",
+    ja: "キャンセル",
+    ko: "취소"
+  },
+  "Gửi yêu cầu": {
+    en: "Submit Request",
+    fr: "Envoyer la demande",
+    zh: "提交申请",
+    ja: "申請を送信",
+    ko: "요청 제출"
+  },
+  "Đang gửi...": {
+    en: "Submitting...",
+    fr: "Envoi en cours...",
+    zh: "正在提交...",
+    ja: "送信中...",
+    ko: "제출 중..."
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
+}
+
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
+}
+
+function tCR(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = CR_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
+
+function formatCurrentLimitDisplay(lim) {
+  const lang = getLang();
+  const suffix = lang === "vi" ? " đ" : "";
+  return money(lim) + suffix;
+}
+
+function applyCRPageLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  document.title = tCR("AR‑Smart | Yêu cầu tín dụng", "AR‑Smart | Yêu cầu tín dụng");
+
+  const entries = Object.entries(CR_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+
+    if (lang === "vi") {
+      if (node._crOrig !== undefined) node.nodeValue = node._crOrig;
+      continue;
+    }
+
+    const base = node._crOrig !== undefined ? node._crOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+
+    if (nextVal !== base) {
+      if (node._crOrig === undefined) node._crOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tCR(origPh, origPh));
+  });
+
+  const curDisp = document.getElementById("crCurrentLimitDisplay");
+  if (curDisp) {
+    const rawNum = Number(String(curDisp.value || "0").replace(/[^0-9-]/g, "")) || 0;
+    curDisp.value = formatCurrentLimitDisplay(rawNum);
+  }
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshCRView() {
+  if (allRequests.length) {
+    updateKPIs(allRequests);
+    applyFilters();
+  }
+  applyCRPageLanguage();
+}
 
 const API_URL =
   window.AR_API_URL ||
@@ -768,7 +1147,9 @@ let allCustomers = [];
 let currentStatusFilter = "all";
 
 function money(v){
-  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
 }
 
 async function loadCreditRequests(){
@@ -787,26 +1168,30 @@ async function loadCreditRequests(){
     populateCustomerDropdown();
     updateKPIs(allRequests);
     applyFilters();
+    applyCRPageLanguage();
   } catch (err) {
     console.error(err);
     document.getElementById("creditBody").innerHTML =
-      `<tr><td colspan="9" style="text-align:center;color:#ef4444;">Không thể tải danh sách yêu cầu tín dụng.</td></tr>`;
+      `<tr><td colspan="9" style="text-align:center;color:#ef4444;">${tCR("Không thể tải danh sách yêu cầu tín dụng.", "Không thể tải danh sách yêu cầu tín dụng.")}</td></tr>`;
+    applyCRPageLanguage();
   }
 }
 
 function populateCustomerDropdown(){
   const sel = document.getElementById("crCustomer");
-  sel.innerHTML = `<option value="">-- Chọn khách hàng --</option>`;
+  const prevVal = sel.value;
+  sel.innerHTML = `<option value="">${tCR("-- Chọn khách hàng --", "-- Chọn khách hàng --")}</option>`;
   allCustomers.forEach(c => {
     sel.innerHTML += `<option value="${c.customerName}" data-limit="${c.creditLimit || 0}">${c.customerName}</option>`;
   });
+  if (prevVal) sel.value = prevVal;
 }
 
 function onCreditCustomerChange(){
   const sel = document.getElementById("crCustomer");
   const opt = sel.options[sel.selectedIndex];
   const lim = opt ? Number(opt.getAttribute("data-limit") || 0) : 0;
-  document.getElementById("crCurrentLimitDisplay").value = money(lim) + " đ";
+  document.getElementById("crCurrentLimitDisplay").value = formatCurrentLimitDisplay(lim);
 }
 
 function updateKPIs(list){
@@ -848,9 +1233,13 @@ function renderTable(list){
   tbody.innerHTML = "";
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;">Không có yêu cầu tín dụng phù hợp.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;">${tCR("Không có yêu cầu tín dụng phù hợp.", "Không có yêu cầu tín dụng phù hợp.")}</td></tr>`;
     return;
   }
+
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  const dateLocale = localeMap[lang] || "vi-VN";
 
   list.slice().reverse().forEach(r => {
     const curLim = Number(r.currentLimit || 0);
@@ -866,27 +1255,27 @@ function renderTable(list){
     }
 
     let badgeClass = "pending-status";
-    let statusLabel = "Chờ duyệt";
+    let statusLabel = tCR("Chờ duyệt", "Chờ duyệt");
     if (r.status === "approved") {
       badgeClass = "approved-status";
-      statusLabel = "Đã duyệt";
+      statusLabel = tCR("Đã duyệt", "Đã duyệt");
     } else if (r.status === "rejected") {
       badgeClass = "rejected-status";
-      statusLabel = "Từ chối";
+      statusLabel = tCR("Từ chối", "Từ chối");
     }
 
     const actionHtml = r.status === "pending"
       ? `<div class="action-btns">
-           <button type="button" class="btn-approve" onclick="handleDecision('${r.rawId || r.id}', 'approved')">Duyệt</button>
-           <button type="button" class="btn-reject" onclick="handleDecision('${r.rawId || r.id}', 'rejected')">Từ chối</button>
+           <button type="button" class="btn-approve" onclick="handleDecision('${r.rawId || r.id}', 'approved')">${tCR("Duyệt", "Duyệt")}</button>
+           <button type="button" class="btn-reject" onclick="handleDecision('${r.rawId || r.id}', 'rejected')">${tCR("Từ chối", "Từ chối")}</button>
          </div>`
-      : `<span style="color:#9ca3af;font-size:12px;">Đã xử lý</span>`;
+      : `<span style="color:#9ca3af;font-size:12px;">${tCR("Đã xử lý", "Đã xử lý")}</span>`;
 
     tbody.innerHTML += `
       <tr>
         <td style="font-weight:700;color:#2563eb;">${r.id}</td>
         <td style="font-weight:700;">${r.customer}</td>
-        <td>${r.date ? new Date(r.date).toLocaleDateString("vi-VN") : "-"}</td>
+        <td>${r.date ? new Date(r.date).toLocaleDateString(dateLocale) : "-"}</td>
         <td>${money(curLim)}</td>
         <td style="font-weight:700;">${money(propLim)} ${deltaHtml}</td>
         <td>${r.reason || "-"}</td>
@@ -927,6 +1316,7 @@ async function handleDecision(reqId, decision){
 
 function openCreditModal(){
   document.getElementById("creditModal").classList.add("open");
+  applyCRPageLanguage();
 }
 
 function closeCreditModal(){
@@ -937,7 +1327,7 @@ document.getElementById("addCreditForm").addEventListener("submit", async functi
   e.preventDefault();
   const btn = document.getElementById("saveCrBtn");
   btn.disabled = true;
-  btn.innerText = "Đang gửi...";
+  btn.innerText = tCR("Đang gửi...", "Đang gửi...");
 
   const payload = {
     date: new Date().toISOString().slice(0, 10),
@@ -956,7 +1346,7 @@ document.getElementById("addCreditForm").addEventListener("submit", async functi
 
     if (result.success) {
       this.reset();
-      document.getElementById("crCurrentLimitDisplay").value = "0";
+      document.getElementById("crCurrentLimitDisplay").value = formatCurrentLimitDisplay(0);
       closeCreditModal();
       await loadCreditRequests();
     } else {
@@ -966,29 +1356,53 @@ document.getElementById("addCreditForm").addEventListener("submit", async functi
     alert("Lỗi kết nối: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = "Gửi yêu cầu";
+    btn.innerText = tCR("Gửi yêu cầu", "Gửi yêu cầu");
   }
 });
-
-loadCreditRequests();
 
 document.addEventListener("DOMContentLoaded", function () {
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
 
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    menu.classList.toggle("show");
-  });
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.classList.toggle("show");
+    });
 
-  document.addEventListener("click", function (e) {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-      menu.classList.remove("show");
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshCRView, 0);
     }
   });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshCRView();
+    }
+  });
+
+  applyCRPageLanguage();
+  loadCreditRequests();
 });
 
 </script>
 
 </body>
-</html>
+</html>"""
+
+with open("creditrequest.html", "w", encoding="utf-8") as f:
+    f.write(creditrequest_html)
+
+print("Saved creditrequest.html successfully, length:", len(creditrequest_html))
