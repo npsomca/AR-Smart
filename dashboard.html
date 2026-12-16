@@ -120,7 +120,7 @@ body{
 }
 
 /* =======================
-   HEADER (Gọn & hiện đại hơn)
+   HEADER
 ======================= */
 
 .header{
@@ -246,7 +246,7 @@ body{
 .rate .kpi-icon{ background:#fef3c7; }
 
 /* =======================
-   AGING BUCKETS (Có thanh tiến độ %)
+   AGING BUCKETS
 ======================= */
 
 .aging{
@@ -414,7 +414,6 @@ tr:hover{
     text-decoration:underline;
 }
 
-/* Thanh hạn mức tín dụng trong bảng Top KH */
 .limit-wrap{
     width:110px;
 }
@@ -567,7 +566,6 @@ AR‑Smart
 
 <div class="container">
 
-<!-- 4 THẺ KPI CHÍNH -->
 <div class="kpi">
 
 <div class="card total">
@@ -608,7 +606,6 @@ AR‑Smart
 
 </div>
 
-<!-- 4 NHÓM TUỔI NỢ + THANH TỶ TRỌNG -->
 <div class="aging">
 
 <div class="aging-card">
@@ -657,7 +654,6 @@ AR‑Smart
 
 </div>
 
-<!-- KHU VỰC BIỂU ĐỒ -->
 <div class="charts-grid">
 
   <div class="chart-box">
@@ -681,7 +677,6 @@ AR‑Smart
 
 </div>
 
-<!-- 2 BẢNG TOP KHÁCH HÀNG & HÓA ĐƠN QUÁ HẠN -->
 <div class="grid">
 
 <div class="section">
@@ -738,7 +733,8 @@ Powered by Google Sheets + Apps Script + Vercel
 <script>
 
 const API_URL =
-"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
 
 let agingChartInstance = null;
 let statusChartInstance = null;
@@ -767,8 +763,10 @@ async function loadDashboard(){
       fetch(API_URL + "?action=invoices")
     ]);
 
-    const customers = await customerRes.json();
-    const invoices = await invoiceRes.json();
+    const rawCustomers = await customerRes.json();
+    const rawInvoices = await invoiceRes.json();
+    const customers = Array.isArray(rawCustomers) ? rawCustomers : [];
+    const invoices = Array.isArray(rawInvoices) ? rawInvoices : [];
 
     const buckets = buildKPIAndAging(invoices);
     buildCharts(buckets);
@@ -795,7 +793,17 @@ function buildKPIAndAging(invoices){
   const openCount = invoices.filter(x => Number(x.outstanding || 0) > 0).length;
   document.getElementById("openInvoiceSub").innerText = `${openCount} hóa đơn còn dư nợ`;
 
-  const overdueList = invoices.filter(x => x.status === "Overdue");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const overdueList = invoices.filter(x => {
+    const out = Number(x.outstanding || 0);
+    if (out <= 0) return false;
+    if (x.status === "Overdue") return true;
+    const due = new Date(x.dueDate);
+    due.setHours(0, 0, 0, 0);
+    return !isNaN(due) && due < today;
+  });
   const overdueAmount = overdueList.reduce((a, b) => a + Number(b.outstanding || 0), 0);
 
   document.getElementById("overdueCount").innerText = overdueList.length;
@@ -804,10 +812,7 @@ function buildKPIAndAging(invoices){
   const rate = invoices.length ? ((overdueList.length / invoices.length) * 100).toFixed(1) : "0.0";
   document.getElementById("overdueRate").innerText = rate + "%";
 
-  // Tính toán 4 nhóm tuổi nợ dựa trên dueDate và outstanding
   let current = 0, b30 = 0, b60 = 0, b90 = 0;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
 
   invoices.forEach(inv => {
     const out = Number(inv.outstanding || 0);
@@ -815,7 +820,7 @@ function buildKPIAndAging(invoices){
 
     const due = new Date(inv.dueDate);
     due.setHours(0, 0, 0, 0);
-    const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
+    const diffDays = isNaN(due) ? 0 : Math.floor((today - due) / (1000 * 60 * 60 * 24));
 
     if (diffDays <= 0) {
       current += out;
@@ -828,7 +833,6 @@ function buildKPIAndAging(invoices){
     }
   });
 
-  // Cập nhật UI 4 thẻ Aging + thanh tiến độ %
   const baseTotal = (current + b30 + b60 + b90) || 1;
   const pctCur = Math.round((current / baseTotal) * 100);
   const pct30 = Math.round((b30 / baseTotal) * 100);
@@ -858,7 +862,6 @@ function buildCharts(buckets){
   const { current, b30, b60, b90 } = buckets;
   const totalOverdueVal = b30 + b60 + b90;
 
-  // 1. Biểu đồ cột tuổi nợ
   const ctx1 = document.getElementById("agingChart").getContext("2d");
   if (agingChartInstance) agingChartInstance.destroy();
 
@@ -900,7 +903,6 @@ function buildCharts(buckets){
     }
   });
 
-  // 2. Biểu đồ vòng Trong hạn vs Quá hạn
   const ctx2 = document.getElementById("statusChart").getContext("2d");
   if (statusChartInstance) statusChartInstance.destroy();
 
@@ -938,36 +940,43 @@ function buildCustomerTable(customers){
   const tbody = document.getElementById("topCustomers");
   tbody.innerHTML = "";
 
-  customers
+  const sorted = customers
+    .slice()
     .sort((a, b) => Number(b.currentBalance || 0) - Number(a.currentBalance || 0))
-    .slice(0, 5)
-    .forEach(c => {
-      const bal = Number(c.currentBalance || 0);
-      const lim = Number(c.creditLimit || 0);
-      const utilPct = lim > 0 ? Math.min(Math.round((bal / lim) * 100), 100) : 0;
-      const barColor = utilPct >= 85 ? "#ef4444" : (utilPct >= 60 ? "#f59e0b" : "#10b981");
+    .slice(0, 5);
 
-      tbody.innerHTML += `
-        <tr>
-          <td>
-            <a href="customer-detail.html?id=${c.customerId}" class="link-item">
-              ${c.customerName}
-            </a>
-          </td>
-          <td style="font-weight:700;">${shortMoney(bal)}</td>
-          <td>
-            <div class="limit-wrap">
-              <div class="limit-label">
-                <span>${lim > 0 ? utilPct + "%" : "N/A"}</span>
-                <span>${lim > 0 ? shortMoney(lim) : ""}</span>
-              </div>
-              <div class="limit-bar">
-                <div class="limit-fill" style="width:${utilPct}%; background:${barColor};"></div>
-              </div>
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#6b7280;">Chưa có dữ liệu khách hàng.</td></tr>`;
+    return;
+  }
+
+  sorted.forEach(c => {
+    const bal = Number(c.currentBalance || 0);
+    const lim = Number(c.creditLimit || 0);
+    const utilPct = lim > 0 ? Math.min(Math.round((bal / lim) * 100), 100) : 0;
+    const barColor = utilPct >= 85 ? "#ef4444" : (utilPct >= 60 ? "#f59e0b" : "#10b981");
+
+    tbody.innerHTML += `
+      <tr>
+        <td>
+          <a href="customer-detail.html?id=${c.customerId}" class="link-item">
+            ${c.customerName}
+          </a>
+        </td>
+        <td style="font-weight:700;">${shortMoney(bal)}</td>
+        <td>
+          <div class="limit-wrap">
+            <div class="limit-label">
+              <span>${lim > 0 ? utilPct + "%" : "N/A"}</span>
+              <span>${lim > 0 ? shortMoney(lim) : ""}</span>
             </div>
-          </td>
-        </tr>`;
-    });
+            <div class="limit-bar">
+              <div class="limit-fill" style="width:${utilPct}%; background:${barColor};"></div>
+            </div>
+          </div>
+        </td>
+      </tr>`;
+  });
 }
 
 function buildOverdueTable(invoices, customers){
@@ -982,29 +991,41 @@ function buildOverdueTable(invoices, customers){
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  invoices
-    .filter(x => x.status === "Overdue")
-    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate)) // Ưu tiên hóa đơn trễ lâu nhất lên đầu
-    .slice(0, 5)
-    .forEach(inv => {
-      const due = new Date(inv.dueDate);
+  const overdueRows = invoices
+    .filter(x => {
+      if (Number(x.outstanding || 0) <= 0) return false;
+      if (x.status === "Overdue") return true;
+      const due = new Date(x.dueDate);
       due.setHours(0, 0, 0, 0);
-      const lateDays = Math.max(1, Math.floor((today - due) / (1000 * 60 * 60 * 24)));
+      return !isNaN(due) && due < today;
+    })
+    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))
+    .slice(0, 5);
 
-      tbody.innerHTML += `
-        <tr>
-          <td>
-            <a href="invoice-detail.html?id=${inv.invoiceId}" class="link-item">
-              ${inv.invoiceNo}
-            </a>
-          </td>
-          <td>${map[inv.customerId] || inv.customerId}</td>
-          <td style="font-weight:700;">${shortMoney(inv.outstanding)}</td>
-          <td>
-            <span class="badge">Trễ ${lateDays} ngày</span>
-          </td>
-        </tr>`;
-    });
+  if (!overdueRows.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">Không có hóa đơn quá hạn.</td></tr>`;
+    return;
+  }
+
+  overdueRows.forEach(inv => {
+    const due = new Date(inv.dueDate);
+    due.setHours(0, 0, 0, 0);
+    const lateDays = isNaN(due) ? 1 : Math.max(1, Math.floor((today - due) / (1000 * 60 * 60 * 24)));
+
+    tbody.innerHTML += `
+      <tr>
+        <td>
+          <a href="invoice-detail.html?id=${inv.invoiceId}" class="link-item">
+            ${inv.invoiceNo}
+          </a>
+        </td>
+        <td>${map[inv.customerId] || inv.customerId}</td>
+        <td style="font-weight:700;">${shortMoney(inv.outstanding)}</td>
+        <td>
+          <span class="badge">Trễ ${lateDays} ngày</span>
+        </td>
+      </tr>`;
+  });
 }
 
 loadDashboard();
