@@ -27,6 +27,7 @@ body{
     display:flex;
     justify-content:space-between;
     align-items:center;
+    gap:24px;
     padding:16px 35px;
     position:sticky;
     top:0;
@@ -38,12 +39,15 @@ body{
     text-decoration:none;
     font-size:26px;
     font-weight:700;
+    flex-shrink:0;
+    margin-right:12px;
 }
 
 .nav-links{
     display:flex;
     align-items:center;
-    gap:28px;
+    gap:24px;
+    flex-wrap:wrap;
 }
 
 .nav-links a{
@@ -475,6 +479,9 @@ tr:hover{
         flex-direction:column;
         gap:15px;
     }
+    .logo{
+        margin-right:0;
+    }
     .nav-links{
         flex-wrap:wrap;
         justify-content:center;
@@ -645,7 +652,7 @@ tr:hover{
 
 <div class="section">
   <div class="section-header">
-    <h2>💰 Lịch sử thu tiền gần đây</h2>
+    <h2 id="secRecentCollectionsTitle">💰 Lịch sử thu tiền gần đây</h2>
   </div>
 
   <div class="table-container">
@@ -667,7 +674,7 @@ tr:hover{
 
 <div class="section">
   <div class="section-header">
-    <h2>📞 Hoạt động thu hồi nợ</h2>
+    <h2 id="secCollectionActivitiesTitle">📞 Hoạt động thu hồi nợ</h2>
     <button type="button" class="btn-small" onclick="openActivityModal()">+ Ghi nhận nhắc nợ</button>
   </div>
 
@@ -993,6 +1000,13 @@ const CUST_DETAIL_DICT = {
     ja: "最近の回収履歴",
     ko: "최근 수금 이력"
   },
+  "Collection History gần đây": {
+    en: "Recent Collections",
+    fr: "Encaissements récents",
+    zh: "近期回款记录",
+    ja: "最近の回収履歴",
+    ko: "최근 수금 이력"
+  },
   "Số phiếu thu": {
     en: "Receipt No.",
     fr: "N° reçu",
@@ -1057,6 +1071,13 @@ const CUST_DETAIL_DICT = {
     ko: "해당 고객사의 입금 내역이 없습니다."
   },
   "Hoạt động thu hồi nợ": {
+    en: "Collection Activities",
+    fr: "Actions de recouvrement",
+    zh: "催收活动",
+    ja: "債権回収活動",
+    ko: "채권 회수 활동"
+  },
+  "Collection Activities nợ": {
     en: "Collection Activities",
     fr: "Actions de recouvrement",
     zh: "催收活动",
@@ -1251,6 +1272,12 @@ function applyCustDetailLanguage() {
     : tCust("AR‑Smart | Chi tiết khách hàng");
   document.title = baseTitle;
 
+  const recentEl = document.getElementById("secRecentCollectionsTitle");
+  if (recentEl) recentEl.textContent = "💰 " + tCust("Lịch sử thu tiền gần đây");
+
+  const actTitleEl = document.getElementById("secCollectionActivitiesTitle");
+  if (actTitleEl) actTitleEl.textContent = "📞 " + tCust("Hoạt động thu hồi nợ");
+
   const entries = Object.entries(CUST_DETAIL_DICT).sort((a, b) => b[0].length - a[0].length);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
   let node;
@@ -1280,7 +1307,6 @@ function applyCustDetailLanguage() {
     }
   }
 
-  // Dịch các option trong modal #actType
   document.querySelectorAll("#actType option").forEach(opt => {
     if (!opt.dataset.origText) opt.dataset.origText = opt.textContent;
     opt.textContent = lang === "vi" ? opt.dataset.origText : tCust(opt.dataset.origText);
@@ -1307,7 +1333,7 @@ function refreshCustDetailView() {
 
 const API_URL =
   window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
+  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 
 const params = new URLSearchParams(window.location.search);
 const customerId = params.get("id");
@@ -1398,7 +1424,6 @@ async function loadCustomerDetail(){
     const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
     const dateLocale = localeMap[lang] || "vi-VN";
 
-    // 1. Hóa đơn khách hàng
     const customerInvoices = (Array.isArray(invoices) ? invoices : []).filter(
       x => String(x.customerId) === String(customerId)
     );
@@ -1460,7 +1485,6 @@ async function loadCustomerDetail(){
       });
     }
 
-    // 2. Lịch sử thu tiền thực từ Google Sheets
     const custCols = (Array.isArray(collections) ? collections : []).filter(
       c => String(c.customerId) === String(customerId) ||
            String(c.customerId).toLowerCase() === String(customer.customerCode || "").toLowerCase()
@@ -1479,7 +1503,6 @@ async function loadCustomerDetail(){
       `).join("");
     }
 
-    // 3. Hoạt động thu hồi nợ thực từ Google Sheets
     const typeLabels = {
       call: `📞 ${tCust("Gọi điện")}`,
       email: `📧 ${tCust("Gửi Email")}`,
@@ -1592,6 +1615,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   applyCustDetailLanguage();
+  setTimeout(applyCustDetailLanguage, 50);
   loadCustomerDetail();
 });
 </script>
