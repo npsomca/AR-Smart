@@ -585,6 +585,13 @@ const AGING_DICT = {
     ja: "CSVレポートを出力",
     ko: "CSV 보고서 내보내기"
   },
+  "Không có dữ liệu để xuất.": {
+    en: "No data available to export.",
+    fr: "Aucune donnée à exporter.",
+    zh: "没有可导出的数据。",
+    ja: "出力できるデータがありません。",
+    ko: "내보낼 데이터가 없습니다."
+  },
   "Tổng dư nợ": {
     en: "Total Balance",
     fr: "Solde total",
@@ -770,7 +777,7 @@ function applyAgingPageLanguage() {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
     }
-    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
+    nextVal = nextVal.replace(/(\\d+(?:\\.\\d+)?)\\s*Tỷ\\b/g, "$1B").replace(/(\\d+(?:\\.\\d+)?)\\s*Tr\\b/g, "$1M");
 
     if (nextVal !== base) {
       if (node._agingOrig === undefined) node._agingOrig = base;
@@ -1043,7 +1050,7 @@ function renderTable(list){
 
 function exportAgingCSV(){
   if (!agingRows.length) {
-    alert("Không có dữ liệu để xuất.");
+    alert(tAging("Không có dữ liệu để xuất.", "Không có dữ liệu để xuất."));
     return;
   }
 
@@ -1062,7 +1069,7 @@ function exportAgingCSV(){
     lines.push([safeName, r.current, r.b30, r.b60, r.b90, r.total].join(","));
   });
 
-  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\\uFEFF" + lines.join("\\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -1112,3 +1119,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </body>
 </html>
+
+
+print("Saved agingreport.html successfully, bytes:", len(user_aging_html))
