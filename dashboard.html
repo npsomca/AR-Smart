@@ -736,104 +736,74 @@ const API_URL =
   window.AR_API_URL ||
   "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
 
-const DASHBOARD_I18N = {
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const CHART_TEXT = {
   vi: {
-    page_title: "AR-Smart | Tổng quan",
-    nav_dashboard: "📊 Tổng quan",
-    nav_customers: "👥 Khách hàng",
-    nav_invoices: "📄 Hóa đơn",
-    nav_collections: "💰 Thu tiền",
-    nav_more: "⚙️ Khác ▾",
-    nav_ptp: "🤝 Cam kết thanh toán",
-    nav_activities: "📞 Hoạt động thu hồi",
-    nav_credit: "💳 Yêu cầu tín dụng",
-    nav_aging: "📈 Báo cáo tuổi nợ",
-    nav_home: "🏠 Trang chủ",
-    header_title: "📊 Tổng quan công nợ",
+    buckets: ["Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "Trên 60 ngày"],
+    arLabel: "Dư nợ (VNĐ)",
+    current: "Trong hạn",
+    overdue: "Quá hạn",
+    unit: " đ",
+    updatedPrefix: "Cập nhật lúc",
+    updatedSuffix: "hôm nay",
     syncing: "Đang đồng bộ dữ liệu từ Google Sheets...",
-    refresh_btn: "🔄 Làm mới số liệu",
-    kpi_total_invoices: "Tổng hóa đơn",
-    kpi_total_ar: "Tổng công nợ",
-    kpi_overdue_invoices: "Hóa đơn quá hạn",
-    kpi_overdue_rate: "Tỷ lệ quá hạn",
-    kpi_overdue_rate_sub: "Tính trên số lượng hóa đơn",
-    loading: "Đang tải...",
-    loading_data: "Đang tải dữ liệu...",
-    bucket_current: "✅ Chưa đến hạn",
-    bucket_30: "🟡 1 - 30 ngày",
-    bucket_60: "🟠 31 - 60 ngày",
-    bucket_90: "🔴 Trên 60 ngày",
-    chart_aging_title: "📊 Phân bổ dư nợ theo tuổi nợ",
-    chart_status_title: "🎯 Cơ cấu Trong hạn / Quá hạn",
-    detail_link: "Chi tiết →",
-    view_all_link: "Xem tất cả →",
-    top_customers_title: "🏆 Khách hàng dư nợ cao",
-    overdue_invoices_title: "🚨 Hóa đơn quá hạn cần xử lý",
-    col_customer: "Khách hàng",
-    col_balance: "Dư nợ",
-    col_credit_util: "Dùng hạn mức",
-    col_invoice: "Hóa đơn",
-    col_status: "Tình trạng",
-    total_billed_prefix: "Tổng xuất",
-    open_invoices_suffix: "hóa đơn còn dư nợ",
-    overdue_amt_prefix: "Giá trị quá hạn",
-    chart_ar_label: "Dư nợ (VNĐ)",
-    chart_current_label: "Trong hạn",
-    chart_overdue_label: "Quá hạn",
-    no_customers: "Chưa có dữ liệu khách hàng.",
-    no_overdue: "Không có hóa đơn quá hạn.",
-    late_prefix: "Trễ",
-    late_suffix: "ngày",
-    load_error: "Lỗi tải dữ liệu. Vui lòng thử lại."
+    loadError: "Lỗi tải dữ liệu. Vui lòng thử lại."
   },
   en: {
-    page_title: "AR-Smart | Dashboard",
-    nav_dashboard: "📊 Dashboard",
-    nav_customers: "👥 Customers",
-    nav_invoices: "📄 Invoices",
-    nav_collections: "💰 Collections",
-    nav_more: "⚙️ More ▾",
-    nav_ptp: "🤝 Promise to Pay",
-    nav_activities: "📞 Collection Activities",
-    nav_credit: "💳 Credit Requests",
-    nav_aging: "📈 Aging Report",
-    nav_home: "🏠 Home",
-    header_title: "📊 Receivables Dashboard",
+    buckets: ["Current (Not Due)", "1 - 30 Days", "31 - 60 Days", "Over 60 Days"],
+    arLabel: "Receivables (VND)",
+    current: "Current",
+    overdue: "Overdue",
+    unit: " VND",
+    updatedPrefix: "Updated at",
+    updatedSuffix: "today",
     syncing: "Syncing data from Google Sheets...",
-    refresh_btn: "🔄 Refresh Data",
-    kpi_total_invoices: "Total Invoices",
-    kpi_total_ar: "Total Receivables",
-    kpi_overdue_invoices: "Overdue Invoices",
-    kpi_overdue_rate: "Overdue Rate",
-    kpi_overdue_rate_sub: "Based on invoice count",
-    loading: "Loading...",
-    loading_data: "Loading data...",
-    bucket_current: "✅ Current (Not Due)",
-    bucket_30: "🟡 1 - 30 Days",
-    bucket_60: "🟠 31 - 60 Days",
-    bucket_90: "🔴 Over 60 Days",
-    chart_aging_title: "📊 Aging Breakdown",
-    chart_status_title: "🎯 Current vs. Overdue Mix",
-    detail_link: "Details →",
-    view_all_link: "View all →",
-    top_customers_title: "🏆 Top Receivable Customers",
-    overdue_invoices_title: "🚨 Overdue Invoices Requiring Action",
-    col_customer: "Customer",
-    col_balance: "Balance",
-    col_credit_util: "Credit Utilization",
-    col_invoice: "Invoice",
-    col_status: "Status",
-    total_billed_prefix: "Total Billed",
-    open_invoices_suffix: "open invoices",
-    overdue_amt_prefix: "Overdue Amount",
-    chart_ar_label: "Receivables (VND)",
-    chart_current_label: "Current",
-    chart_overdue_label: "Overdue",
-    no_customers: "No customer data available.",
-    no_overdue: "No overdue invoices.",
-    late_prefix: "",
-    late_suffix: "days late",
-    load_error: "Failed to load data. Please try again."
+    loadError: "Failed to load data. Please try again."
+  },
+  fr: {
+    buckets: ["Non échu", "1 - 30 jours", "31 - 60 jours", "Plus de 60 jours"],
+    arLabel: "Créances (VND)",
+    current: "Non échu",
+    overdue: "En retard",
+    unit: " VND",
+    updatedPrefix: "Mis à jour à",
+    updatedSuffix: "aujourd'hui",
+    syncing: "Synchronisation avec Google Sheets...",
+    loadError: "Erreur de chargement. Veuillez réessayer."
+  },
+  zh: {
+    buckets: ["未到期", "1 - 30 天", "31 - 60 天", "60 天以上"],
+    arLabel: "应收账款 (VND)",
+    current: "正常",
+    overdue: "逾期",
+    unit: " 越南盾",
+    updatedPrefix: "更新时间",
+    updatedSuffix: "今天",
+    syncing: "正在从 Google Sheets 同步数据...",
+    loadError: "数据加载失败，请重试。"
+  },
+  ja: {
+    buckets: ["期日前", "1〜30日", "31〜60日", "60日超"],
+    arLabel: "売掛残高 (VND)",
+    current: "期日内",
+    overdue: "延滞",
+    unit: " VND",
+    updatedPrefix: "更新時刻",
+    updatedSuffix: "本日",
+    syncing: "Google Sheetsから同期中...",
+    loadError: "データの読み込みに失敗しました。再試行してください。"
+  },
+  ko: {
+    buckets: ["만기 전", "1 - 30일", "31 - 60일", "60일 초과"],
+    arLabel: "매출채권 (VND)",
+    current: "정상",
+    overdue: "연체",
+    unit: " VND",
+    updatedPrefix: "업데이트:",
+    updatedSuffix: "오늘",
+    syncing: "Google Sheets에서 동기화 중...",
+    loadError: "데이터를 불러오지 못했습니다. 다시 시도해 주세요."
   }
 };
 
@@ -846,91 +816,98 @@ let lastSyncTime = null;
 function normalizeLang(raw) {
   if (!raw) return null;
   const s = String(raw).trim().toLowerCase();
-  if (s.startsWith("en") || s === "us") return "en";
+  if (SUPPORTED_LANGS.includes(s)) return s;
   if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || raw.includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || raw.includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || raw.includes("한국어")) return "ko";
   return null;
 }
 
-function detectLanguageSelect() {
-  const select = document.querySelector(
-    "select[id*='lang' i], select[name*='lang' i], select[id*='locale' i], .lang-select, nav select"
-  );
-  if (!select) return null;
-  return normalizeLang(select.value) || normalizeLang(select.options[select.selectedIndex]?.text);
-}
-
 function getLang() {
-  if (typeof window.currentLang === "string") {
-    const n = normalizeLang(window.currentLang);
-    if (n) return n;
-  }
-  const fromSelect = detectLanguageSelect();
-  if (fromSelect) return fromSelect;
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
 
-  const keys = ["ar_lang", "lang", "language", "selectedLang", "siteLang", "i18nextLng"];
-  for (const k of keys) {
-    const n = normalizeLang(localStorage.getItem(k));
-    if (n) return n;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
   }
+
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+
   return "vi";
 }
 
-function t(key) {
-  const lang = getLang();
-  return (DASHBOARD_I18N[lang] && DASHBOARD_I18N[lang][key]) || DASHBOARD_I18N.vi[key] || key;
+function getChartLocaleText() {
+  return CHART_TEXT[getLang()] || CHART_TEXT.vi;
 }
 
-function formatUpdatedText() {
-  if (!lastSyncTime) return t("syncing");
+function money(v){
   const lang = getLang();
-  const timeStr = lastSyncTime.toLocaleTimeString(lang === "en" ? "en-US" : "vi-VN", {
+  const localeMap = {
+    vi: "vi-VN",
+    en: "en-US",
+    fr: "fr-FR",
+    zh: "zh-CN",
+    ja: "ja-JP",
+    ko: "ko-KR"
+  };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
+}
+
+function shortMoney(v){
+  v = Number(v || 0);
+  const isVi = getLang() === "vi";
+  if(v >= 1000000000){
+    return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
+  }
+  if(v >= 1000000){
+    return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
+  }
+  return money(v);
+}
+
+function formatUpdatedLabel() {
+  const txt = getChartLocaleText();
+  if (!lastSyncTime) return txt.syncing;
+  const lang = getLang();
+  const localeMap = {
+    vi: "vi-VN",
+    en: "en-US",
+    fr: "fr-FR",
+    zh: "zh-CN",
+    ja: "ja-JP",
+    ko: "ko-KR"
+  };
+  const timeStr = lastSyncTime.toLocaleTimeString(localeMap[lang] || "vi-VN", {
     hour: "2-digit",
     minute: "2-digit"
   });
-  return lang === "en" ? `Updated at ${timeStr} today` : `Cập nhật lúc ${timeStr} hôm nay`;
+  return `${txt.updatedPrefix} ${timeStr} ${txt.updatedSuffix}`;
 }
 
-function applyDashboardLanguage() {
-  const lang = getLang();
-  document.documentElement.lang = lang;
-  document.title = t("page_title");
-
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.getAttribute("data-i18n");
-    if (key) el.textContent = t(key);
-  });
-
-  document.getElementById("lastUpdated").innerText = formatUpdatedText();
-
+function refreshDashboardView() {
+  document.getElementById("lastUpdated").innerText = formatUpdatedLabel();
   if (cachedInvoices.length || cachedCustomers.length) {
     const buckets = buildKPIAndAging(cachedInvoices);
     buildCharts(buckets);
     buildCustomerTable(cachedCustomers);
     buildOverdueTable(cachedInvoices, cachedCustomers);
   }
-}
-
-function money(v){
-  const locale = getLang() === "en" ? "en-US" : "vi-VN";
-  return new Intl.NumberFormat(locale).format(Number(v || 0));
-}
-
-function shortMoney(v){
-  v = Number(v || 0);
-  const isEn = getLang() === "en";
-  if(v >= 1000000000){
-    return (v / 1000000000).toFixed(2) + (isEn ? "B" : " Tỷ");
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(getLang());
   }
-  if(v >= 1000000){
-    return (v / 1000000).toFixed(0) + (isEn ? "M" : " Tr");
-  }
-  return money(v);
 }
 
 async function loadDashboard(){
-  applyDashboardLanguage();
   try {
-    document.getElementById("lastUpdated").innerText = t("syncing");
+    document.getElementById("lastUpdated").innerText = getChartLocaleText().syncing;
 
     const [customerRes, invoiceRes] = await Promise.all([
       fetch(API_URL + "?action=customers"),
@@ -943,15 +920,10 @@ async function loadDashboard(){
     cachedInvoices = Array.isArray(rawInvoices) ? rawInvoices : [];
     lastSyncTime = new Date();
 
-    const buckets = buildKPIAndAging(cachedInvoices);
-    buildCharts(buckets);
-    buildCustomerTable(cachedCustomers);
-    buildOverdueTable(cachedInvoices, cachedCustomers);
-
-    document.getElementById("lastUpdated").innerText = formatUpdatedText();
+    refreshDashboardView();
   } catch (err) {
     console.error(err);
-    document.getElementById("lastUpdated").innerText = t("load_error");
+    document.getElementById("lastUpdated").innerText = getChartLocaleText().loadError;
   }
 }
 
@@ -962,10 +934,10 @@ function buildKPIAndAging(invoices){
   const totalInvoiced = invoices.reduce((a, b) => a + Number(b.invoiceAmount || 0), 0);
 
   document.getElementById("totalAR").innerText = shortMoney(totalAR);
-  document.getElementById("totalInvoicedSub").innerText = `${t("total_billed_prefix")}: ${shortMoney(totalInvoiced)}`;
+  document.getElementById("totalInvoicedSub").innerText = `Tổng xuất: ${shortMoney(totalInvoiced)}`;
 
   const openCount = invoices.filter(x => Number(x.outstanding || 0) > 0).length;
-  document.getElementById("openInvoiceSub").innerText = `${openCount} ${t("open_invoices_suffix")}`;
+  document.getElementById("openInvoiceSub").innerText = `${openCount} hóa đơn còn dư nợ`;
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -981,7 +953,7 @@ function buildKPIAndAging(invoices){
   const overdueAmount = overdueList.reduce((a, b) => a + Number(b.outstanding || 0), 0);
 
   document.getElementById("overdueCount").innerText = overdueList.length;
-  document.getElementById("overdueAmountSub").innerText = `${t("overdue_amt_prefix")}: ${shortMoney(overdueAmount)}`;
+  document.getElementById("overdueAmountSub").innerText = `Giá trị quá hạn: ${shortMoney(overdueAmount)}`;
 
   const rate = invoices.length ? ((overdueList.length / invoices.length) * 100).toFixed(1) : "0.0";
   document.getElementById("overdueRate").innerText = rate + "%";
@@ -1035,11 +1007,7 @@ function buildKPIAndAging(invoices){
 function buildCharts(buckets){
   const { current, b30, b60, b90 } = buckets;
   const totalOverdueVal = b30 + b60 + b90;
-  const isEn = getLang() === "en";
-
-  const bucketLabels = isEn
-    ? ["Current (Not Due)", "1 - 30 Days", "31 - 60 Days", "Over 60 Days"]
-    : ["Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "Trên 60 ngày"];
+  const txt = getChartLocaleText();
 
   const ctx1 = document.getElementById("agingChart").getContext("2d");
   if (agingChartInstance) agingChartInstance.destroy();
@@ -1047,9 +1015,9 @@ function buildCharts(buckets){
   agingChartInstance = new Chart(ctx1, {
     type: "bar",
     data: {
-      labels: bucketLabels,
+      labels: txt.buckets,
       datasets: [{
-        label: t("chart_ar_label"),
+        label: txt.arLabel,
         data: [current, b30, b60, b90],
         backgroundColor: ["#10b981", "#eab308", "#f97316", "#ef4444"],
         borderRadius: 8,
@@ -1063,7 +1031,7 @@ function buildCharts(buckets){
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: (ctx) => " " + money(ctx.raw) + (isEn ? " VND" : " đ")
+            label: (ctx) => " " + money(ctx.raw) + txt.unit
           }
         }
       },
@@ -1088,7 +1056,7 @@ function buildCharts(buckets){
   statusChartInstance = new Chart(ctx2, {
     type: "doughnut",
     data: {
-      labels: [t("chart_current_label"), t("chart_overdue_label")],
+      labels: [txt.current, txt.overdue],
       datasets: [{
         data: [current, totalOverdueVal],
         backgroundColor: ["#10b981", "#ef4444"],
@@ -1125,7 +1093,7 @@ function buildCustomerTable(customers){
     .slice(0, 5);
 
   if (!sorted.length) {
-    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#6b7280;">${t("no_customers")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#6b7280;">Chưa có dữ liệu khách hàng.</td></tr>`;
     return;
   }
 
@@ -1182,7 +1150,7 @@ function buildOverdueTable(invoices, customers){
     .slice(0, 5);
 
   if (!overdueRows.length) {
-    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${t("no_overdue")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">Không có hóa đơn quá hạn.</td></tr>`;
     return;
   }
 
@@ -1190,9 +1158,6 @@ function buildOverdueTable(invoices, customers){
     const due = new Date(inv.dueDate);
     due.setHours(0, 0, 0, 0);
     const lateDays = isNaN(due) ? 1 : Math.max(1, Math.floor((today - due) / (1000 * 60 * 60 * 24)));
-    const prefix = t("late_prefix");
-    const suffix = t("late_suffix");
-    const lateText = prefix ? `${prefix} ${lateDays} ${suffix}` : `${lateDays} ${suffix}`;
 
     tbody.innerHTML += `
       <tr>
@@ -1204,7 +1169,7 @@ function buildOverdueTable(invoices, customers){
         <td>${map[inv.customerId] || inv.customerId}</td>
         <td style="font-weight:700;">${shortMoney(inv.outstanding)}</td>
         <td>
-          <span class="badge">${lateText}</span>
+          <span class="badge">Trễ ${lateDays} ngày</span>
         </td>
       </tr>`;
   });
@@ -1216,56 +1181,32 @@ document.addEventListener("DOMContentLoaded", function () {
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
 
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    menu.classList.toggle("show");
-  });
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.classList.toggle("show");
+    });
 
-  document.addEventListener("click", function (e) {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-      menu.classList.remove("show");
-    }
-  });
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  }
 
   document.addEventListener("change", function (e) {
-    if (e.target && e.target.tagName === "SELECT") {
-      const nextLang = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
-      if (nextLang) {
-        localStorage.setItem("ar_lang", nextLang);
-        window.currentLang = nextLang;
-        applyDashboardLanguage();
-      }
+    if (e.target && e.target.id === "globalLangSelect") {
+      setTimeout(refreshDashboardView, 0);
     }
   });
 
-  window.addEventListener("storage", function () {
-    applyDashboardLanguage();
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshDashboardView();
+    }
   });
 });
 
-//Ca add thêm
-function getActiveSystemLang() {
-  return localStorage.getItem("arsmart_lang") || window.arCurrentLang || "vi";
-}
-
-function money(v){
-  const lang = getActiveSystemLang();
-  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
-  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
-}
-
-function shortMoney(v){
-  v = Number(v || 0);
-  const isVi = getActiveSystemLang() === "vi";
-  if(v >= 1000000000){
-    return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
-  }
-  if(v >= 1000000){
-    return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
-  }
-  return money(v);
-}
-    
 </script>
 
 </body>
