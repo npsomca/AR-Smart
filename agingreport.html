@@ -554,6 +554,265 @@ Powered by Google Sheets + Apps Script + Vercel
 </div>
 <script src="auth.js"></script>
 <script>
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const AGING_DICT = {
+  "AR‑Smart | Báo cáo tuổi nợ": {
+    en: "AR-Smart | AR Aging Report",
+    fr: "AR-Smart | Balance âgée (AR Aging)",
+    zh: "AR-Smart | 账龄分析报告",
+    ja: "AR-Smart | 債権年齢レポート",
+    ko: "AR-Smart | 채권 연령 보고서"
+  },
+  "Báo cáo tuổi nợ (AR Aging Report)": {
+    en: "AR Aging Report",
+    fr: "Rapport de balance âgée (AR Aging)",
+    zh: "应收账款账龄报告 (AR Aging)",
+    ja: "売掛債権年齢レポート (AR Aging)",
+    ko: "매출채권 연령 보고서 (AR Aging)"
+  },
+  "Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng": {
+    en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
+    fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client",
+    zh: "按逾期天数分组详细分析每位客户的未结欠款",
+    ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析",
+    ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석"
+  },
+  "Xuất báo cáo CSV": {
+    en: "Export CSV Report",
+    fr: "Exporter en CSV",
+    zh: "导出 CSV 报告",
+    ja: "CSVレポートを出力",
+    ko: "CSV 보고서 내보내기"
+  },
+  "Tổng dư nợ": {
+    en: "Total Balance",
+    fr: "Solde total",
+    zh: "总欠款",
+    ja: "総残高",
+    ko: "총 미수 잔액"
+  },
+  "100% công nợ mở": {
+    en: "100% open receivables",
+    fr: "100% créances ouvertes",
+    zh: "100% 未结应收账款",
+    ja: "100% 未回収債権",
+    ko: "100% 미결 채권"
+  },
+  "Chưa đến hạn": {
+    en: "Current",
+    fr: "Non échu",
+    zh: "未到期",
+    ja: "期日前",
+    ko: "만기 전"
+  },
+  "1 - 30 ngày": {
+    en: "1 - 30 days",
+    fr: "1 - 30 jours",
+    zh: "1 - 30 天",
+    ja: "1 - 30日",
+    ko: "1 - 30일"
+  },
+  "31 - 60 ngày": {
+    en: "31 - 60 days",
+    fr: "31 - 60 jours",
+    zh: "31 - 60 天",
+    ja: "31 - 60日",
+    ko: "31 - 60일"
+  },
+  "Trên 60 ngày": {
+    en: "Over 60 days",
+    fr: "Plus de 60 jours",
+    zh: "60 天以上",
+    ja: "60日超",
+    ko: "60일 초과"
+  },
+  "Biểu đồ tuổi nợ theo nhóm quá hạn": {
+    en: "Aging Balance by Overdue Bucket",
+    fr: "Balance âgée par tranche de retard",
+    zh: "按逾期分组的账龄图表",
+    ja: "滞留グループ別債権残高チャート",
+    ko: "연체 구간별 채권 연령 차트"
+  },
+  "🔍 Tìm theo tên khách hàng...": {
+    en: "🔍 Search by customer name...",
+    fr: "🔍 Rechercher par nom de client...",
+    zh: "🔍 按客户名称搜索...",
+    ja: "🔍 顧客名で検索...",
+    ko: "🔍 고객사명 검색..."
+  },
+  "Tất cả": {
+    en: "All",
+    fr: "Tous",
+    zh: "全部",
+    ja: "すべて",
+    ko: "전체"
+  },
+  "Có nợ quá hạn": {
+    en: "Overdue",
+    fr: "En retard",
+    zh: "有逾期",
+    ja: "延滞あり",
+    ko: "연체 있음"
+  },
+  "Nợ > 60 ngày": {
+    en: "Overdue > 60d",
+    fr: "Retard > 60j",
+    zh: "逾期 > 60天",
+    ja: "60日超延滞",
+    ko: "60일 초과 연체"
+  },
+  "Khách hàng": {
+    en: "Customer",
+    fr: "Client",
+    zh: "客户",
+    ja: "顧客",
+    ko: "고객사"
+  },
+  "Đang tính toán báo cáo tuổi nợ...": {
+    en: "Calculating AR aging report...",
+    fr: "Calcul de la balance âgée...",
+    zh: "正在计算账龄报告...",
+    ja: "債権年齢レポートを計算中...",
+    ko: "채권 연령 보고서를 계산하는 중..."
+  },
+  "Không thể tải báo cáo tuổi nợ.": {
+    en: "Failed to load AR aging report.",
+    fr: "Impossible de charger la balance âgée.",
+    zh: "无法加载账龄报告。",
+    ja: "債権年齢レポートを読み込めませんでした。",
+    ko: "채권 연령 보고서를 불러올 수 없습니다."
+  },
+  "Không có dữ liệu phù hợp.": {
+    en: "No matching data found.",
+    fr: "Aucune donnée correspondante.",
+    zh: "未找到匹配的数据。",
+    ja: "該当するデータがありません。",
+    ko: "일치하는 데이터가 없습니다."
+  },
+  "Tổng cộng": {
+    en: "Total",
+    fr: "Total",
+    zh: "合计",
+    ja: "合計",
+    ko: "합계"
+  },
+  "Dư nợ (VNĐ)": {
+    en: "Balance (VND)",
+    fr: "Solde (VND)",
+    zh: "欠款 (VND)",
+    ja: "残高 (VND)",
+    ko: "미수 잔액 (VND)"
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
+}
+
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
+}
+
+function tAging(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = AGING_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
+
+function applyAgingPageLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  document.title = tAging("AR‑Smart | Báo cáo tuổi nợ", "AR‑Smart | Báo cáo tuổi nợ");
+
+  const entries = Object.entries(AGING_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+
+    if (lang === "vi") {
+      if (node._agingOrig !== undefined) node.nodeValue = node._agingOrig;
+      continue;
+    }
+
+    const base = node._agingOrig !== undefined ? node._agingOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._agingOrig === undefined) node._agingOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tAging(origPh, origPh));
+  });
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshAgingView() {
+  if (agingRows.length) {
+    const gCurrent = agingRows.reduce((s, r) => s + r.current, 0);
+    const g30 = agingRows.reduce((s, r) => s + r.b30, 0);
+    const g60 = agingRows.reduce((s, r) => s + r.b60, 0);
+    const g90 = agingRows.reduce((s, r) => s + r.b90, 0);
+    const gTotal = gCurrent + g30 + g60 + g90;
+    const denom = gTotal || 1;
+
+    document.getElementById("sumTotal").innerText = shortMoney(gTotal);
+    document.getElementById("sumCurrent").innerText = shortMoney(gCurrent);
+    document.getElementById("sum30").innerText = shortMoney(g30);
+    document.getElementById("sum60").innerText = shortMoney(g60);
+    document.getElementById("sum90").innerText = shortMoney(g90);
+    document.getElementById("pctCurrent").innerText = Math.round((gCurrent / denom) * 100) + "%";
+    document.getElementById("pct30").innerText = Math.round((g30 / denom) * 100) + "%";
+    document.getElementById("pct60").innerText = Math.round((g60 / denom) * 100) + "%";
+    document.getElementById("pct90").innerText = Math.round((g90 / denom) * 100) + "%";
+
+    renderChart(gCurrent, g30, g60, g90);
+    applyFilters();
+  }
+  applyAgingPageLanguage();
+}
 
 const API_URL =
   window.AR_API_URL ||
@@ -564,16 +823,19 @@ let currentBucketFilter = "all";
 let chartInstance = null;
 
 function money(v){
-  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
 }
 
 function shortMoney(v){
   v = Number(v || 0);
+  const isVi = getLang() === "vi";
   if(v >= 1000000000){
-    return (v / 1000000000).toFixed(2) + " Tỷ";
+    return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
   }
   if(v >= 1000000){
-    return (v / 1000000).toFixed(0) + " Tr";
+    return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
   }
   return money(v);
 }
@@ -663,10 +925,12 @@ async function loadAgingReport(){
       .sort((a, b) => b.total - a.total);
 
     applyFilters();
+    applyAgingPageLanguage();
   } catch (err) {
     console.error(err);
     document.getElementById("agingBody").innerHTML =
-      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">Không thể tải báo cáo tuổi nợ.</td></tr>`;
+      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">${tAging("Không thể tải báo cáo tuổi nợ.", "Không thể tải báo cáo tuổi nợ.")}</td></tr>`;
+    applyAgingPageLanguage();
   }
 }
 
@@ -677,9 +941,14 @@ function renderChart(c0, c30, c60, c90){
   chartInstance = new Chart(ctx, {
     type: "bar",
     data: {
-      labels: ["Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "Trên 60 ngày"],
+      labels: [
+        tAging("Chưa đến hạn", "Chưa đến hạn"),
+        tAging("1 - 30 ngày", "1 - 30 ngày"),
+        tAging("31 - 60 ngày", "31 - 60 ngày"),
+        tAging("Trên 60 ngày", "Trên 60 ngày")
+      ],
       datasets: [{
-        label: "Dư nợ (VNĐ)",
+        label: tAging("Dư nợ (VNĐ)", "Dư nợ (VNĐ)"),
         data: [c0, c30, c60, c90],
         backgroundColor: ["#10b981", "#eab308", "#f97316", "#ef4444"],
         borderRadius: 8,
@@ -693,7 +962,7 @@ function renderChart(c0, c30, c60, c90){
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: (ctx) => " " + money(ctx.raw) + " đ"
+            label: (ctx) => " " + money(ctx.raw) + (getLang() === "vi" ? " đ" : "")
           }
         }
       },
@@ -740,7 +1009,7 @@ function renderTable(list){
   let t0 = 0, t30 = 0, t60 = 0, t90 = 0, tAll = 0;
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">Không có dữ liệu phù hợp.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tAging("Không có dữ liệu phù hợp.", "Không có dữ liệu phù hợp.")}</td></tr>`;
   } else {
     list.forEach(r => {
       t0 += r.current;
@@ -778,7 +1047,14 @@ function exportAgingCSV(){
     return;
   }
 
-  const headers = ["Khách hàng", "Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "Trên 60 ngày", "Tổng dư nợ"];
+  const headers = [
+    tAging("Khách hàng", "Khách hàng"),
+    tAging("Chưa đến hạn", "Chưa đến hạn"),
+    tAging("1 - 30 ngày", "1 - 30 ngày"),
+    tAging("31 - 60 ngày", "31 - 60 ngày"),
+    tAging("Trên 60 ngày", "Trên 60 ngày"),
+    tAging("Tổng dư nợ", "Tổng dư nợ")
+  ];
   const lines = [headers.join(",")];
 
   agingRows.forEach(r => {
@@ -795,22 +1071,41 @@ function exportAgingCSV(){
   URL.revokeObjectURL(url);
 }
 
-loadAgingReport();
-
 document.addEventListener("DOMContentLoaded", function () {
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
 
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    menu.classList.toggle("show");
-  });
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.classList.toggle("show");
+    });
 
-  document.addEventListener("click", function (e) {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-      menu.classList.remove("show");
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshAgingView, 0);
     }
   });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshAgingView();
+    }
+  });
+
+  applyAgingPageLanguage();
+  loadAgingReport();
 });
 
 </script>
