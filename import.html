@@ -139,48 +139,6 @@ td{padding:11px 14px;border-top:1px solid #f3f4f6;font-size:13px;}
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
 
 const IMPORT_DICT = {
-  "Nhập hàng loạt danh mục Customer hoặc Hóa đơn công nợ vào Google Sheets": {
-    en: "Bulk import Customer master data or AR Invoices into Google Sheets",
-    fr: "Import en masse des clients ou factures dans Google Sheets",
-    zh: "批量导入客户名录或应收发票至 Google 表格",
-    ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込",
-    ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기"
-  },
-  "(Customer Code hoặc Tên KH)": {
-    en: "(Customer Code or Customer Name)",
-    fr: "(Code ou nom client)",
-    zh: "（客户编码或客户名称）",
-    ja: "（顧客コードまたは顧客名）",
-    ko: "(고객 코드 또는 고객명)"
-  },
-  "(Customer Code hoặc Customer Name)": {
-    en: "(Customer Code or Customer Name)",
-    fr: "(Code ou nom client)",
-    zh: "（客户编码或客户名称）",
-    ja: "（顧客コードまたは顧客名）",
-    ko: "(고객 코드 또는 고객명)"
-  },
-  "Chọn hoặc kéo thả file Excel / CSV Customer": {
-    en: "Select or drag and drop Customer Excel / CSV file",
-    fr: "Sélectionner ou glisser un fichier Excel / CSV clients",
-    zh: "选择或拖放客户 Excel / CSV 文件",
-    ja: "顧客 Excel / CSV ファイルを選択またはドラッグ＆ドロップ",
-    ko: "고객 Excel / CSV 파일 선택 또는 끌어다 놓기"
-  },
-  "Tải file Excel mẫu chuẩn": {
-    en: "Download Excel Template",
-    fr: "Télécharger le modèle Excel",
-    zh: "下载标准 Excel 模板",
-    ja: "標準 Excel テンプレートをダウンロード",
-    ko: "표준 Excel 템플릿 다운로드"
-  },
-  "Đẩy dữ liệu lên hệ thống": {
-    en: "Upload to System",
-    fr: "Envoyer vers le système",
-    zh: "上传至系统",
-    ja: "システムへアップロード",
-    ko: "시스템에 업로드"
-  },
   "AR‑Smart | Import Excel / CSV": {
     en: "AR-Smart | Import Excel / CSV",
     fr: "AR-Smart | Importer Excel / CSV",
@@ -202,7 +160,7 @@ const IMPORT_DICT = {
     ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込",
     ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기"
   },
-  "Bulk import Customer master data or AR Invoices into Google Sheets": {
+  "Nhập hàng loạt danh mục Customer hoặc Hóa đơn công nợ vào Google Sheets": {
     en: "Bulk import Customer master data or AR Invoices into Google Sheets",
     fr: "Import en masse des clients ou factures dans Google Sheets",
     zh: "批量导入客户名录或应收发票至 Google 表格",
@@ -231,14 +189,14 @@ const IMPORT_DICT = {
     ko: "표준 열:"
   },
   "(Mã KH hoặc Tên KH)": {
-    en: "(Customer Code or Name)",
+    en: "(Customer Code or Customer Name)",
     fr: "(Code ou nom client)",
     zh: "（客户编码或客户名称）",
     ja: "（顧客コードまたは顧客名）",
     ko: "(고객 코드 또는 고객명)"
   },
   "(Customer Code hoặc Tên KH)": {
-    en: "(Customer Code or Name)",
+    en: "(Customer Code or Customer Name)",
     fr: "(Code ou nom client)",
     zh: "（客户编码或客户名称）",
     ja: "（顧客コードまたは顧客名）",
@@ -307,19 +265,19 @@ const IMPORT_DICT = {
     ja: "データプレビュー",
     ko: "데이터 미리보기"
   },
-  "dòng": {
-    en: "rows",
-    fr: "lignes",
-    zh: "行",
-    ja: "行",
-    ko: "행"
-  },
   "dòng hợp lệ": {
     en: "valid rows",
     fr: "lignes valides",
     zh: "条有效数据",
     ja: "件の有効データ",
     ko: "개 유효 행"
+  },
+  "dòng": {
+    en: "rows",
+    fr: "lignes",
+    zh: "行",
+    ja: "行",
+    ko: "행"
   },
   "Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets": {
     en: "Review data carefully before uploading to Google Sheets",
@@ -506,59 +464,78 @@ function tImp(key, fallback) {
   return fallback !== undefined ? fallback : key;
 }
 
-function applyImportLanguage() {
-  const lang = getLang();
-  localStorage.setItem("arsmart_lang", lang);
+let _isApplyingImportLang = false;
+let _importObserver = null;
 
-  document.title = tImp("AR‑Smart | Import Excel / CSV", "AR‑Smart | Import Excel / CSV");
-
+function translateStringForLang(str, lang) {
+  if (!str || lang === "vi") return str;
   const entries = Object.entries(IMPORT_DICT).sort((a, b) => b[0].length - a[0].length);
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-  let node;
-  while ((node = walker.nextNode())) {
-    const parentTag = node.parentElement ? node.parentElement.tagName : "";
-    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
-
-    if (lang === "vi") {
-      if (node._impOrig !== undefined) node.nodeValue = node._impOrig;
-      continue;
+  let out = str;
+  for (let i = 0; i < entries.length; i++) {
+    const [viText, map] = entries[i];
+    if (map[lang] && out.includes(viText)) {
+      out = out.split(viText).join(map[lang]);
     }
+  }
+  return out;
+}
 
-    const base = node._impOrig !== undefined ? node._impOrig : node.nodeValue;
-    if (!base || !base.trim()) continue;
+function applyImportLanguage() {
+  if (_isApplyingImportLang) return;
+  _isApplyingImportLang = true;
 
-    let nextVal = base;
-    for (let i = 0; i < entries.length; i++) {
-      const [viText, map] = entries[i];
-      if (map[lang] && nextVal.includes(viText)) {
-        nextVal = nextVal.split(viText).join(map[lang]);
+  try {
+    const lang = getLang();
+    localStorage.setItem("arsmart_lang", lang);
+
+    if (!document.body.dataset.viTitle) {
+      document.body.dataset.viTitle = document.title;
+    }
+    document.title = lang === "vi"
+      ? document.body.dataset.viTitle
+      : translateStringForLang(document.body.dataset.viTitle, lang);
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parentTag = node.parentElement ? node.parentElement.tagName : "";
+      if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+      if (!node.nodeValue || !node.nodeValue.trim()) continue;
+
+      if (node._impOrig === undefined) {
+        node._impOrig = node.nodeValue;
       }
-    }
 
-    if (nextVal !== base) {
-      if (node._impOrig === undefined) node._impOrig = base;
-      node.nodeValue = nextVal;
-    }
-  }
-
-  if (typeof applySystemLanguage === "function") {
-    applySystemLanguage(lang);
-  }
-  if (lang !== "vi") {
-    const walker2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let n2;
-    while ((n2 = walker2.nextNode())) {
-      const pTag = n2.parentElement ? n2.parentElement.tagName : "";
-      if (pTag === "SCRIPT" || pTag === "STYLE" || !n2.nodeValue || !n2.nodeValue.trim()) continue;
-      let val = n2.nodeValue;
-      for (let i = 0; i < entries.length; i++) {
-        const [k, map] = entries[i];
-        if (map[lang] && val.includes(k)) {
-          val = val.split(k).join(map[lang]);
+      if (lang === "vi") {
+        if (node.nodeValue !== node._impOrig) {
+          node.nodeValue = node._impOrig;
+        }
+      } else {
+        const translated = translateStringForLang(node._impOrig, lang);
+        if (translated !== node._impOrig && node.nodeValue !== translated) {
+          node.nodeValue = translated;
         }
       }
-      if (val !== n2.nodeValue) n2.nodeValue = val;
     }
+
+    if (typeof applySystemLanguage === "function") {
+      applySystemLanguage(lang);
+    }
+
+    if (lang !== "vi") {
+      const walkerAfter = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+      let nAfter;
+      while ((nAfter = walkerAfter.nextNode())) {
+        const pTag = nAfter.parentElement ? nAfter.parentElement.tagName : "";
+        if (pTag === "SCRIPT" || pTag === "STYLE" || !nAfter.nodeValue || !nAfter.nodeValue.trim()) continue;
+        const fixed = translateStringForLang(nAfter.nodeValue, lang);
+        if (fixed !== nAfter.nodeValue) {
+          nAfter.nodeValue = fixed;
+        }
+      }
+    }
+  } finally {
+    _isApplyingImportLang = false;
   }
 }
 
@@ -795,8 +772,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   applyImportLanguage();
-  setTimeout(applyImportLanguage, 150);
-  setTimeout(applyImportLanguage, 600);
 });
 </script>
 </body>
