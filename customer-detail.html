@@ -772,6 +772,545 @@ Powered by Google Sheets + Apps Script + Vercel
 </div>
 <script src="auth.js"></script>
 <script>
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const CUST_DETAIL_DICT = {
+  "AR‑Smart | Chi tiết khách hàng": {
+    en: "AR-Smart | Customer Detail",
+    fr: "AR-Smart | Détail client",
+    zh: "AR-Smart | 客户详情",
+    ja: "AR-Smart | 顧客詳細",
+    ko: "AR-Smart | 고객사 상세"
+  },
+  "Đang tải...": {
+    en: "Loading...",
+    fr: "Chargement...",
+    zh: "正在加载...",
+    ja: "読み込み中...",
+    ko: "불러오는 중..."
+  },
+  "Chưa chọn khách hàng": {
+    en: "No customer selected",
+    fr: "Aucun client sélectionné",
+    zh: "未选择客户",
+    ja: "顧客が選択されていません",
+    ko: "선택된 고객사가 없습니다"
+  },
+  "Không tìm thấy khách hàng": {
+    en: "Customer not found",
+    fr: "Client introuvable",
+    zh: "未找到客户",
+    ja: "顧客が見つかりません",
+    ko: "고객사를 찾을 수 없습니다"
+  },
+  "Hồ sơ tín dụng & lịch sử công nợ chi tiết": {
+    en: "Credit profile & detailed receivables history",
+    fr: "Profil de crédit et historique détaillé des créances",
+    zh: "信用档案与详细应收账款历史",
+    ja: "与信プロファイルと債権履歴の詳細",
+    ko: "신용 프로필 및 상세 미수채권 이력"
+  },
+  "Danh sách khách hàng": {
+    en: "Customer List",
+    fr: "Liste des clients",
+    zh: "客户列表",
+    ja: "顧客一覧",
+    ko: "고객사 목록"
+  },
+  "Hạn mức tín dụng": {
+    en: "Credit Limit",
+    fr: "Limite de crédit",
+    zh: "信用额度",
+    ja: "与信枠",
+    ko: "신용 한도"
+  },
+  "Hạn mức được phê duyệt": {
+    en: "Approved credit limit",
+    fr: "Limite de crédit approuvée",
+    zh: "已批准信用额度",
+    ja: "承認済み与信枠",
+    ko: "승인된 신용 한도"
+  },
+  "Dư nợ hiện tại": {
+    en: "Current Balance",
+    fr: "Solde actuel",
+    zh: "当前欠款",
+    ja: "現在残高",
+    ko: "현재 미수 잔액"
+  },
+  "Tỷ lệ dùng:": {
+    en: "Utilization:",
+    fr: "Utilisation :",
+    zh: "使用率：",
+    ja: "利用率：",
+    ko: "사용률:"
+  },
+  "Nợ quá hạn": {
+    en: "Overdue Balance",
+    fr: "Créances échues",
+    zh: "逾期欠款",
+    ja: "延滞残高",
+    ko: "연체 잔액"
+  },
+  "hóa đơn quá hạn": {
+    en: "overdue invoices",
+    fr: "factures en retard",
+    zh: "张逾期发票",
+    ja: "件の延滞請求書",
+    ko: "건의 연체 청구서"
+  },
+  "Hạn mức khả dụng": {
+    en: "Available Credit",
+    fr: "Crédit disponible",
+    zh: "可用额度",
+    ja: "利用可能枠",
+    ko: "가용 신용 한도"
+  },
+  "Có thể xuất thêm hóa đơn": {
+    en: "Available for new invoicing",
+    fr: "Disponible pour nouvelle facturation",
+    zh: "可用于开具新发票",
+    ja: "新規請求発行可能枠",
+    ko: "추가 청구 발행 가능"
+  },
+  "Thông tin khách hàng": {
+    en: "Customer Information",
+    fr: "Informations client",
+    zh: "客户信息",
+    ja: "顧客情報",
+    ko: "고객사 정보"
+  },
+  "Đang hoạt động": {
+    en: "Active",
+    fr: "Actif",
+    zh: "正常",
+    ja: "有効",
+    ko: "활성"
+  },
+  "Cảnh báo hạn mức": {
+    en: "Limit Warning",
+    fr: "Alerte limite",
+    zh: "额度预警",
+    ja: "与信枠警告",
+    ko: "한도 경고"
+  },
+  "Tín dụng tốt": {
+    en: "Good Credit",
+    fr: "Bon crédit",
+    zh: "信用良好",
+    ja: "与信良好",
+    ko: "신용 양호"
+  },
+  "Mã khách hàng": {
+    en: "Customer ID",
+    fr: "Code client",
+    zh: "客户编号",
+    ja: "顧客ID",
+    ko: "고객사 코드"
+  },
+  "Mã số thuế": {
+    en: "Tax ID",
+    fr: "Identifiant fiscal",
+    zh: "税号",
+    ja: "納税番号",
+    ko: "사업자등록번호"
+  },
+  "Ngành hàng": {
+    en: "Industry",
+    fr: "Secteur",
+    zh: "所属行业",
+    ja: "業種",
+    ko: "업종"
+  },
+  "Trạng thái tài khoản": {
+    en: "Account Status",
+    fr: "Statut du compte",
+    zh: "账户状态",
+    ja: "口座ステータス",
+    ko: "계정 상태"
+  },
+  "Mức sử dụng hạn mức tín dụng": {
+    en: "Credit Limit Utilization",
+    fr: "Utilisation de la limite de crédit",
+    zh: "信用额度使用率",
+    ja: "与信枠利用率",
+    ko: "신용 한도 사용률"
+  },
+  "Danh sách hóa đơn": {
+    en: "Invoices",
+    fr: "Factures",
+    zh: "发票列表",
+    ja: "請求書一覧",
+    ko: "청구서 목록"
+  },
+  "Số hóa đơn": {
+    en: "Invoice No.",
+    fr: "N° facture",
+    zh: "发票号",
+    ja: "請求書番号",
+    ko: "청구서 번호"
+  },
+  "Ngày HĐ": {
+    en: "Invoice Date",
+    fr: "Date facture",
+    zh: "开票日期",
+    ja: "請求日",
+    ko: "발행일"
+  },
+  "Hạn thanh toán": {
+    en: "Due Date",
+    fr: "Échéance",
+    zh: "到期日",
+    ja: "支払期日",
+    ko: "만기일"
+  },
+  "Giá trị HĐ": {
+    en: "Invoice Amount",
+    fr: "Montant facture",
+    zh: "发票金额",
+    ja: "請求金額",
+    ko: "청구 금액"
+  },
+  "Đã thu": {
+    en: "Paid",
+    fr: "Payé",
+    zh: "已收款",
+    ja: "回収済",
+    ko: "수금액"
+  },
+  "Còn nợ": {
+    en: "Outstanding",
+    fr: "Reste dû",
+    zh: "未付余额",
+    ja: "残高",
+    ko: "미수액"
+  },
+  "Trạng thái": {
+    en: "Status",
+    fr: "Statut",
+    zh: "状态",
+    ja: "ステータス",
+    ko: "상태"
+  },
+  "Đang tải hóa đơn...": {
+    en: "Loading invoices...",
+    fr: "Chargement des factures...",
+    zh: "正在加载发票...",
+    ja: "請求書を読み込んでいます...",
+    ko: "청구서를 불러오는 중..."
+  },
+  "Khách hàng chưa có hóa đơn nào.": {
+    en: "This customer has no invoices yet.",
+    fr: "Ce client n'a encore aucune facture.",
+    zh: "该客户暂无发票。",
+    ja: "この顧客の請求書はまだありません。",
+    ko: "해당 고객사의 청구서가 없습니다."
+  },
+  "Đã thanh toán": {
+    en: "Paid",
+    fr: "Payée",
+    zh: "已付清",
+    ja: "支払済",
+    ko: "완납"
+  },
+  "Quá hạn": {
+    en: "Overdue",
+    fr: "En retard",
+    zh: "已逾期",
+    ja: "延滞",
+    ko: "연체"
+  },
+  "Trong hạn": {
+    en: "Current",
+    fr: "À terme",
+    zh: "未到期",
+    ja: "期日内",
+    ko: "정상"
+  },
+  "Lịch sử thu tiền gần đây": {
+    en: "Recent Collections",
+    fr: "Encaissements récents",
+    zh: "近期回款记录",
+    ja: "最近の回収履歴",
+    ko: "최근 수금 이력"
+  },
+  "Số phiếu thu": {
+    en: "Receipt No.",
+    fr: "N° reçu",
+    zh: "收款单号",
+    ja: "領収番号",
+    ko: "입금표 번호"
+  },
+  "Ngày thu": {
+    en: "Payment Date",
+    fr: "Date encaissement",
+    zh: "收款日期",
+    ja: "入金日",
+    ko: "입금일"
+  },
+  "Số tiền thu": {
+    en: "Collected Amount",
+    fr: "Montant encaissé",
+    zh: "收款金额",
+    ja: "入金額",
+    ko: "입금액"
+  },
+  "Hình thức": {
+    en: "Method",
+    fr: "Mode",
+    zh: "付款方式",
+    ja: "支払方法",
+    ko: "결제 수단"
+  },
+  "Chuyển khoản": {
+    en: "Bank Transfer",
+    fr: "Virement bancaire",
+    zh: "银行转账",
+    ja: "銀行振込",
+    ko: "계좌이체"
+  },
+  "Đang tải lịch sử thu tiền...": {
+    en: "Loading collection history...",
+    fr: "Chargement de l'historique des encaissements...",
+    zh: "正在加载回款历史...",
+    ja: "回収履歴を読み込んでいます...",
+    ko: "수금 이력을 불러오는 중..."
+  },
+  "Chưa có phiếu thu nào cho khách hàng này.": {
+    en: "No receipts recorded for this customer.",
+    fr: "Aucun reçu enregistré pour ce client.",
+    zh: "该客户暂无收款记录。",
+    ja: "この顧客の入金記録はありません。",
+    ko: "해당 고객사의 입금 내역이 없습니다."
+  },
+  "Hoạt động thu hồi nợ": {
+    en: "Collection Activities",
+    fr: "Actions de recouvrement",
+    zh: "催收活动",
+    ja: "債権回収活動",
+    ko: "채권 회수 활동"
+  },
+  "Ghi nhận nhắc nợ": {
+    en: "Log Follow-up",
+    fr: "Enregistrer relance",
+    zh: "记录催收",
+    ja: "督促を記録",
+    ko: "독촉 기록"
+  },
+  "Ngày": {
+    en: "Date",
+    fr: "Date",
+    zh: "日期",
+    ja: "日付",
+    ko: "날짜"
+  },
+  "Hoạt động": {
+    en: "Activity",
+    fr: "Action",
+    zh: "活动类型",
+    ja: "活動",
+    ko: "활동"
+  },
+  "Kết quả": {
+    en: "Outcome",
+    fr: "Résultat",
+    zh: "沟通结果",
+    ja: "結果",
+    ko: "결과"
+  },
+  "Người phụ trách": {
+    en: "Owner",
+    fr: "Responsable",
+    zh: "负责人",
+    ja: "担当者",
+    ko: "담당자"
+  },
+  "Đang tải nhật ký hoạt động...": {
+    en: "Loading activity log...",
+    fr: "Chargement du journal d'activités...",
+    zh: "正在加载活动日志...",
+    ja: "活動ログを読み込んでいます...",
+    ko: "활동 로그를 불러오는 중..."
+  },
+  "Chưa có nhật ký nhắc nợ nào.": {
+    en: "No collection follow-up logs yet.",
+    fr: "Aucun historique de relance pour le moment.",
+    zh: "暂无催收跟进记录。",
+    ja: "督促履歴はまだありません。",
+    ko: "독촉 기록이 아직 없습니다."
+  },
+  "Gọi điện": {
+    en: "Phone Call",
+    fr: "Appel téléphonique",
+    zh: "电话沟通",
+    ja: "電話",
+    ko: "전화"
+  },
+  "Gửi Email": {
+    en: "Send Email",
+    fr: "Envoyer un e-mail",
+    zh: "发送邮件",
+    ja: "メール送信",
+    ko: "이메일 발송"
+  },
+  "Gặp trực tiếp": {
+    en: "In-Person Visit",
+    fr: "Visite sur place",
+    zh: "上门拜访",
+    ja: "対面訪問",
+    ko: "방문 상담"
+  },
+  "Cam kết thanh toán": {
+    en: "Promise to Pay",
+    fr: "Promesse de paiement",
+    zh: "付款承诺",
+    ja: "支払約束",
+    ko: "지급 약속"
+  },
+  "Hình thức liên hệ": {
+    en: "Contact Method",
+    fr: "Moyen de contact",
+    zh: "联系渠道",
+    ja: "連絡方法",
+    ko: "연락 수단"
+  },
+  "Kết quả trao đổi *": {
+    en: "Discussion Outcome *",
+    fr: "Résultat de l'échange *",
+    zh: "沟通结果 *",
+    ja: "交渉結果 *",
+    ko: "협의 결과 *"
+  },
+  "VD: Khách hàng xác nhận chuyển khoản vào thứ 6...": {
+    en: "E.g. Customer confirmed bank transfer on Friday...",
+    fr: "Ex. Le client a confirmé le virement vendredi...",
+    zh: "例如：客户确认周五安排转账...",
+    ja: "例：金曜日に振込予定と顧客から回答あり...",
+    ko: "예: 고객사가 금요일 계좌이체 예정 확인..."
+  },
+  "Người phụ trách *": {
+    en: "Assigned Owner *",
+    fr: "Responsable *",
+    zh: "负责人 *",
+    ja: "担当者 *",
+    ko: "담당자 *"
+  },
+  "Hủy": {
+    en: "Cancel",
+    fr: "Annuler",
+    zh: "取消",
+    ja: "キャンセル",
+    ko: "취소"
+  },
+  "Lưu vào Google Sheets": {
+    en: "Save to Google Sheets",
+    fr: "Enregistrer dans Google Sheets",
+    zh: "保存到 Google 表格",
+    ja: "Google スプレッドシートに保存",
+    ko: "Google 스프레드시트에 저장"
+  },
+  "Đang lưu...": {
+    en: "Saving...",
+    fr: "Enregistrement...",
+    zh: "正在保存...",
+    ja: "保存中...",
+    ko: "저장 중..."
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
+}
+
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
+}
+
+function tCust(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = CUST_DETAIL_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
+
+function applyCustDetailLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  const baseTitle = currentCustomerObj
+    ? "AR‑Smart | " + currentCustomerObj.customerName
+    : tCust("AR‑Smart | Chi tiết khách hàng", "AR‑Smart | Chi tiết khách hàng");
+  document.title = baseTitle;
+
+  const entries = Object.entries(CUST_DETAIL_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+
+    if (lang === "vi") {
+      if (node._custOrig !== undefined) node.nodeValue = node._custOrig;
+      continue;
+    }
+
+    const base = node._custOrig !== undefined ? node._custOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._custOrig === undefined) node._custOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tCust(origPh, origPh));
+  });
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshCustDetailView() {
+  if (currentCustomerObj) {
+    loadCustomerDetail();
+  } else {
+    applyCustDetailLanguage();
+  }
+}
 
 const API_URL =
   window.AR_API_URL ||
@@ -782,23 +1321,27 @@ const customerId = params.get("id");
 let currentCustomerObj = null;
 
 function money(v){
-  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
 }
 
 function shortMoney(v){
   v = Number(v || 0);
+  const isVi = getLang() === "vi";
   if(v >= 1000000000){
-    return (v / 1000000000).toFixed(2) + " Tỷ";
+    return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
   }
   if(v >= 1000000){
-    return (v / 1000000).toFixed(0) + " Tr";
+    return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
   }
   return money(v);
 }
 
 async function loadCustomerDetail(){
   if (!customerId) {
-    document.getElementById("customerName").innerText = "Chưa chọn khách hàng";
+    document.getElementById("customerName").innerText = tCust("Chưa chọn khách hàng", "Chưa chọn khách hàng");
+    applyCustDetailLanguage();
     return;
   }
 
@@ -820,7 +1363,8 @@ async function loadCustomerDetail(){
     );
 
     if (!customer) {
-      document.getElementById("customerName").innerText = "Không tìm thấy khách hàng";
+      document.getElementById("customerName").innerText = tCust("Không tìm thấy khách hàng", "Không tìm thấy khách hàng");
+      applyCustDetailLanguage();
       return;
     }
 
@@ -841,7 +1385,7 @@ async function loadCustomerDetail(){
     document.getElementById("creditLimit").innerText = shortMoney(lim);
     document.getElementById("currentBalance").innerText = shortMoney(bal);
     document.getElementById("availableLimit").innerText = shortMoney(avail);
-    document.getElementById("utilPctSub").innerText = `Tỷ lệ dùng: ${utilPct}%`;
+    document.getElementById("utilPctSub").innerText = `${tCust("Tỷ lệ dùng:", "Tỷ lệ dùng:")} ${utilPct}%`;
 
     document.getElementById("utilBarText").innerText = `${utilPct}% (${money(bal)} / ${money(lim)})`;
     const fillEl = document.getElementById("utilBarFill");
@@ -850,12 +1394,16 @@ async function loadCustomerDetail(){
 
     const badge = document.getElementById("custHealthBadge");
     if (utilPct >= 80) {
-      badge.innerText = "Cảnh báo hạn mức";
+      badge.innerText = tCust("Cảnh báo hạn mức", "Cảnh báo hạn mức");
       badge.className = "badge overdue-status";
     } else {
-      badge.innerText = "Tín dụng tốt";
+      badge.innerText = tCust("Tín dụng tốt", "Tín dụng tốt");
       badge.className = "badge paid";
     }
+
+    const lang = getLang();
+    const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+    const dateLocale = localeMap[lang] || "vi-VN";
 
     // 1. Hóa đơn khách hàng
     const customerInvoices = (Array.isArray(invoices) ? invoices : []).filter(
@@ -875,13 +1423,13 @@ async function loadCustomerDetail(){
     const overdueSum = overdueInvs.reduce((a, b) => a + Number(b.outstanding || 0), 0);
 
     document.getElementById("overdueAmount").innerText = shortMoney(overdueSum);
-    document.getElementById("overdueInvSub").innerText = `${overdueInvs.length} hóa đơn quá hạn`;
+    document.getElementById("overdueInvSub").innerText = `${overdueInvs.length} ${tCust("hóa đơn quá hạn", "hóa đơn quá hạn")}`;
 
     const tbody = document.getElementById("invoiceBody");
     tbody.innerHTML = "";
 
     if (!customerInvoices.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;">Khách hàng chưa có hóa đơn nào.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;">${tCust("Khách hàng chưa có hóa đơn nào.", "Khách hàng chưa có hóa đơn nào.")}</td></tr>`;
     } else {
       customerInvoices.forEach(inv => {
         const out = Number(inv.outstanding || 0);
@@ -894,12 +1442,12 @@ async function loadCustomerDetail(){
 
         if (out <= 0 || inv.status === "Paid") {
           badgeClass = "paid";
-          statusLabel = "Đã thanh toán";
+          statusLabel = tCust("Đã thanh toán", "Đã thanh toán");
         } else if (isLate) {
           badgeClass = "overdue-status";
-          statusLabel = "Quá hạn";
+          statusLabel = tCust("Quá hạn", "Quá hạn");
         } else {
-          statusLabel = "Trong hạn";
+          statusLabel = tCust("Trong hạn", "Trong hạn");
         }
 
         tbody.innerHTML += `
@@ -909,8 +1457,8 @@ async function loadCustomerDetail(){
                 ${inv.invoiceNo}
               </a>
             </td>
-            <td>${inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString("vi-VN") : "-"}</td>
-            <td>${inv.dueDate ? new Date(inv.dueDate).toLocaleDateString("vi-VN") : "-"}</td>
+            <td>${inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString(dateLocale) : "-"}</td>
+            <td>${inv.dueDate ? new Date(inv.dueDate).toLocaleDateString(dateLocale) : "-"}</td>
             <td>${money(inv.invoiceAmount)}</td>
             <td style="color:#16a34a;">${money(inv.paidAmount)}</td>
             <td style="font-weight:700;">${money(out)}</td>
@@ -926,35 +1474,35 @@ async function loadCustomerDetail(){
     );
     const colBody = document.getElementById("collectionBody");
     if (!custCols.length) {
-      colBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">Chưa có phiếu thu nào cho khách hàng này.</td></tr>`;
+      colBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${tCust("Chưa có phiếu thu nào cho khách hàng này.", "Chưa có phiếu thu nào cho khách hàng này.")}</td></tr>`;
     } else {
       colBody.innerHTML = custCols.slice().reverse().map(c => `
         <tr>
           <td style="font-weight:700;color:#2563eb;">${c.receiptNo || "-"}</td>
-          <td>${c.paymentDate ? new Date(c.paymentDate).toLocaleDateString("vi-VN") : "-"}</td>
+          <td>${c.paymentDate ? new Date(c.paymentDate).toLocaleDateString(dateLocale) : "-"}</td>
           <td style="color:#16a34a;font-weight:700;">${money(c.amount)}</td>
-          <td>${c.paymentMethod || "Chuyển khoản"}</td>
+          <td>${c.paymentMethod ? tCust(c.paymentMethod, c.paymentMethod) : tCust("Chuyển khoản", "Chuyển khoản")}</td>
         </tr>
       `).join("");
     }
 
     // 3. Hoạt động thu hồi nợ thực từ Google Sheets
     const typeLabels = {
-      call: "📞 Gọi điện",
-      email: "📧 Gửi Email",
-      visit: "🏢 Gặp trực tiếp",
-      promise: "🤝 Cam kết thanh toán"
+      call: `📞 ${tCust("Gọi điện", "Gọi điện")}`,
+      email: `📧 ${tCust("Gửi Email", "Gửi Email")}`,
+      visit: `🏢 ${tCust("Gặp trực tiếp", "Gặp trực tiếp")}`,
+      promise: `🤝 ${tCust("Cam kết thanh toán", "Cam kết thanh toán")}`
     };
     const custActs = (Array.isArray(activities) ? activities : []).filter(
       a => String(a.customer || "").toLowerCase() === String(customer.customerName || "").toLowerCase()
     );
     const actBody = document.getElementById("activityBody");
     if (!custActs.length) {
-      actBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">Chưa có nhật ký nhắc nợ nào.</td></tr>`;
+      actBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${tCust("Chưa có nhật ký nhắc nợ nào.", "Chưa có nhật ký nhắc nợ nào.")}</td></tr>`;
     } else {
       actBody.innerHTML = custActs.slice().reverse().map(a => `
         <tr>
-          <td>${a.date ? new Date(a.date).toLocaleDateString("vi-VN") : "-"}</td>
+          <td>${a.date ? new Date(a.date).toLocaleDateString(dateLocale) : "-"}</td>
           <td>${typeLabels[a.type] || a.type}</td>
           <td>${a.result || "-"}</td>
           <td>${a.owner || "-"}</td>
@@ -962,8 +1510,10 @@ async function loadCustomerDetail(){
       `).join("");
     }
 
+    applyCustDetailLanguage();
   } catch (err) {
     console.error(err);
+    applyCustDetailLanguage();
   }
 }
 
@@ -972,6 +1522,7 @@ function openActivityModal(){
     document.getElementById("actOwner").value = currentUser.name || currentUser.username || "";
   }
   document.getElementById("activityModal").classList.add("open");
+  applyCustDetailLanguage();
 }
 
 function closeActivityModal(){
@@ -984,7 +1535,7 @@ document.getElementById("activityForm").addEventListener("submit", async functio
 
   const btn = document.getElementById("saveActBtn");
   btn.disabled = true;
-  btn.innerText = "Đang lưu...";
+  btn.innerText = tCust("Đang lưu...", "Đang lưu...");
 
   try {
     const payload = {
@@ -1013,29 +1564,50 @@ document.getElementById("activityForm").addEventListener("submit", async functio
     alert("Lỗi kết nối: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = "Lưu vào Google Sheets";
+    btn.innerText = tCust("Lưu vào Google Sheets", "Lưu vào Google Sheets");
   }
 });
-
-loadCustomerDetail();
 
 document.addEventListener("DOMContentLoaded", function () {
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
 
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    menu.classList.toggle("show");
-  });
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.classList.toggle("show");
+    });
 
-  document.addEventListener("click", function (e) {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-      menu.classList.remove("show");
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshCustDetailView, 0);
     }
   });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshCustDetailView();
+    }
+  });
+
+  applyCustDetailLanguage();
+  loadCustomerDetail();
 });
 
 </script>
 
 </body>
 </html>
+
+print("Saved customer-detail.html successfully, length:", len(customer_detail_html))
