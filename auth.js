@@ -35,7 +35,7 @@ const AR_PHRASES = [
   ["Thoát", { en: "Logout", fr: "Déconnexion", zh: "退出", ja: "ログアウト", ko: "로그아웃" }],
 
   // Dashboard Header & KPI Cards
-  ["Tổng quan công nợ", { en: "Receivables Overview", fr: "Aperçu des créances", zh: "应收账款总览", ja: "売掛金サマリー", ko: "매출채권 현황" }],
+  ["Tổng quan", { en: "Receivables Overview", fr: "Aperçu des créances", zh: "应收账款总览", ja: "売掛金サマリー", ko: "매출채권 현황" }],
   ["Làm mới số liệu", { en: "Refresh Data", fr: "Actualiser", zh: "刷新数据", ja: "データ更新", ko: "새로고침" }],
   ["Cập nhật lúc", { en: "Updated at", fr: "Mis à jour à", zh: "更新时间", ja: "更新時刻", ko: "업데이트:" }],
   ["hôm nay", { en: "today", fr: "aujourd'hui", zh: "今天", ja: "本日", ko: "오늘" }],
