@@ -571,6 +571,13 @@ const AGING_DICT = {
     ja: "売掛債権年齢レポート (AR Aging)",
     ko: "매출채권 연령 보고서 (AR Aging)"
   },
+  "Phân tích chi tiết dư nợ theo từng nhóm days quá hạn của từng khách hàng": {
+    en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
+    fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client",
+    zh: "按逾期天数分组详细分析每位客户的未结欠款",
+    ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析",
+    ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석"
+  },
   "Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng": {
     en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
     fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client",
@@ -777,7 +784,7 @@ function applyAgingPageLanguage() {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
     }
-    nextVal = nextVal.replace(/(\\d+(?:\\.\\d+)?)\\s*Tỷ\\b/g, "$1B").replace(/(\\d+(?:\\.\\d+)?)\\s*Tr\\b/g, "$1M");
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
 
     if (nextVal !== base) {
       if (node._agingOrig === undefined) node._agingOrig = base;
@@ -793,6 +800,22 @@ function applyAgingPageLanguage() {
 
   if (typeof applySystemLanguage === "function") {
     applySystemLanguage(lang);
+  }
+  if (lang !== "vi") {
+    const walker2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let n2;
+    while ((n2 = walker2.nextNode())) {
+      const pTag = n2.parentElement ? n2.parentElement.tagName : "";
+      if (pTag === "SCRIPT" || pTag === "STYLE" || !n2.nodeValue || !n2.nodeValue.trim()) continue;
+      let val = n2.nodeValue;
+      for (let i = 0; i < entries.length; i++) {
+        const [k, map] = entries[i];
+        if (map[lang] && val.includes(k)) {
+          val = val.split(k).join(map[lang]);
+        }
+      }
+      if (val !== n2.nodeValue) n2.nodeValue = val;
+    }
   }
 }
 
@@ -1069,7 +1092,7 @@ function exportAgingCSV(){
     lines.push([safeName, r.current, r.b30, r.b60, r.b90, r.total].join(","));
   });
 
-  const blob = new Blob(["\\uFEFF" + lines.join("\\n")], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -1119,6 +1142,3 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </body>
 </html>
-
-
-print("Saved agingreport.html successfully, bytes:", len(user_aging_html))
