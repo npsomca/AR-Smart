@@ -489,11 +489,20 @@ let parsedInvoices = [];
 let activePreviewType = null;
 let lastImportResults = { customers: null, invoices: null };
 
-function money(v){
-  const lang = getLang();
-  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
-  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
+function money(v) {
+  if (window.formatARMoney) {
+    return window.formatARMoney(v);
+  }
+  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
 }
+
+function shortMoney(v) {
+  if (window.formatARShortMoney) {
+    return window.formatARShortMoney(v, null, typeof getLang === "function" ? getLang() : null);
+  }
+  return money(v);
+}
+
 
 function downloadTemplate(type){
     const wb = XLSX.utils.book_new();
