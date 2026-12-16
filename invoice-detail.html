@@ -575,6 +575,13 @@ const INV_DETAIL_DICT = {
     ja: "領収番号 *",
     ko: "입금표 번호 *"
   },
+  "VD: RC24008": {
+    en: "e.g. RC24008",
+    fr: "ex. RC24008",
+    zh: "例如：RC24008",
+    ja: "例：RC24008",
+    ko: "예: RC24008"
+  },
   "Số tiền thanh toán (VNĐ) *": {
     en: "Payment Amount (VND) *",
     fr: "Montant du paiement (VND) *",
@@ -693,6 +700,20 @@ const INV_DETAIL_DICT = {
     zh: "正在保存...",
     ja: "保存中...",
     ko: "저장 중..."
+  },
+  "Lỗi:": {
+    en: "Error:",
+    fr: "Erreur :",
+    zh: "错误：",
+    ja: "エラー：",
+    ko: "오류:"
+  },
+  "Lỗi kết nối:": {
+    en: "Connection error:",
+    fr: "Erreur de connexion :",
+    zh: "连接错误：",
+    ja: "接続エラー：",
+    ko: "연결 오류:"
   }
 };
 
@@ -762,7 +783,7 @@ function applyInvDetailLanguage() {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
     }
-    nextVal = nextVal.replace(/(\\d+(?:\\.\\d+)?)\\s*Tỷ\\b/g, "$1B").replace(/(\\d+(?:\\.\\d+)?)\\s*Tr\\b/g, "$1M");
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
 
     if (nextVal !== base) {
       if (node._invOrig === undefined) node._invOrig = base;
@@ -984,9 +1005,9 @@ document.getElementById("invPayForm").addEventListener("submit", async function(
             this.reset();
             closePayModal();
             await loadInvoice();
-        } else alert("Lỗi: " + res.error);
+        } else alert(`${tInv("Lỗi:", "Lỗi:")} ${res.error}`);
     } catch (err) {
-        alert("Lỗi kết nối: " + err.message);
+        alert(`${tInv("Lỗi kết nối:", "Lỗi kết nối:")} ${err.message}`);
     } finally {
         btn.disabled = false; btn.innerText = tInv("Lưu & Trừ nợ Google Sheets", "Lưu & Trừ nợ Google Sheets");
     }
@@ -1018,9 +1039,9 @@ document.getElementById("invActForm").addEventListener("submit", async function(
             this.reset();
             closeActModal();
             await loadInvoice();
-        } else alert("Lỗi: " + res.error);
+        } else alert(`${tInv("Lỗi:", "Lỗi:")} ${res.error}`);
     } catch (err) {
-        alert("Lỗi kết nối: " + err.message);
+        alert(`${tInv("Lỗi kết nối:", "Lỗi kết nối:")} ${err.message}`);
     } finally {
         btn.disabled = false; btn.innerText = tInv("Lưu vào Google Sheets", "Lưu vào Google Sheets");
     }
@@ -1049,4 +1070,3 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 </body>
 </html>
-print("Saved invoice-detail.html successfully, length:", len(invoice_detail_html))
