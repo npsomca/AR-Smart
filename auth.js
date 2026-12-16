@@ -2,8 +2,8 @@
    CẤU HÌNH API ĐỘNG THEO TỪNG KHÁCH HÀNG (MULTI-TENANT DRIVE)
 ========================================================= */
 const MASTER_API_URL =
-  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
-
+  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
+   
 const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
 if (!currentUser) {
   window.location.href = "login.html";
