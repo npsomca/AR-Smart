@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>AR‑Smart | Báo cáo tuổi nợ</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 
@@ -22,7 +23,7 @@ body{
 
 /* =======================
    NAVBAR
-======================= */
+======================== */
 
 .navbar{
     background:#111827;
@@ -62,68 +63,69 @@ body{
     color:#60a5fa !important;
 }
 
-.dropdown{
-    position:relative;
-    display:inline-block;
+.dropdown {
+    position: relative;
+    display: inline-block;
 }
 
-.dropdown-btn{
-    background:none;
-    border:none;
-    font:inherit;
-    color:white;
-    font-weight:600;
-    cursor:pointer;
-    padding:8px 0;
-    -webkit-tap-highlight-color:transparent;
+.dropdown-btn {
+    background: none;
+    border: none;
+    font: inherit;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 0;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.dropdown-btn:hover{
-    color:#60a5fa;
+.dropdown-btn:hover {
+    color: #60a5fa;
 }
 
-.dropdown-menu{
-    display:none;
-    position:absolute;
-    top:100%;
-    left:0;
-    min-width:240px;
-    background:white;
-    border-radius:12px;
-    overflow:hidden;
-    box-shadow:0 10px 30px rgba(0,0,0,.15);
-    z-index:1001;
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 240px;
+    background-color: #fff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 1001;
 }
 
-.dropdown-menu.show{
-    display:block;
+.dropdown-menu.show {
+    display: block;
 }
 
 @media (hover: hover) and (pointer: fine){
     .dropdown:hover .dropdown-menu{
-        display:block;
+        display: block;
     }
 }
 
-.dropdown-menu a{
-    display:block;
-    color:#111827;
-    padding:14px 18px;
+.dropdown-menu a {
+    display: block;
+    padding: 14px 18px;
+    text-decoration: none;
+    color: #111827;
 }
 
-.dropdown-menu a:hover{
-    background:#eef4ff;
-    color:#2563eb;
+.dropdown-menu a:hover {
+    background-color: #eef4ff;
+    color: #2563eb;
 }
 
 /* =======================
    HEADER
-======================= */
+======================== */
 
 .header{
-    background:linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);
     color:white;
-    padding:24px 35px;
+    padding:26px 35px;
 }
 
 .header-inner{
@@ -133,22 +135,40 @@ body{
     justify-content:space-between;
     align-items:center;
     flex-wrap:wrap;
-    gap:12px;
+    gap:16px;
 }
 
 .header h1{
-    font-size:30px;
+    font-size:32px;
 }
 
-.header-sub{
-    font-size:14px;
+.header p{
+    margin-top:6px;
     color:#dbeafe;
-    margin-top:4px;
+    font-size:15px;
+}
+
+.export-btn{
+    background:#10b981;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    box-shadow:0 4px 12px rgba(16,185,129,0.3);
+    transition:all 0.2s;
+}
+
+.export-btn:hover{
+    background:#059669;
+    transform:translateY(-1px);
 }
 
 /* =======================
    CONTAINER
-======================= */
+======================== */
 
 .container{
     width:min(1400px,95%);
@@ -157,103 +177,97 @@ body{
 }
 
 /* =======================
-   KPI
-======================= */
+   BUCKET SUMMARY CARDS
+======================== */
 
-.kpi{
+.bucket-grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
-    gap:18px;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:16px;
     margin-bottom:25px;
 }
 
-.card{
+.bucket-card{
     background:white;
-    padding:20px;
-    border-radius:18px;
+    padding:18px 20px;
+    border-radius:16px;
     box-shadow:0 4px 20px rgba(0,0,0,.06);
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    transition:transform 0.2s ease;
+    border-top:5px solid #2563eb;
 }
 
-.card:hover{
-    transform:translateY(-3px);
-}
-
-.card h3{
-    color:#6b7280;
+.bucket-card h3{
     font-size:13px;
+    color:#6b7280;
     margin-bottom:8px;
 }
 
-.card .value{
-    font-size:28px;
+.bucket-card .val{
+    font-size:24px;
     font-weight:700;
     color:#111827;
 }
 
-.card .sub-text{
+.bucket-card .pct{
     font-size:12px;
     color:#6b7280;
     margin-top:6px;
 }
 
-.kpi-icon{
-    width:42px;
-    height:42px;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:20px;
-    flex-shrink:0;
+/* =======================
+   CHART BOX
+======================== */
+
+.chart-section{
+    background:white;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
+    margin-bottom:22px;
 }
 
-.total{ border-left:6px solid #8b5cf6; }
-.total .kpi-icon{ background:#f3e8ff; }
+.chart-section h2{
+    font-size:18px;
+    margin-bottom:14px;
+}
 
-.current{ border-left:6px solid #10b981; }
-.current .kpi-icon{ background:#dcfce7; }
-
-.days30{ border-left:6px solid #facc15; }
-.days30 .kpi-icon{ background:#fef9c3; }
-
-.days60{ border-left:6px solid #f97316; }
-.days60 .kpi-icon{ background:#ffedd5; }
-
-.days90{ border-left:6px solid #ef4444; }
-.days90 .kpi-icon{ background:#fee2e2; }
+.chart-wrap{
+    position:relative;
+    height:260px;
+    width:100%;
+}
 
 /* =======================
-   TOOLBAR & FILTER
-======================= */
+   TOOLBAR
+======================== */
 
 .toolbar{
+    background:white;
+    padding:16px 20px;
+    border-radius:16px;
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
     display:flex;
-    gap:12px;
-    margin-bottom:18px;
-    flex-wrap:wrap;
+    justify-content:space-between;
     align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-bottom:20px;
 }
 
 .search-box{
     flex:1;
-    min-width:250px;
+    min-width:260px;
 }
 
 .search-box input{
     width:100%;
-    padding:13px 16px;
-    border-radius:10px;
+    padding:11px 16px;
     border:1px solid #d1d5db;
-    font-size:15px;
-    background:white;
+    border-radius:10px;
+    font-size:14px;
+    outline:none;
 }
 
 .search-box input:focus{
-    outline:none;
     border-color:#2563eb;
 }
 
@@ -264,63 +278,44 @@ body{
 }
 
 .filter-btn{
-    background:white;
-    border:1px solid #d1d5db;
-    color:#374151;
-    padding:11px 14px;
-    border-radius:10px;
+    background:#f3f4f6;
+    color:#4b5563;
+    border:none;
+    padding:9px 14px;
+    border-radius:9px;
     font-size:13px;
     font-weight:600;
     cursor:pointer;
-    transition:all 0.15s;
+    transition:all 0.2s;
 }
 
 .filter-btn:hover{
-    border-color:#2563eb;
-    color:#2563eb;
+    background:#e5e7eb;
 }
 
-.filter-btn.selected{
+.filter-btn.active-filter{
     background:#2563eb;
-    border-color:#2563eb;
     color:white;
-}
-
-.btn-export{
-    background:#10b981;
-    color:white;
-    border:none;
-    border-radius:10px;
-    padding:12px 18px;
-    font-size:13px;
-    font-weight:600;
-    cursor:pointer;
-    transition:background 0.2s;
-}
-
-.btn-export:hover{
-    background:#059669;
 }
 
 /* =======================
    TABLE
-======================= */
+======================== */
 
-.table-card{
+.section{
     background:white;
     border-radius:18px;
-    overflow:hidden;
+    padding:22px;
     box-shadow:0 4px 20px rgba(0,0,0,.06);
 }
 
 .table-container{
-    width:100%;
     overflow-x:auto;
 }
 
 table{
     width:100%;
-    min-width:1220px;
+    min-width:1000px;
     border-collapse:collapse;
 }
 
@@ -330,29 +325,31 @@ thead{
 
 th{
     text-align:left;
-    padding:14px 15px;
+    padding:14px;
     font-size:13px;
     color:#374151;
 }
 
-th.num, td.num{
+td{
+    padding:14px;
+    border-top:1px solid #f3f4f6;
+    font-size:14px;
     text-align:right;
 }
 
-td{
-    padding:14px 15px;
-    border-top:1px solid #f3f4f6;
-    font-size:14px;
+td:first-child, th:first-child{
+    text-align:left;
 }
 
-tbody tr:hover{
+tr:hover{
     background:#f9fafb;
 }
 
-tfoot tr{
+tfoot td{
     background:#f8fafc;
     font-weight:700;
     border-top:2px solid #cbd5e1;
+    color:#111827;
 }
 
 .cust-link{
@@ -365,33 +362,14 @@ tfoot tr{
     text-decoration:underline;
 }
 
-/* =======================
-   COLORS & AGING BAR
-======================= */
-
-.current-text{ color:#16a34a; font-weight:600; }
-.day30-text{ color:#ca8a04; font-weight:600; }
-.day60-text{ color:#ea580c; font-weight:600; }
-.day90-text{ color:#dc2626; font-weight:700; }
-.total-text{ font-weight:700; color:#111827; }
-
-.aging-bar{
-    display:flex;
-    width:140px;
-    height:8px;
-    background:#e5e7eb;
-    border-radius:99px;
-    overflow:hidden;
+.danger-val{
+    color:#dc2626;
+    font-weight:700;
 }
-
-.seg-cur{ background:#10b981; }
-.seg-30{ background:#facc15; }
-.seg-60{ background:#f97316; }
-.seg-90{ background:#ef4444; }
 
 /* =======================
    FOOTER
-======================= */
+======================== */
 
 .footer{
     text-align:center;
@@ -402,7 +380,7 @@ tfoot tr{
 
 /* =======================
    MOBILE
-======================= */
+======================== */
 
 @media(max-width:992px){
     .navbar{
@@ -416,28 +394,12 @@ tfoot tr{
 }
 
 @media(max-width:768px){
-    .kpi{
-        grid-template-columns:repeat(2,1fr);
-    }
-    .toolbar{
-        flex-direction:column;
-        align-items:stretch;
-    }
-    .card .value{
-        font-size:22px;
-    }
     .header h1{
         font-size:24px;
     }
     .dropdown-menu{
         left:50%;
         transform:translateX(-50%);
-    }
-}
-
-@media(max-width:480px){
-    .kpi{
-        grid-template-columns:1fr;
     }
 }
 
@@ -471,7 +433,7 @@ AR‑Smart
 </a>
 
 <div class="dropdown">
-  <button type="button" class="dropdown-btn active" id="otherMenuBtn">
+  <button type="button" class="dropdown-btn" id="otherMenuBtn">
     ⚙️ Khác ▾
   </button>
 
@@ -494,112 +456,93 @@ AR‑Smart
 <div class="header">
   <div class="header-inner">
     <div>
-      <h1>📈 Báo cáo tuổi nợ (AR Aging)</h1>
-      <div class="header-sub" id="reportDateSub">Phân tích cơ cấu công nợ theo kỳ quá hạn đến ngày hôm nay</div>
+      <h1>📈 Báo cáo tuổi nợ (AR Aging Report)</h1>
+      <p>Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng</p>
     </div>
+    <button type="button" class="export-btn" onclick="exportAgingCSV()">⬇️ Xuất báo cáo CSV</button>
   </div>
 </div>
 
 <div class="container">
 
-<div class="kpi">
-
-<div class="card total">
-  <div>
-    <h3>Tổng công nợ</h3>
-    <div class="value" id="kpiTotal">0</div>
-    <div class="sub-text" id="kpiTotalPct">100% dư nợ phải thu</div>
+<div class="bucket-grid">
+  <div class="bucket-card" style="border-top-color:#2563eb;">
+    <h3>Tổng dư nợ</h3>
+    <div class="val" id="sumTotal">0</div>
+    <div class="pct">100% công nợ mở</div>
   </div>
-  <div class="kpi-icon">💰</div>
+
+  <div class="bucket-card" style="border-top-color:#10b981;">
+    <h3>✅ Chưa đến hạn</h3>
+    <div class="val" id="sumCurrent" style="color:#10b981;">0</div>
+    <div class="pct" id="pctCurrent">0%</div>
+  </div>
+
+  <div class="bucket-card" style="border-top-color:#eab308;">
+    <h3>🟡 1 - 30 ngày</h3>
+    <div class="val" id="sum30" style="color:#ca8a04;">0</div>
+    <div class="pct" id="pct30">0%</div>
+  </div>
+
+  <div class="bucket-card" style="border-top-color:#f97316;">
+    <h3>🟠 31 - 60 ngày</h3>
+    <div class="val" id="sum60" style="color:#ea580c;">0</div>
+    <div class="pct" id="pct60">0%</div>
+  </div>
+
+  <div class="bucket-card" style="border-top-color:#ef4444;">
+    <h3>🔴 Trên 60 ngày</h3>
+    <div class="val" id="sum90" style="color:#dc2626;">0</div>
+    <div class="pct" id="pct90">0%</div>
+  </div>
 </div>
 
-<div class="card current">
-  <div>
-    <h3>Chưa đến hạn</h3>
-    <div class="value" id="kpiCurrent">0</div>
-    <div class="sub-text" id="kpiCurrentPct">0% tổng nợ</div>
+<div class="chart-section">
+  <h2>📊 Biểu đồ tuổi nợ theo nhóm quá hạn</h2>
+  <div class="chart-wrap">
+    <canvas id="agingBarChart"></canvas>
   </div>
-  <div class="kpi-icon">✅</div>
-</div>
-
-<div class="card days30">
-  <div>
-    <h3>1 - 30 ngày</h3>
-    <div class="value" id="kpi30">0</div>
-    <div class="sub-text" id="kpi30Pct">0% tổng nợ</div>
-  </div>
-  <div class="kpi-icon">🟡</div>
-</div>
-
-<div class="card days60">
-  <div>
-    <h3>31 - 60 ngày</h3>
-    <div class="value" id="kpi60">0</div>
-    <div class="sub-text" id="kpi60Pct">0% tổng nợ</div>
-  </div>
-  <div class="kpi-icon">🟠</div>
-</div>
-
-<div class="card days90">
-  <div>
-    <h3>Trên 60 ngày</h3>
-    <div class="value" id="kpi90">0</div>
-    <div class="sub-text" id="kpi90Pct">0% tổng nợ</div>
-  </div>
-  <div class="kpi-icon">🔴</div>
-</div>
-
 </div>
 
 <div class="toolbar">
-
-<div class="search-box">
-  <input id="searchInput" type="text" placeholder="Tìm khách hàng hoặc mã KH...">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="🔍 Tìm theo tên khách hàng..." oninput="applyFilters()">
+  </div>
+  <div class="filter-group">
+    <button type="button" class="filter-btn active-filter" data-bucket="all" onclick="setBucketFilter('all', this)">Tất cả</button>
+    <button type="button" class="filter-btn" data-bucket="overdue" onclick="setBucketFilter('overdue', this)">Có nợ quá hạn</button>
+    <button type="button" class="filter-btn" data-bucket="over60" onclick="setBucketFilter('over60', this)">Nợ > 60 ngày</button>
+  </div>
 </div>
 
-<div class="filter-group">
-  <button type="button" class="filter-btn selected" data-filter="ALL">Tất cả</button>
-  <button type="button" class="filter-btn" data-filter="OVERDUE">⚠️ Có nợ quá hạn</button>
-  <button type="button" class="filter-btn" data-filter="OVER60">🔴 Nợ trên 60 ngày</button>
-</div>
-
-<button type="button" class="btn-export" onclick="exportAgingCSV()">
-  📥 Xuất báo cáo Excel/CSV
-</button>
-
-</div>
-
-<div class="table-card">
-
-<div class="table-container">
-
-<table>
-
-<thead>
-<tr>
-  <th>Khách hàng</th>
-  <th class="num">Chưa đến hạn</th>
-  <th class="num">1 - 30 ngày</th>
-  <th class="num">31 - 60 ngày</th>
-  <th class="num">Trên 60 ngày</th>
-  <th class="num">Tổng công nợ</th>
-  <th>Cơ cấu rủi ro</th>
-</tr>
-</thead>
-
-<tbody id="agingTable">
-<tr>
-  <td colspan="7">Đang tổng hợp dữ liệu tuổi nợ...</td>
-</tr>
-</tbody>
-
-<tfoot id="agingFooter">
-</tfoot>
-
-</table>
-
-</div>
-
+<div class="section">
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Khách hàng</th>
+          <th style="text-align:right;">Chưa đến hạn</th>
+          <th style="text-align:right;">1 - 30 ngày</th>
+          <th style="text-align:right;">31 - 60 ngày</th>
+          <th style="text-align:right;">Trên 60 ngày</th>
+          <th style="text-align:right;">Tổng dư nợ</th>
+        </tr>
+      </thead>
+      <tbody id="agingBody">
+        <tr><td colspan="6" style="text-align:center;color:#6b7280;">Đang tính toán báo cáo tuổi nợ...</td></tr>
+      </tbody>
+      <tfoot id="agingFoot">
+        <tr>
+          <td>Tổng cộng</td>
+          <td id="footCurrent">0</td>
+          <td id="foot30">0</td>
+          <td id="foot60">0</td>
+          <td id="foot90">0</td>
+          <td id="footTotal">0</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
 </div>
 
 </div>
@@ -609,252 +552,266 @@ AR‑Smart v1.0 MVP
 <br><br>
 Powered by Google Sheets + Apps Script + Vercel
 </div>
-
-<script src="auth.js"></script>    
+<script src="auth.js"></script>
 <script>
 
-// Xử lý đóng/mở menu "Khác"
-const otherMenuBtn = document.getElementById("otherMenuBtn");
-const otherMenu = document.getElementById("otherMenu");
-
-otherMenuBtn.addEventListener("click", function(e){
-    e.stopPropagation();
-    otherMenu.classList.toggle("show");
-});
-
-document.addEventListener("click", function(e){
-    if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)){
-        otherMenu.classList.remove("show");
-    }
-});
-
-// Dữ liệu & API
 const API_URL =
-"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
 
 let agingRows = [];
-let currentFilter = "ALL";
-let currentRenderedRows = [];
+let currentBucketFilter = "all";
+let chartInstance = null;
 
-function formatMoney(v){
-    return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+function money(v){
+  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
 }
 
 function shortMoney(v){
-    v = Number(v || 0);
-    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
-    if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
-    return formatMoney(v);
+  v = Number(v || 0);
+  if(v >= 1000000000){
+    return (v / 1000000000).toFixed(2) + " Tỷ";
+  }
+  if(v >= 1000000){
+    return (v / 1000000).toFixed(0) + " Tr";
+  }
+  return money(v);
 }
 
 async function loadAgingReport(){
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    document.getElementById("reportDateSub").innerText =
-        `Phân tích cơ cấu công nợ theo kỳ quá hạn tính đến ngày ${today.toLocaleDateString("vi-VN")}`;
+  try {
+    const [custRes, invRes] = await Promise.all([
+      fetch(API_URL + "?action=customers"),
+      fetch(API_URL + "?action=invoices")
+    ]);
 
-    try {
-        const [invRes, custRes] = await Promise.all([
-            fetch(API_URL + "?action=invoices"),
-            fetch(API_URL + "?action=customers")
-        ]);
+    const rawCusts = await custRes.json();
+    const rawInvs = await invRes.json();
 
-        const invoices = await invRes.json();
-        const customers = await custRes.json();
+    const customers = Array.isArray(rawCusts) ? rawCusts : [];
+    const invoices = Array.isArray(rawInvs) ? rawInvs : [];
 
-        const custMap = {};
-        customers.forEach(c => {
-            custMap[c.customerId] = {
-                id: c.customerId,
-                code: c.customerCode || "",
-                name: c.customerName || `KH #${c.customerId}`
-            };
-        });
-
-        const grouped = {};
-
-        invoices.forEach(inv => {
-            const out = Number(inv.outstanding || 0);
-            if(out <= 0) return;
-
-            const cid = inv.customerId;
-            if(!grouped[cid]){
-                const info = custMap[cid] || { id: cid, code: cid, name: `Khách hàng #${cid}` };
-                grouped[cid] = {
-                    customerId: info.id,
-                    customerCode: info.code,
-                    customerName: info.name,
-                    current: 0,
-                    d30: 0,
-                    d60: 0,
-                    d90: 0,
-                    total: 0
-                };
-            }
-
-            const due = new Date(inv.dueDate);
-            due.setHours(0, 0, 0, 0);
-            const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
-
-            if(diffDays <= 0) grouped[cid].current += out;
-            else if(diffDays <= 30) grouped[cid].d30 += out;
-            else if(diffDays <= 60) grouped[cid].d60 += out;
-            else grouped[cid].d90 += out;
-
-            grouped[cid].total += out;
-        });
-
-        agingRows = Object.values(grouped).sort((a, b) => b.total - a.total);
-        updateKPI(agingRows);
-        applyFilters();
-    } catch (e) {
-        // Dữ liệu dự phòng nếu lỗi mạng
-        agingRows = [
-            { customerId: 1, customerCode: "KH001", customerName: "Vinamilk", current: 500000000, d30: 200000000, d60: 100000000, d90: 0, total: 800000000 },
-            { customerId: 2, customerCode: "KH002", customerName: "Masan", current: 300000000, d30: 150000000, d60: 0, d90: 50000000, total: 500000000 },
-            { customerId: 3, customerCode: "KH003", customerName: "Thiên Long", current: 0, d30: 300000000, d60: 250000000, d90: 150000000, total: 700000000 },
-            { customerId: 4, customerCode: "KH004", customerName: "An Phát", current: 0, d30: 0, d60: 150000000, d90: 150000000, total: 300000000 }
-        ];
-        updateKPI(agingRows);
-        applyFilters();
-    }
-}
-
-function updateKPI(rows){
-    const sumTotal = rows.reduce((a, b) => a + b.total, 0);
-    const sumCur = rows.reduce((a, b) => a + b.current, 0);
-    const sum30 = rows.reduce((a, b) => a + b.d30, 0);
-    const sum60 = rows.reduce((a, b) => a + b.d60, 0);
-    const sum90 = rows.reduce((a, b) => a + b.d90, 0);
-
-    const pct = (part) => sumTotal > 0 ? ((part / sumTotal) * 100).toFixed(1) + "% tổng nợ" : "0% tổng nợ";
-
-    document.getElementById("kpiTotal").innerText = shortMoney(sumTotal);
-    document.getElementById("kpiTotalPct").innerText = `${rows.length} khách hàng có dư nợ`;
-
-    document.getElementById("kpiCurrent").innerText = shortMoney(sumCur);
-    document.getElementById("kpiCurrentPct").innerText = pct(sumCur);
-
-    document.getElementById("kpi30").innerText = shortMoney(sum30);
-    document.getElementById("kpi30Pct").innerText = pct(sum30);
-
-    document.getElementById("kpi60").innerText = shortMoney(sum60);
-    document.getElementById("kpi60Pct").innerText = pct(sum60);
-
-    document.getElementById("kpi90").innerText = shortMoney(sum90);
-    document.getElementById("kpi90Pct").innerText = pct(sum90);
-}
-
-function renderTable(rows){
-    currentRenderedRows = rows;
-    const tbody = document.getElementById("agingTable");
-    const tfoot = document.getElementById("agingFooter");
-    tbody.innerHTML = "";
-    tfoot.innerHTML = "";
-
-    if(rows.length === 0){
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:24px;">Không có dữ liệu tuổi nợ phù hợp.</td></tr>`;
-        return;
-    }
-
-    let totCur = 0, tot30 = 0, tot60 = 0, tot90 = 0, totAll = 0;
-
-    rows.forEach(r => {
-        totCur += r.current;
-        tot30 += r.d30;
-        tot60 += r.d60;
-        tot90 += r.d90;
-        totAll += r.total;
-
-        const wCur = r.total > 0 ? (r.current / r.total) * 100 : 0;
-        const w30 = r.total > 0 ? (r.d30 / r.total) * 100 : 0;
-        const w60 = r.total > 0 ? (r.d60 / r.total) * 100 : 0;
-        const w90 = r.total > 0 ? (r.d90 / r.total) * 100 : 0;
-
-        tbody.innerHTML += `
-        <tr>
-            <td>
-                <a href="customer-detail.html?id=${r.customerId}" class="cust-link">
-                    ${r.customerName}
-                </a>
-                ${r.customerCode ? `<div style="font-size:12px;color:#6b7280;">Mã KH: ${r.customerCode}</div>` : ""}
-            </td>
-            <td class="num current-text">${formatMoney(r.current)}</td>
-            <td class="num day30-text">${formatMoney(r.d30)}</td>
-            <td class="num day60-text">${formatMoney(r.d60)}</td>
-            <td class="num day90-text">${formatMoney(r.d90)}</td>
-            <td class="num total-text">${formatMoney(r.total)}</td>
-            <td>
-                <div class="aging-bar" title="Xanh: Trong hạn | Vàng: 1-30N | Cam: 31-60N | Đỏ: >60N">
-                    <div class="seg-cur" style="width:${wCur}%"></div>
-                    <div class="seg-30" style="width:${w30}%"></div>
-                    <div class="seg-60" style="width:${w60}%"></div>
-                    <div class="seg-90" style="width:${w90}%"></div>
-                </div>
-            </td>
-        </tr>`;
+    const custMap = {};
+    customers.forEach(c => {
+      custMap[String(c.customerId)] = {
+        customerId: c.customerId,
+        customerName: c.customerName,
+        current: 0,
+        b30: 0,
+        b60: 0,
+        b90: 0,
+        total: 0
+      };
     });
 
-    tfoot.innerHTML = `
-    <tr>
-        <td>TỔNG CỘNG (${rows.length} KH)</td>
-        <td class="num current-text">${formatMoney(totCur)}</td>
-        <td class="num day30-text">${formatMoney(tot30)}</td>
-        <td class="num day60-text">${formatMoney(tot60)}</td>
-        <td class="num day90-text">${formatMoney(tot90)}</td>
-        <td class="num total-text">${formatMoney(totAll)}</td>
-        <td>-</td>
-    </tr>`;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let gCurrent = 0, g30 = 0, g60 = 0, g90 = 0;
+
+    invoices.forEach(inv => {
+      const out = Number(inv.outstanding || 0);
+      if (out <= 0) return;
+
+      const cid = String(inv.customerId);
+      if (!custMap[cid]) {
+        custMap[cid] = {
+          customerId: inv.customerId,
+          customerName: "KH #" + inv.customerId,
+          current: 0, b30: 0, b60: 0, b90: 0, total: 0
+        };
+      }
+
+      const due = new Date(inv.dueDate);
+      due.setHours(0, 0, 0, 0);
+      const diffDays = isNaN(due) ? 0 : Math.floor((today - due) / (1000 * 60 * 60 * 24));
+
+      if (diffDays <= 0) {
+        custMap[cid].current += out;
+        gCurrent += out;
+      } else if (diffDays <= 30) {
+        custMap[cid].b30 += out;
+        g30 += out;
+      } else if (diffDays <= 60) {
+        custMap[cid].b60 += out;
+        g60 += out;
+      } else {
+        custMap[cid].b90 += out;
+        g90 += out;
+      }
+      custMap[cid].total += out;
+    });
+
+    const gTotal = gCurrent + g30 + g60 + g90;
+    const denom = gTotal || 1;
+
+    document.getElementById("sumTotal").innerText = shortMoney(gTotal);
+    document.getElementById("sumCurrent").innerText = shortMoney(gCurrent);
+    document.getElementById("sum30").innerText = shortMoney(g30);
+    document.getElementById("sum60").innerText = shortMoney(g60);
+    document.getElementById("sum90").innerText = shortMoney(g90);
+
+    document.getElementById("pctCurrent").innerText = Math.round((gCurrent / denom) * 100) + "%";
+    document.getElementById("pct30").innerText = Math.round((g30 / denom) * 100) + "%";
+    document.getElementById("pct60").innerText = Math.round((g60 / denom) * 100) + "%";
+    document.getElementById("pct90").innerText = Math.round((g90 / denom) * 100) + "%";
+
+    renderChart(gCurrent, g30, g60, g90);
+
+    agingRows = Object.values(custMap)
+      .filter(r => r.total > 0)
+      .sort((a, b) => b.total - a.total);
+
+    applyFilters();
+  } catch (err) {
+    console.error(err);
+    document.getElementById("agingBody").innerHTML =
+      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">Không thể tải báo cáo tuổi nợ.</td></tr>`;
+  }
+}
+
+function renderChart(c0, c30, c60, c90){
+  const ctx = document.getElementById("agingBarChart").getContext("2d");
+  if (chartInstance) chartInstance.destroy();
+
+  chartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "Trên 60 ngày"],
+      datasets: [{
+        label: "Dư nợ (VNĐ)",
+        data: [c0, c30, c60, c90],
+        backgroundColor: ["#10b981", "#eab308", "#f97316", "#ef4444"],
+        borderRadius: 8,
+        barThickness: 44
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => " " + money(ctx.raw) + " đ"
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { callback: (val) => shortMoney(val) },
+          grid: { color: "#f3f4f6" }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function setBucketFilter(bucketKey, btnEl){
+  currentBucketFilter = bucketKey;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active-filter"));
+  btnEl.classList.add("active-filter");
+  applyFilters();
 }
 
 function applyFilters(){
-    const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
-    const filtered = agingRows.filter(r => {
-        const matchText =
-            r.customerName.toLowerCase().includes(keyword) ||
-            String(r.customerCode || "").toLowerCase().includes(keyword);
-        if(!matchText) return false;
+  const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
 
-        if(currentFilter === "OVERDUE") return (r.d30 + r.d60 + r.d90) > 0;
-        if(currentFilter === "OVER60") return r.d90 > 0;
-        return true;
-    });
-    renderTable(filtered);
+  const filtered = agingRows.filter(r => {
+    const matchText = !keyword || String(r.customerName || "").toLowerCase().includes(keyword);
+    const overdueVal = r.b30 + r.b60 + r.b90;
+    const matchBucket =
+      currentBucketFilter === "all" ||
+      (currentBucketFilter === "overdue" && overdueVal > 0) ||
+      (currentBucketFilter === "over60" && r.b90 > 0);
+
+    return matchText && matchBucket;
+  });
+
+  renderTable(filtered);
 }
 
-document.getElementById("searchInput").addEventListener("input", applyFilters);
+function renderTable(list){
+  const tbody = document.getElementById("agingBody");
+  tbody.innerHTML = "";
 
-document.querySelectorAll(".filter-btn").forEach(btn => {
-    btn.addEventListener("click", function(){
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("selected"));
-        this.classList.add("selected");
-        currentFilter = this.dataset.filter;
-        applyFilters();
+  let t0 = 0, t30 = 0, t60 = 0, t90 = 0, tAll = 0;
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">Không có dữ liệu phù hợp.</td></tr>`;
+  } else {
+    list.forEach(r => {
+      t0 += r.current;
+      t30 += r.b30;
+      t60 += r.b60;
+      t90 += r.b90;
+      tAll += r.total;
+
+      tbody.innerHTML += `
+        <tr>
+          <td>
+            <a href="customer-detail.html?id=${r.customerId}" class="cust-link">
+              ${r.customerName}
+            </a>
+          </td>
+          <td style="color:#16a34a;">${r.current ? money(r.current) : "-"}</td>
+          <td>${r.b30 ? money(r.b30) : "-"}</td>
+          <td style="color:#ea580c;font-weight:${r.b60 ? "600" : "400"};">${r.b60 ? money(r.b60) : "-"}</td>
+          <td class="${r.b90 ? "danger-val" : ""}">${r.b90 ? money(r.b90) : "-"}</td>
+          <td style="font-weight:700;">${money(r.total)}</td>
+        </tr>`;
     });
-});
+  }
+
+  document.getElementById("footCurrent").innerText = money(t0);
+  document.getElementById("foot30").innerText = money(t30);
+  document.getElementById("foot60").innerText = money(t60);
+  document.getElementById("foot90").innerText = money(t90);
+  document.getElementById("footTotal").innerText = money(tAll);
+}
 
 function exportAgingCSV(){
-    if(!currentRenderedRows.length) return alert("Không có dữ liệu để xuất!");
-    const headers = ["Ma KH", "Khach Hang", "Chua Den Han", "1 - 30 Ngay", "31 - 60 Ngay", "Tren 60 Ngay", "Tong Cong No"];
-    const csvRows = currentRenderedRows.map(r => [
-        r.customerCode,
-        `"${r.customerName.replace(/"/g, '""')}"`,
-        r.current,
-        r.d30,
-        r.d60,
-        r.d90,
-        r.total
-    ].join(","));
+  if (!agingRows.length) {
+    alert("Không có dữ liệu để xuất.");
+    return;
+  }
 
-    const csvContent = "\uFEFF" + [headers.join(","), ...csvRows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `Bao_cao_tuoi_no_${new Date().toISOString().slice(0,10)}.csv`;
-    link.click();
+  const headers = ["Khách hàng", "Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "Trên 60 ngày", "Tổng dư nợ"];
+  const lines = [headers.join(",")];
+
+  agingRows.forEach(r => {
+    const safeName = `"${String(r.customerName || "").replace(/"/g, '""')}"`;
+    lines.push([safeName, r.current, r.b30, r.b60, r.b90, r.total].join(","));
+  });
+
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `AR-Smart_Aging_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 loadAgingReport();
+
+document.addEventListener("DOMContentLoaded", function () {
+  const btn = document.getElementById("otherMenuBtn");
+  const menu = document.getElementById("otherMenu");
+
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    menu.classList.toggle("show");
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+      menu.classList.remove("show");
+    }
+  });
+});
 
 </script>
 
