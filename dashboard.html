@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title data-i18n="page_title">AR-Smart | Tổng quan</title>
+<title>AR-Smart | Tổng quan</title>
 <!-- Thư viện biểu đồ Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -517,36 +517,36 @@ AR‑Smart
 
 <div class="nav-links">
 
-<a href="dashboard.html" class="active" data-i18n="nav_dashboard">
+<a href="dashboard.html" class="active">
 📊 Tổng quan
 </a>
 
-<a href="customers.html" data-i18n="nav_customers">
+<a href="customers.html">
 👥 Khách hàng
 </a>
 
-<a href="invoices.html" data-i18n="nav_invoices">
+<a href="invoices.html">
 📄 Hóa đơn
 </a>
 
-<a href="collections.html" data-i18n="nav_collections">
+<a href="collections.html">
 💰 Thu tiền
 </a>
 
 <div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn" data-i18n="nav_more">
+  <button type="button" class="dropdown-btn" id="otherMenuBtn">
     ⚙️ Khác ▾
   </button>
 
   <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html" data-i18n="nav_ptp">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html" data-i18n="nav_activities">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html" data-i18n="nav_credit">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html" data-i18n="nav_aging">📈 Báo cáo tuổi nợ</a>
+    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
   </div>
 </div>
 
-<a href="index.html" data-i18n="nav_home">
+<a href="index.html">
 🏠 Trang chủ
 </a>
 
@@ -557,10 +557,10 @@ AR‑Smart
 <div class="header">
   <div class="header-inner">
     <div>
-      <h1 data-i18n="header_title">📊 Tổng quan công nợ</h1>
-      <div class="header-sub" id="lastUpdated" data-i18n="syncing">Đang đồng bộ dữ liệu từ Google Sheets...</div>
+      <h1>📊 Tổng quan công nợ</h1>
+      <div class="header-sub" id="lastUpdated">Đang đồng bộ dữ liệu từ Google Sheets...</div>
     </div>
-    <button type="button" class="refresh-btn" onclick="loadDashboard()" data-i18n="refresh_btn">🔄 Làm mới số liệu</button>
+    <button type="button" class="refresh-btn" onclick="loadDashboard()">🔄 Làm mới số liệu</button>
   </div>
 </div>
 
@@ -570,25 +570,25 @@ AR‑Smart
 
 <div class="card total">
   <div>
-    <h3 data-i18n="kpi_total_invoices">Tổng hóa đơn</h3>
+    <h3>Tổng hóa đơn</h3>
     <div class="value" id="invoiceCount">0</div>
-    <div class="sub-text" id="openInvoiceSub" data-i18n="loading">Đang tải...</div>
+    <div class="sub-text" id="openInvoiceSub">Đang tải...</div>
   </div>
   <div class="kpi-icon">📄</div>
 </div>
 
 <div class="card debt">
   <div>
-    <h3 data-i18n="kpi_total_ar">Tổng công nợ</h3>
+    <h3>Tổng công nợ</h3>
     <div class="value" id="totalAR">0</div>
-    <div class="sub-text" id="totalInvoicedSub">Trên tổng doanh số xuất</div>
+    <div class="sub-text" id="totalInvoicedSub">Tổng xuất: 0</div>
   </div>
   <div class="kpi-icon">💰</div>
 </div>
 
 <div class="card overdue">
   <div>
-    <h3 data-i18n="kpi_overdue_invoices">Hóa đơn quá hạn</h3>
+    <h3>Hóa đơn quá hạn</h3>
     <div class="value" id="overdueCount">0</div>
     <div class="sub-text" id="overdueAmountSub">Giá trị quá hạn: 0</div>
   </div>
@@ -597,9 +597,9 @@ AR‑Smart
 
 <div class="card rate">
   <div>
-    <h3 data-i18n="kpi_overdue_rate">Tỷ lệ quá hạn</h3>
+    <h3>Tỷ lệ quá hạn</h3>
     <div class="value" id="overdueRate">0%</div>
-    <div class="sub-text" data-i18n="kpi_overdue_rate_sub">Tính trên số lượng hóa đơn</div>
+    <div class="sub-text">Tính trên số lượng hóa đơn</div>
   </div>
   <div class="kpi-icon">⚠️</div>
 </div>
@@ -610,7 +610,7 @@ AR‑Smart
 
 <div class="aging-card">
   <div class="aging-top">
-    <h3 data-i18n="bucket_current">✅ Chưa đến hạn</h3>
+    <h3>✅ Chưa đến hạn</h3>
     <span class="aging-pct" id="pctCurrent">0%</span>
   </div>
   <div class="aging-val" id="currentAR" style="color:#10b981;">0</div>
@@ -621,7 +621,7 @@ AR‑Smart
 
 <div class="aging-card">
   <div class="aging-top">
-    <h3 data-i18n="bucket_30">🟡 1 - 30 ngày</h3>
+    <h3>🟡 1 - 30 ngày</h3>
     <span class="aging-pct" id="pct30">0%</span>
   </div>
   <div class="aging-val" id="bucket30" style="color:#eab308;">0</div>
@@ -632,7 +632,7 @@ AR‑Smart
 
 <div class="aging-card">
   <div class="aging-top">
-    <h3 data-i18n="bucket_60">🟠 31 - 60 ngày</h3>
+    <h3>🟠 31 - 60 ngày</h3>
     <span class="aging-pct" id="pct60">0%</span>
   </div>
   <div class="aging-val" id="bucket60" style="color:#f97316;">0</div>
@@ -643,7 +643,7 @@ AR‑Smart
 
 <div class="aging-card">
   <div class="aging-top">
-    <h3 data-i18n="bucket_90">🔴 Trên 60 ngày</h3>
+    <h3>🔴 Trên 60 ngày</h3>
     <span class="aging-pct" id="pct90">0%</span>
   </div>
   <div class="aging-val" id="bucket90" style="color:#ef4444;">0</div>
@@ -658,8 +658,8 @@ AR‑Smart
 
   <div class="chart-box">
     <div class="chart-header">
-      <h2 data-i18n="chart_aging_title">📊 Phân bổ dư nợ theo tuổi nợ</h2>
-      <a href="agingreport.html" class="view-all" data-i18n="detail_link">Chi tiết →</a>
+      <h2>📊 Phân bổ dư nợ theo tuổi nợ</h2>
+      <a href="agingreport.html" class="view-all">Chi tiết →</a>
     </div>
     <div class="chart-canvas-wrap">
       <canvas id="agingChart"></canvas>
@@ -668,7 +668,7 @@ AR‑Smart
 
   <div class="chart-box">
     <div class="chart-header">
-      <h2 data-i18n="chart_status_title">🎯 Cơ cấu Trong hạn / Quá hạn</h2>
+      <h2>🎯 Cơ cấu Trong hạn / Quá hạn</h2>
     </div>
     <div class="chart-canvas-wrap">
       <canvas id="statusChart"></canvas>
@@ -681,41 +681,41 @@ AR‑Smart
 
 <div class="section">
   <div class="section-header">
-    <h2 data-i18n="top_customers_title">🏆 Khách hàng dư nợ cao</h2>
-    <a href="customers.html" class="view-all" data-i18n="view_all_link">Xem tất cả →</a>
+    <h2>🏆 Khách hàng dư nợ cao</h2>
+    <a href="customers.html" class="view-all">Xem tất cả →</a>
   </div>
 
   <table>
     <thead>
       <tr>
-        <th data-i18n="col_customer">Khách hàng</th>
-        <th data-i18n="col_balance">Dư nợ</th>
-        <th data-i18n="col_credit_util">Dùng hạn mức</th>
+        <th>Khách hàng</th>
+        <th>Dư nợ</th>
+        <th>Dùng hạn mức</th>
       </tr>
     </thead>
     <tbody id="topCustomers">
-      <tr><td colspan="3" data-i18n="loading_data">Đang tải dữ liệu...</td></tr>
+      <tr><td colspan="3">Đang tải dữ liệu...</td></tr>
     </tbody>
   </table>
 </div>
 
 <div class="section">
   <div class="section-header">
-    <h2 data-i18n="overdue_invoices_title">🚨 Hóa đơn quá hạn cần xử lý</h2>
-    <a href="invoices.html" class="view-all" data-i18n="view_all_link">Xem tất cả →</a>
+    <h2>🚨 Hóa đơn quá hạn cần xử lý</h2>
+    <a href="invoices.html" class="view-all">Xem tất cả →</a>
   </div>
 
   <table>
     <thead>
       <tr>
-        <th data-i18n="col_invoice">Hóa đơn</th>
-        <th data-i18n="col_customer">Khách hàng</th>
-        <th data-i18n="col_balance">Dư nợ</th>
-        <th data-i18n="col_status">Tình trạng</th>
+        <th>Hóa đơn</th>
+        <th>Khách hàng</th>
+        <th>Dư nợ</th>
+        <th>Tình trạng</th>
       </tr>
     </thead>
     <tbody id="overdueInvoices">
-      <tr><td colspan="4" data-i18n="loading_data">Đang tải dữ liệu...</td></tr>
+      <tr><td colspan="4">Đang tải dữ liệu...</td></tr>
     </tbody>
   </table>
 </div>
@@ -729,6 +729,7 @@ AR‑Smart v1.0 MVP
 <br><br>
 Powered by Google Sheets + Apps Script + Vercel
 </div>
+
 <script src="auth.js"></script>
 <script>
 
@@ -738,6 +739,114 @@ const API_URL =
 
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
 
+const EXTRA_DASHBOARD_DICT = {
+  "Phân bổ dư nợ theo tuổi nợ": {
+    en: "AR Aging Distribution",
+    fr: "Répartition par âge",
+    zh: "账龄分布",
+    ja: "滞留期間分布",
+    ko: "채권 연령 분포"
+  },
+  "Cơ cấu Trong hạn / Quá hạn": {
+    en: "Current vs. Overdue Mix",
+    fr: "Répartition Échu / Non échu",
+    zh: "正常与逾期结构",
+    ja: "期日内・延滞構成",
+    ko: "정상·연체 구성"
+  },
+  "Khách hàng dư nợ cao": {
+    en: "Top Receivable Customers",
+    fr: "Principaux débiteurs",
+    zh: "高欠款客户",
+    ja: "売掛残高上位顧客",
+    ko: "미수금 상위 고객"
+  },
+  "Dùng hạn mức": {
+    en: "Credit Usage",
+    fr: "Utilisation limite",
+    zh: "额度使用率",
+    ja: "与信枠利用",
+    ko: "한도 사용률"
+  },
+  "Tình trạng": {
+    en: "Status",
+    fr: "Statut",
+    zh: "状态",
+    ja: "ステータス",
+    ko: "상태"
+  },
+  "Chi tiết →": {
+    en: "Details →",
+    fr: "Détails →",
+    zh: "详情 →",
+    ja: "詳細 →",
+    ko: "상세 →"
+  },
+  "Xem tất cả →": {
+    en: "View all →",
+    fr: "Voir tout →",
+    zh: "查看全部 →",
+    ja: "すべて見る →",
+    ko: "전체 보기 →"
+  },
+  "Đang đồng bộ dữ liệu từ Google Sheets...": {
+    en: "Syncing data from Google Sheets...",
+    fr: "Synchronisation avec Google Sheets...",
+    zh: "正在从 Google Sheets 同步数据...",
+    ja: "Google Sheetsから同期中...",
+    ko: "Google Sheets에서 동기화 중..."
+  },
+  "Đang tải...": {
+    en: "Loading...",
+    fr: "Chargement...",
+    zh: "加载中...",
+    ja: "読み込み中...",
+    ko: "불러오는 중..."
+  },
+  "Đang tải dữ liệu...": {
+    en: "Loading data...",
+    fr: "Chargement des données...",
+    zh: "正在加载数据...",
+    ja: "データを読み込んでいます...",
+    ko: "데이터를 불러오는 중..."
+  },
+  "Chưa có dữ liệu khách hàng.": {
+    en: "No customer data available.",
+    fr: "Aucune donnée client.",
+    zh: "暂无客户数据。",
+    ja: "顧客データがありません。",
+    ko: "고객 데이터가 없습니다."
+  },
+  "Không có hóa đơn quá hạn.": {
+    en: "No overdue invoices.",
+    fr: "Aucune facture échue.",
+    zh: "暂无逾期发票。",
+    ja: "延滞請求書はありません。",
+    ko: "연체 청구서가 없습니다."
+  },
+  "Trễ": {
+    en: "Late",
+    fr: "Retard",
+    zh: "逾期",
+    ja: "延滞",
+    ko: "연체"
+  },
+  "ngày": {
+    en: "days",
+    fr: "jours",
+    zh: "天",
+    ja: "日",
+    ko: "일"
+  },
+  "Lỗi tải dữ liệu. Vui lòng thử lại.": {
+    en: "Failed to load data. Please try again.",
+    fr: "Erreur de chargement. Veuillez réessayer.",
+    zh: "数据加载失败，请重试。",
+    ja: "データの読み込みに失敗しました。再試行してください。",
+    ko: "데이터를 불러오지 못했습니다. 다시 시도해 주세요."
+  }
+};
+
 const CHART_TEXT = {
   vi: {
     buckets: ["Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "Trên 60 ngày"],
@@ -746,9 +855,7 @@ const CHART_TEXT = {
     overdue: "Quá hạn",
     unit: " đ",
     updatedPrefix: "Cập nhật lúc",
-    updatedSuffix: "hôm nay",
-    syncing: "Đang đồng bộ dữ liệu từ Google Sheets...",
-    loadError: "Lỗi tải dữ liệu. Vui lòng thử lại."
+    updatedSuffix: "hôm nay"
   },
   en: {
     buckets: ["Current (Not Due)", "1 - 30 Days", "31 - 60 Days", "Over 60 Days"],
@@ -757,9 +864,7 @@ const CHART_TEXT = {
     overdue: "Overdue",
     unit: " VND",
     updatedPrefix: "Updated at",
-    updatedSuffix: "today",
-    syncing: "Syncing data from Google Sheets...",
-    loadError: "Failed to load data. Please try again."
+    updatedSuffix: "today"
   },
   fr: {
     buckets: ["Non échu", "1 - 30 jours", "31 - 60 jours", "Plus de 60 jours"],
@@ -768,9 +873,7 @@ const CHART_TEXT = {
     overdue: "En retard",
     unit: " VND",
     updatedPrefix: "Mis à jour à",
-    updatedSuffix: "aujourd'hui",
-    syncing: "Synchronisation avec Google Sheets...",
-    loadError: "Erreur de chargement. Veuillez réessayer."
+    updatedSuffix: "aujourd'hui"
   },
   zh: {
     buckets: ["未到期", "1 - 30 天", "31 - 60 天", "60 天以上"],
@@ -779,9 +882,7 @@ const CHART_TEXT = {
     overdue: "逾期",
     unit: " 越南盾",
     updatedPrefix: "更新时间",
-    updatedSuffix: "今天",
-    syncing: "正在从 Google Sheets 同步数据...",
-    loadError: "数据加载失败，请重试。"
+    updatedSuffix: "今天"
   },
   ja: {
     buckets: ["期日前", "1〜30日", "31〜60日", "60日超"],
@@ -790,9 +891,7 @@ const CHART_TEXT = {
     overdue: "延滞",
     unit: " VND",
     updatedPrefix: "更新時刻",
-    updatedSuffix: "本日",
-    syncing: "Google Sheetsから同期中...",
-    loadError: "データの読み込みに失敗しました。再試行してください。"
+    updatedSuffix: "本日"
   },
   ko: {
     buckets: ["만기 전", "1 - 30일", "31 - 60일", "60일 초과"],
@@ -801,9 +900,7 @@ const CHART_TEXT = {
     overdue: "연체",
     unit: " VND",
     updatedPrefix: "업데이트:",
-    updatedSuffix: "오늘",
-    syncing: "Google Sheets에서 동기화 중...",
-    loadError: "데이터를 불러오지 못했습니다. 다시 시도해 주세요."
+    updatedSuffix: "오늘"
   }
 };
 
@@ -812,6 +909,7 @@ let statusChartInstance = null;
 let cachedCustomers = [];
 let cachedInvoices = [];
 let lastSyncTime = null;
+let lastBuckets = { current: 0, b30: 0, b60: 0, b90: 0 };
 
 function normalizeLang(raw) {
   if (!raw) return null;
@@ -820,9 +918,9 @@ function normalizeLang(raw) {
   if (s.startsWith("vi") || s === "vn") return "vi";
   if (s.startsWith("en") || s === "us") return "en";
   if (s.startsWith("fr")) return "fr";
-  if (s.startsWith("zh") || s === "cn" || raw.includes("中文")) return "zh";
-  if (s.startsWith("ja") || s === "jp" || raw.includes("日本語")) return "ja";
-  if (s.startsWith("ko") || s === "kr" || raw.includes("한국어")) return "ko";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
   return null;
 }
 
@@ -875,8 +973,10 @@ function shortMoney(v){
 
 function formatUpdatedLabel() {
   const txt = getChartLocaleText();
-  if (!lastSyncTime) return txt.syncing;
   const lang = getLang();
+  if (!lastSyncTime) {
+    return EXTRA_DASHBOARD_DICT["Đang đồng bộ dữ liệu từ Google Sheets..."][lang] || "Đang đồng bộ dữ liệu từ Google Sheets...";
+  }
   const localeMap = {
     vi: "vi-VN",
     en: "en-US",
@@ -892,22 +992,74 @@ function formatUpdatedLabel() {
   return `${txt.updatedPrefix} ${timeStr} ${txt.updatedSuffix}`;
 }
 
-function refreshDashboardView() {
-  document.getElementById("lastUpdated").innerText = formatUpdatedLabel();
-  if (cachedInvoices.length || cachedCustomers.length) {
-    const buckets = buildKPIAndAging(cachedInvoices);
-    buildCharts(buckets);
-    buildCustomerTable(cachedCustomers);
-    buildOverdueTable(cachedInvoices, cachedCustomers);
+function translateExtraDashboardText(lang) {
+  const entries = [];
+  if (Array.isArray(window.AR_PHRASES)) {
+    window.AR_PHRASES.forEach(([viKey, map]) => {
+      if (map && map[lang]) entries.push([viKey, map[lang]]);
+    });
   }
-  if (typeof applySystemLanguage === "function") {
-    applySystemLanguage(getLang());
+  Object.keys(EXTRA_DASHBOARD_DICT).forEach(viKey => {
+    const val = EXTRA_DASHBOARD_DICT[viKey][lang];
+    if (val) entries.push([viKey, val]);
+  });
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
+
+    if (lang === "vi") {
+      if (node._dashOrig !== undefined) node.nodeValue = node._dashOrig;
+      continue;
+    }
+
+    const base = node._dashOrig !== undefined ? node._dashOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [src, dst] = entries[i];
+      if (nextVal.includes(src)) {
+        nextVal = nextVal.split(src).join(dst);
+      }
+    }
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._dashOrig === undefined) node._dashOrig = base;
+      node.nodeValue = nextVal;
+    }
   }
 }
 
+function refreshDashboardView() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  document.getElementById("lastUpdated").innerText = formatUpdatedLabel();
+  if (cachedInvoices.length || cachedCustomers.length) {
+    lastBuckets = buildKPIAndAging(cachedInvoices);
+    buildCharts(lastBuckets);
+    buildCustomerTable(cachedCustomers);
+    buildOverdueTable(cachedInvoices, cachedCustomers);
+  } else {
+    buildCharts(lastBuckets);
+  }
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+  translateExtraDashboardText(lang);
+}
+
 async function loadDashboard(){
+  const lang = getLang();
   try {
-    document.getElementById("lastUpdated").innerText = getChartLocaleText().syncing;
+    document.getElementById("lastUpdated").innerText =
+      EXTRA_DASHBOARD_DICT["Đang đồng bộ dữ liệu từ Google Sheets..."][lang] ||
+      "Đang đồng bộ dữ liệu từ Google Sheets...";
 
     const [customerRes, invoiceRes] = await Promise.all([
       fetch(API_URL + "?action=customers"),
@@ -923,7 +1075,10 @@ async function loadDashboard(){
     refreshDashboardView();
   } catch (err) {
     console.error(err);
-    document.getElementById("lastUpdated").innerText = getChartLocaleText().loadError;
+    const curLang = getLang();
+    document.getElementById("lastUpdated").innerText =
+      EXTRA_DASHBOARD_DICT["Lỗi tải dữ liệu. Vui lòng thử lại."][curLang] ||
+      "Lỗi tải dữ liệu. Vui lòng thử lại.";
   }
 }
 
@@ -1196,6 +1351,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
       setTimeout(refreshDashboardView, 0);
     }
   });
