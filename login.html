@@ -7,8 +7,11 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
-.login-card{background:white;width:100%;max-width:420px;border-radius:22px;padding:36px 32px;box-shadow:0 25px 50px rgba(0,0,0,0.35);}
-.brand{text-align:center;margin-bottom:28px;}
+.login-card{background:white;width:100%;max-width:420px;border-radius:22px;padding:30px 32px 36px;box-shadow:0 25px 50px rgba(0,0,0,0.35);}
+.top-bar{display:flex;justify-content:flex-end;margin-bottom:10px;}
+.lang-select{padding:6px 10px;border:1px solid #e5e7eb;border-radius:9px;font-size:12px;font-weight:600;color:#374151;background:#f9fafb;cursor:pointer;outline:none;}
+.lang-select:focus{border-color:#2563eb;}
+.brand{text-align:center;margin-bottom:26px;}
 .brand-logo{font-size:32px;font-weight:800;color:#2563eb;letter-spacing:-0.5px;}
 .brand-sub{font-size:14px;color:#6b7280;margin-top:6px;}
 .form-group{margin-bottom:18px;}
@@ -25,43 +28,160 @@ body{font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#0f
 <body>
 
 <div class="login-card">
+  <div class="top-bar">
+    <select id="loginLangSelect" class="lang-select" aria-label="Language">
+      <option value="vi">🇻🇳 Tiếng Việt</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="ko">🇰🇷 한국어</option>
+    </select>
+  </div>
+
   <div class="brand">
     <div class="brand-logo">AR‑Smart</div>
-    <div class="brand-sub">Hệ thống Quản trị Công nợ & Thu hồi B2B</div>
+    <div class="brand-sub" id="brandSub">Hệ thống Quản trị Công nợ & Thu hồi B2B</div>
   </div>
 
   <div class="error-msg" id="errorBox"></div>
 
   <form id="loginForm">
     <div class="form-group">
-      <label>Tên đăng nhập hoặc Email</label>
+      <label id="lblUsername">Tên đăng nhập hoặc Email</label>
       <input type="text" id="username" placeholder="Nhập tài khoản..." required autocomplete="username">
     </div>
     <div class="form-group">
-      <label>Mật khẩu</label>
+      <label id="lblPassword">Mật khẩu</label>
       <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
     </div>
     <button type="submit" class="btn-login" id="loginBtn">Đăng nhập</button>
   </form>
 
-  <div class="footer-note">AR‑Smart Enterprise • Bảo mật dữ liệu Google Workspace</div>
+  <div class="footer-note" id="footerNote">AR‑Smart Enterprise • Bảo mật dữ liệu Google Workspace</div>
 </div>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+const API_URL =
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+
+const LOGIN_TEXT = {
+  vi: {
+    title: "AR‑Smart | Đăng nhập hệ thống",
+    sub: "Hệ thống Quản trị Công nợ & Thu hồi B2B",
+    userLabel: "Tên đăng nhập hoặc Email",
+    userPlaceholder: "Nhập tài khoản...",
+    passLabel: "Mật khẩu",
+    btnLogin: "Đăng nhập",
+    btnVerifying: "Đang xác thực...",
+    errDefault: "Đăng nhập thất bại.",
+    errConn: "Lỗi kết nối máy chủ: ",
+    footer: "AR‑Smart Enterprise • Bảo mật dữ liệu Google Workspace"
+  },
+  en: {
+    title: "AR-Smart | System Login",
+    sub: "B2B Accounts Receivable & Collection Management System",
+    userLabel: "Username or Email",
+    userPlaceholder: "Enter your account...",
+    passLabel: "Password",
+    btnLogin: "Sign In",
+    btnVerifying: "Verifying...",
+    errDefault: "Login failed.",
+    errConn: "Server connection error: ",
+    footer: "AR-Smart Enterprise • Secured by Google Workspace"
+  },
+  fr: {
+    title: "AR-Smart | Connexion au système",
+    sub: "Système de gestion des créances et du recouvrement B2B",
+    userLabel: "Nom d'utilisateur ou E-mail",
+    userPlaceholder: "Saisissez votre identifiant...",
+    passLabel: "Mot de passe",
+    btnLogin: "Se connecter",
+    btnVerifying: "Vérification...",
+    errDefault: "Échec de la connexion.",
+    errConn: "Erreur de connexion au serveur : ",
+    footer: "AR-Smart Enterprise • Sécurisé par Google Workspace"
+  },
+  zh: {
+    title: "AR-Smart | 系统登录",
+    sub: "B2B 应收账款与催收管理系统",
+    userLabel: "用户名或邮箱",
+    userPlaceholder: "请输入账号...",
+    passLabel: "密码",
+    btnLogin: "登录",
+    btnVerifying: "正在验证...",
+    errDefault: "登录失败。",
+    errConn: "服务器连接错误：",
+    footer: "AR-Smart Enterprise • Google Workspace 数据安全保障"
+  },
+  ja: {
+    title: "AR-Smart | システムログイン",
+    sub: "B2B 売掛金・債権回収管理システム",
+    userLabel: "ユーザー名またはメール",
+    userPlaceholder: "アカウントを入力...",
+    passLabel: "パスワード",
+    btnLogin: "ログイン",
+    btnVerifying: "認証中...",
+    errDefault: "ログインに失敗しました。",
+    errConn: "サーバー接続エラー：",
+    footer: "AR-Smart Enterprise • Google Workspace データ保護"
+  },
+  ko: {
+    title: "AR-Smart | 시스템 로그인",
+    sub: "B2B 매출채권 및 채권회수 관리 시스템",
+    userLabel: "사용자 이름 또는 이메일",
+    userPlaceholder: "계정을 입력하세요...",
+    passLabel: "비밀번호",
+    btnLogin: "로그인",
+    btnVerifying: "인증 중...",
+    errDefault: "로그인에 실패했습니다.",
+    errConn: "서버 연결 오류: ",
+    footer: "AR-Smart Enterprise • Google Workspace 데이터 보안"
+  }
+};
+
+function getLoginLang() {
+  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
+  return LOGIN_TEXT[saved] ? saved : "vi";
+}
+
+function applyLoginLang(lang) {
+  const l = LOGIN_TEXT[lang] ? lang : "vi";
+  localStorage.setItem("arsmart_lang", l);
+  const t = LOGIN_TEXT[l];
+
+  document.documentElement.lang = l;
+  document.title = t.title;
+  document.getElementById("loginLangSelect").value = l;
+  document.getElementById("brandSub").innerText = t.sub;
+  document.getElementById("lblUsername").innerText = t.userLabel;
+  document.getElementById("username").placeholder = t.userPlaceholder;
+  document.getElementById("lblPassword").innerText = t.passLabel;
+  const btn = document.getElementById("loginBtn");
+  if (!btn.disabled) btn.innerText = t.btnLogin;
+  document.getElementById("footerNote").innerText = t.footer;
+}
 
 // Nếu đã đăng nhập trước đó thì chuyển thẳng vào Tổng quan
 if (localStorage.getItem("arsmart_user")) {
   window.location.href = "dashboard.html";
 }
 
+const langSelect = document.getElementById("loginLangSelect");
+langSelect.addEventListener("change", function () {
+  applyLoginLang(this.value);
+});
+applyLoginLang(getLoginLang());
+
 document.getElementById("loginForm").addEventListener("submit", async function(e) {
   e.preventDefault();
+  const t = LOGIN_TEXT[getLoginLang()];
   const btn = document.getElementById("loginBtn");
   const errBox = document.getElementById("errorBox");
   errBox.style.display = "none";
   btn.disabled = true;
-  btn.innerText = "Đang xác thực...";
+  btn.innerText = t.btnVerifying;
 
   try {
     const res = await fetch(API_URL, {
@@ -81,15 +201,15 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
       localStorage.setItem("arsmart_user", JSON.stringify(result.user));
       window.location.href = "dashboard.html";
     } else {
-      errBox.innerText = result.error || "Đăng nhập thất bại.";
+      errBox.innerText = result.error || t.errDefault;
       errBox.style.display = "block";
     }
   } catch (err) {
-    errBox.innerText = "Lỗi kết nối máy chủ: " + err.message;
+    errBox.innerText = t.errConn + err.message;
     errBox.style.display = "block";
   } finally {
     btn.disabled = false;
-    btn.innerText = "Đăng nhập";
+    btn.innerText = LOGIN_TEXT[getLoginLang()].btnLogin;
   }
 });
 </script>
