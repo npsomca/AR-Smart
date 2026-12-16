@@ -1,13 +1,19 @@
 /* =========================================================
-   CẤU HÌNH API CHUNG TOÀN HỆ THỐNG AR-SMART
+   CẤU HÌNH API ĐỘNG THEO TỪNG KHÁCH HÀNG (MULTI-TENANT DRIVE)
 ========================================================= */
-window.AR_API_URL =
+const MASTER_API_URL =
   "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 
 const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
 if (!currentUser) {
   window.location.href = "login.html";
 }
+
+// Ưu tiên gọi vào Google Drive riêng của khách hàng nếu tài khoản có gắn apiUrl (cột H)
+window.AR_API_URL =
+  currentUser && currentUser.apiUrl && String(currentUser.apiUrl).trim()
+    ? String(currentUser.apiUrl).trim()
+    : MASTER_API_URL;
 
 function logoutARSmart() {
   localStorage.removeItem("arsmart_user");
@@ -71,7 +77,7 @@ const IMPORT_ONLY_PHRASES = [
   ["Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets", { en: "Review data carefully before uploading to Google Sheets", fr: "Vérifiez les données avant l'envoi vers Google Sheets", zh: "上传至 Google 表格前请仔细核对数据", ja: "Google スプレッドシートへ送信する前に内容をご確認ください", ko: "Google 스프레드시트로 업로드하기 전에 데이터를 확인하세요" }],
   ["Chưa có file nào được chọn để xem trước.", { en: "No file selected for preview yet.", fr: "Aucun fichier sélectionné pour l'aperçu.", zh: "尚未选择任何文件进行预览。", ja: "プレビューするファイルが選択されていません。", ko: "미리볼 파일이 아직 선택되지 않았습니다." }],
   ["dòng hợp lệ", { en: "valid rows", fr: "lignes valides", zh: "条有效数据", ja: "件の有効データ", ko: "개 유효 행" }],
-   ["dòng", { en: "rows", fr: "lignes", zh: "行", ja: "行", ko: "행" }]
+  ["dòng", { en: "rows", fr: "lignes", zh: "行", ja: "行", ko: "행" }]
 ].sort((a, b) => b[0].length - a[0].length);
 
 let arCurrentLang = localStorage.getItem("arsmart_lang") || "vi";
@@ -131,7 +137,7 @@ function applySystemLanguage(lang) {
     const sel = document.getElementById("globalLangSelect");
     if (sel && sel.value !== arCurrentLang) sel.value = arCurrentLang;
 
-    // 1. Chỉ dịch thanh điều hướng (.navbar) — KHÔNG quét nhầm vào nội dung trang con!
+    // 1. Chỉ dịch thanh điều hướng (.navbar) — KHÔNG quét nhầm vào nội dung trang con
     const navbar = document.querySelector(".navbar");
     if (navbar) {
       translateScopedTree(navbar, NAV_PHRASES, arCurrentLang);
@@ -173,10 +179,8 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     langSel.value = arCurrentLang;
     langSel.addEventListener("change", (e) => applySystemLanguage(e.target.value));
-        langSel.value = arCurrentLang;
-    langSel.addEventListener("change", (e) => applySystemLanguage(e.target.value));
 
-    // Nếu trang đã có sẵn khung User (ví dụ invoices.html), chèn ô ngôn ngữ vào TRƯỚC khung User
+    // Chèn ô ngôn ngữ vào TRƯỚC khung User
     const existingUserContainer =
       document.getElementById("arUserBox") ||
       (document.getElementById("navUserName") && document.getElementById("navUserName").closest("div"));
@@ -186,7 +190,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       navLinks.appendChild(langSel);
     }
-
   }
 
   const existingNameEl = document.getElementById("navUserName");
