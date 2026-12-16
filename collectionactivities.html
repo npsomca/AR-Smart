@@ -720,6 +720,436 @@ Powered by Google Sheets + Apps Script + Vercel
 </div>
 <script src="auth.js"></script>
 <script>
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const ACT_DICT = {
+  "AR‑Smart | Hoạt động thu hồi": {
+    en: "AR-Smart | Collection Activities",
+    fr: "AR-Smart | Activités de recouvrement",
+    zh: "AR-Smart | 催收活动",
+    ja: "AR-Smart | 回収活動",
+    ko: "AR-Smart | 채권 회수 활동"
+  },
+  "Hoạt động thu hồi": {
+    en: "Collection Activities",
+    fr: "Activités de recouvrement",
+    zh: "催收活动",
+    ja: "回収活動",
+    ko: "채권 회수 활동"
+  },
+  "Nhật ký cuộc gọi, email nhắc nợ, gặp gỡ khách hàng và cam kết thanh toán": {
+    en: "Log of calls, payment reminders, customer meetings, and payment promises",
+    fr: "Journal des appels, relances e-mail, visites clients et promesses de paiement",
+    zh: "电话沟通、催款邮件、客户拜访及付款承诺记录",
+    ja: "架電・督促メール・顧客訪問・支払約束のログ",
+    ko: "전화 통화, 납부 독촉 이메일, 고객 미팅 및 지급 약속 기록"
+  },
+  "Ghi nhận hoạt động": {
+    en: "Log Activity",
+    fr: "Enregistrer activité",
+    zh: "记录活动",
+    ja: "活動を記録",
+    ko: "활동 기록"
+  },
+  "Tổng hoạt động": {
+    en: "Total Activities",
+    fr: "Total activités",
+    zh: "活动总数",
+    ja: "活動総数",
+    ko: "총 활동 수"
+  },
+  "Đã ghi nhận trong hệ thống": {
+    en: "Recorded in the system",
+    fr: "Enregistrées dans le système",
+    zh: "已记录在系统中",
+    ja: "システムに記録済み",
+    ko: "시스템에 기록됨"
+  },
+  "Cuộc gọi nhắc nợ": {
+    en: "Reminder Calls",
+    fr: "Appels de relance",
+    zh: "催款电话",
+    ja: "督促架電",
+    ko: "독촉 전화"
+  },
+  "Trao đổi trực tiếp qua điện thoại": {
+    en: "Direct follow-up by phone",
+    fr: "Échanges directs par téléphone",
+    zh: "通过电话直接沟通",
+    ja: "電話での直接連絡",
+    ko: "전화를 통한 직접 소통"
+  },
+  "Gửi Email": {
+    en: "Emails Sent",
+    fr: "E-mails envoyés",
+    zh: "发送邮件",
+    ja: "メール送信",
+    ko: "이메일 발송"
+  },
+  "Thông báo & đối chiếu công nợ": {
+    en: "Notices & balance reconciliation",
+    fr: "Notifications et rapprochement des soldes",
+    zh: "通知与对账",
+    ja: "通知および残高照合",
+    ko: "안내 및 잔액 대사"
+  },
+  "Cam kết / Gặp mặt": {
+    en: "Promises / Meetings",
+    fr: "Promesses / Rencontres",
+    zh: "承诺 / 拜访",
+    ja: "約束 / 面談",
+    ko: "약속 / 방문 미팅"
+  },
+  "Chốt lịch trả hoặc làm việc trực tiếp": {
+    en: "Payment schedule or on-site meeting",
+    fr: "Calendrier de paiement ou visite sur site",
+    zh: "确认还款计划或现场沟通",
+    ja: "支払予定の確定または直接面談",
+    ko: "상환 일정 확정 또는 현장 미팅"
+  },
+  "🔍 Tìm theo khách hàng, kết quả trao đổi hoặc người phụ trách...": {
+    en: "🔍 Search by customer, outcome, or owner...",
+    fr: "🔍 Rechercher par client, résultat ou responsable...",
+    zh: "🔍 按客户、沟通结果或负责人搜索...",
+    ja: "🔍 顧客・結果・担当者で検索...",
+    ko: "🔍 고객사, 논의 결과 또는 담당자 검색..."
+  },
+  "Tất cả": {
+    en: "All",
+    fr: "Tous",
+    zh: "全部",
+    ja: "すべて",
+    ko: "전체"
+  },
+  "Cuộc gọi": {
+    en: "Calls",
+    fr: "Appels",
+    zh: "电话",
+    ja: "架電",
+    ko: "전화"
+  },
+  "Email": {
+    en: "Email",
+    fr: "E-mail",
+    zh: "邮件",
+    ja: "メール",
+    ko: "이메일"
+  },
+  "Cam kết": {
+    en: "Promises",
+    fr: "Promesses",
+    zh: "承诺",
+    ja: "約束",
+    ko: "약속"
+  },
+  "Gặp mặt": {
+    en: "Meetings",
+    fr: "Rencontres",
+    zh: "拜访",
+    ja: "面談",
+    ko: "미팅"
+  },
+  "Ngày": {
+    en: "Date",
+    fr: "Date",
+    zh: "日期",
+    ja: "日付",
+    ko: "날짜"
+  },
+  "Khách hàng": {
+    en: "Customer",
+    fr: "Client",
+    zh: "客户",
+    ja: "顧客",
+    ko: "고객사"
+  },
+  "Hình thức": {
+    en: "Channel",
+    fr: "Type",
+    zh: "方式",
+    ja: "手段",
+    ko: "유형"
+  },
+  "Kết quả": {
+    en: "Outcome",
+    fr: "Résultat",
+    zh: "结果",
+    ja: "結果",
+    ko: "결과"
+  },
+  "Người phụ trách": {
+    en: "Owner",
+    fr: "Responsable",
+    zh: "负责人",
+    ja: "担当者",
+    ko: "담당자"
+  },
+  "Đang tải dữ liệu...": {
+    en: "Loading data...",
+    fr: "Chargement des données...",
+    zh: "正在加载数据...",
+    ja: "データを読み込んでいます...",
+    ko: "데이터를 불러오는 중..."
+  },
+  "Không thể tải danh sách hoạt động.": {
+    en: "Failed to load collection activities.",
+    fr: "Impossible de charger les activités de recouvrement.",
+    zh: "无法加载催收活动列表。",
+    ja: "回収活動リストを読み込めませんでした。",
+    ko: "회수 활동 목록을 불러올 수 없습니다."
+  },
+  "Không có hoạt động phù hợp.": {
+    en: "No matching activities found.",
+    fr: "Aucune activité correspondante.",
+    zh: "未找到匹配的催收活动。",
+    ja: "該当する活動がありません。",
+    ko: "일치하는 활동이 없습니다."
+  },
+  "Ghi nhận hoạt động thu hồi": {
+    en: "Log Collection Activity",
+    fr: "Enregistrer une activité de recouvrement",
+    zh: "记录催收活动",
+    ja: "回収活動の記録",
+    ko: "회수 활동 기록"
+  },
+  "Ngày thực hiện *": {
+    en: "Activity Date *",
+    fr: "Date d'activité *",
+    zh: "执行日期 *",
+    ja: "実施日 *",
+    ko: "실행일 *"
+  },
+  "Hình thức *": {
+    en: "Channel *",
+    fr: "Type *",
+    zh: "沟通方式 *",
+    ja: "手段 *",
+    ko: "유형 *"
+  },
+  "📞 Cuộc gọi": {
+    en: "📞 Phone Call",
+    fr: "📞 Appel téléphonique",
+    zh: "📞 电话沟通",
+    ja: "📞 架電",
+    ko: "📞 전화"
+  },
+  "📧 Email": {
+    en: "📧 Email",
+    fr: "📧 E-mail",
+    zh: "📧 电子邮件",
+    ja: "📧 メール",
+    ko: "📧 이메일"
+  },
+  "🤝 Cam kết thanh toán": {
+    en: "🤝 Promise to Pay",
+    fr: "🤝 Promesse de paiement",
+    zh: "🤝 付款承诺",
+    ja: "🤝 支払約束",
+    ko: "🤝 지급 약속"
+  },
+  "🏢 Gặp trực tiếp": {
+    en: "🏢 In-Person Meeting",
+    fr: "🏢 Visite sur place",
+    zh: "🏢 现场拜访",
+    ja: "🏢 直接面談",
+    ko: "🏢 방문 미팅"
+  },
+  "Khách hàng *": {
+    en: "Customer *",
+    fr: "Client *",
+    zh: "客户 *",
+    ja: "顧客 *",
+    ko: "고객사 *"
+  },
+  "-- Chọn khách hàng --": {
+    en: "-- Select customer --",
+    fr: "-- Sélectionner un client --",
+    zh: "-- 选择客户 --",
+    ja: "-- 顧客を選択 --",
+    ko: "-- 고객사 선택 --"
+  },
+  "Kết quả trao đổi *": {
+    en: "Discussion Outcome *",
+    fr: "Résultat de l'échange *",
+    zh: "沟通结果 *",
+    ja: "交渉・連絡結果 *",
+    ko: "논의 결과 *"
+  },
+  "VD: Khách hứa thanh toán 50% hóa đơn vào ngày 25...": {
+    en: "e.g., Customer promised to pay 50% of the invoice on the 25th...",
+    fr: "Ex. : Le client a promis de régler 50 % de la facture le 25...",
+    zh: "例如：客户承诺于25日支付50%的发票款项...",
+    ja: "例：25日に請求額の50％を支払う約束を得た...",
+    ko: "예: 25일에 청구 금액의 50%를 지급하기로 약속함..."
+  },
+  "Người phụ trách *": {
+    en: "Assigned Owner *",
+    fr: "Responsable *",
+    zh: "负责人 *",
+    ja: "担当者 *",
+    ko: "담당자 *"
+  },
+  "VD: Nguyễn Văn A": {
+    en: "e.g., Nguyen Van A",
+    fr: "Ex. : Jean Dupont",
+    zh: "例如：张三",
+    ja: "例：山田太郎",
+    ko: "예: 홍길동"
+  },
+  "Hủy": {
+    en: "Cancel",
+    fr: "Annuler",
+    zh: "取消",
+    ja: "キャンセル",
+    ko: "취소"
+  },
+  "Lưu hoạt động": {
+    en: "Save Activity",
+    fr: "Enregistrer l'activité",
+    zh: "保存活动",
+    ja: "活動を保存",
+    ko: "활동 저장"
+  },
+  "Đang lưu...": {
+    en: "Saving...",
+    fr: "Enregistrement...",
+    zh: "正在保存...",
+    ja: "保存中...",
+    ko: "저장 중..."
+  }
+};
+
+const TYPE_META_I18N = {
+  call: {
+    vi: "📞 Cuộc gọi",
+    en: "📞 Call",
+    fr: "📞 Appel",
+    zh: "📞 电话",
+    ja: "📞 架電",
+    ko: "📞 전화"
+  },
+  email: {
+    vi: "📧 Email",
+    en: "📧 Email",
+    fr: "📧 E-mail",
+    zh: "📧 邮件",
+    ja: "📧 メール",
+    ko: "📧 이메일"
+  },
+  promise: {
+    vi: "🤝 Cam kết",
+    en: "🤝 Promise",
+    fr: "🤝 Promesse",
+    zh: "🤝 承诺",
+    ja: "🤝 約束",
+    ko: "🤝 약속"
+  },
+  visit: {
+    vi: "🏢 Gặp mặt",
+    en: "🏢 Meeting",
+    fr: "🏢 Rencontre",
+    zh: "🏢 拜访",
+    ja: "🏢 面談",
+    ko: "🏢 미팅"
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
+}
+
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
+}
+
+function tAct(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = ACT_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
+
+function getTypeLabel(typeKey) {
+  const lang = getLang();
+  const map = TYPE_META_I18N[typeKey];
+  if (map) return map[lang] || map.vi;
+  return typeKey || (lang === "vi" ? "Khác" : "Other");
+}
+
+function applyActPageLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  document.title = tAct("AR‑Smart | Hoạt động thu hồi", "AR‑Smart | Hoạt động thu hồi");
+
+  const entries = Object.entries(ACT_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+
+    if (lang === "vi") {
+      if (node._actOrig !== undefined) node.nodeValue = node._actOrig;
+      continue;
+    }
+
+    const base = node._actOrig !== undefined ? node._actOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+
+    if (nextVal !== base) {
+      if (node._actOrig === undefined) node._actOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tAct(origPh, origPh));
+  });
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshActView() {
+  if (allActivities.length) {
+    updateKPIs(allActivities);
+    applyFilters();
+  }
+  applyActPageLanguage();
+}
 
 const API_URL =
   window.AR_API_URL ||
@@ -730,10 +1160,10 @@ let allCustomers = [];
 let currentTypeFilter = "all";
 
 const typeMeta = {
-  call: { label: "📞 Cuộc gọi", badgeClass: "call-badge" },
-  email: { label: "📧 Email", badgeClass: "email-badge" },
-  promise: { label: "🤝 Cam kết", badgeClass: "promise-badge" },
-  visit: { label: "🏢 Gặp mặt", badgeClass: "visit-badge" }
+  call: { badgeClass: "call-badge" },
+  email: { badgeClass: "email-badge" },
+  promise: { badgeClass: "promise-badge" },
+  visit: { badgeClass: "visit-badge" }
 };
 
 async function loadActivities(){
@@ -752,19 +1182,23 @@ async function loadActivities(){
     populateCustomerDropdown();
     updateKPIs(allActivities);
     applyFilters();
+    applyActPageLanguage();
   } catch (err) {
     console.error(err);
     document.getElementById("activityBody").innerHTML =
-      `<tr><td colspan="5" style="text-align:center;color:#ef4444;">Không thể tải danh sách hoạt động.</td></tr>`;
+      `<tr><td colspan="5" style="text-align:center;color:#ef4444;">${tAct("Không thể tải danh sách hoạt động.", "Không thể tải danh sách hoạt động.")}</td></tr>`;
+    applyActPageLanguage();
   }
 }
 
 function populateCustomerDropdown(){
   const sel = document.getElementById("actCustomer");
-  sel.innerHTML = `<option value="">-- Chọn khách hàng --</option>`;
+  const prevVal = sel.value;
+  sel.innerHTML = `<option value="">${tAct("-- Chọn khách hàng --", "-- Chọn khách hàng --")}</option>`;
   allCustomers.forEach(c => {
     sel.innerHTML += `<option value="${c.customerName}">${c.customerName}</option>`;
   });
+  if (prevVal) sel.value = prevVal;
 }
 
 function updateKPIs(list){
@@ -806,17 +1240,22 @@ function renderTable(list){
   tbody.innerHTML = "";
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#6b7280;">Không có hoạt động phù hợp.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#6b7280;">${tAct("Không có hoạt động phù hợp.", "Không có hoạt động phù hợp.")}</td></tr>`;
     return;
   }
 
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  const dateLocale = localeMap[lang] || "vi-VN";
+
   list.slice().reverse().forEach(a => {
-    const meta = typeMeta[a.type] || { label: a.type || "Khác", badgeClass: "visit-badge" };
+    const meta = typeMeta[a.type] || { badgeClass: "visit-badge" };
+    const labelText = getTypeLabel(a.type);
     tbody.innerHTML += `
       <tr>
-        <td>${a.date ? new Date(a.date).toLocaleDateString("vi-VN") : "-"}</td>
+        <td>${a.date ? new Date(a.date).toLocaleDateString(dateLocale) : "-"}</td>
         <td style="font-weight:700;color:#111827;">${a.customer || "-"}</td>
-        <td><span class="badge ${meta.badgeClass}">${meta.label}</span></td>
+        <td><span class="badge ${meta.badgeClass}">${labelText}</span></td>
         <td>${a.result || "-"}</td>
         <td>${a.owner || "-"}</td>
       </tr>`;
@@ -829,6 +1268,7 @@ function openActivityModal(){
     document.getElementById("actOwner").value = currentUser.name || currentUser.username || "";
   }
   document.getElementById("activityModal").classList.add("open");
+  applyActPageLanguage();
 }
 
 function closeActivityModal(){
@@ -839,7 +1279,7 @@ document.getElementById("addActivityForm").addEventListener("submit", async func
   e.preventDefault();
   const btn = document.getElementById("saveActBtn");
   btn.disabled = true;
-  btn.innerText = "Đang lưu...";
+  btn.innerText = tAct("Đang lưu...", "Đang lưu...");
 
   const payload = {
     date: document.getElementById("actDate").value,
@@ -868,26 +1308,45 @@ document.getElementById("addActivityForm").addEventListener("submit", async func
     alert("Lỗi kết nối: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = "Lưu hoạt động";
+    btn.innerText = tAct("Lưu hoạt động", "Lưu hoạt động");
   }
 });
-
-loadActivities();
 
 document.addEventListener("DOMContentLoaded", function () {
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
 
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    menu.classList.toggle("show");
-  });
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.classList.toggle("show");
+    });
 
-  document.addEventListener("click", function (e) {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-      menu.classList.remove("show");
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshActView, 0);
     }
   });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshActView();
+    }
+  });
+
+  applyActPageLanguage();
+  loadActivities();
 });
 
 </script>
