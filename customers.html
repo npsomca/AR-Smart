@@ -40,18 +40,21 @@ body{
     text-decoration:none;
     font-size:26px;
     font-weight:700;
+    flex-shrink:0;
 }
 
 .nav-links{
     display:flex;
     align-items:center;
-    gap:28px;
+    gap:24px;
+    flex-wrap:wrap;
 }
 
 .nav-links a{
     color:white;
     text-decoration:none;
     font-weight:600;
+    font-size:15px;
 }
 
 .nav-links a:hover{
@@ -73,6 +76,7 @@ body{
     font: inherit;
     color: #ffffff;
     font-weight: 600;
+    font-size:15px;
     cursor: pointer;
     padding: 8px 0;
     -webkit-tap-highlight-color: transparent;
@@ -227,6 +231,7 @@ body{
     align-items:center;
     justify-content:center;
     font-size:22px;
+    flex-shrink:0;
 }
 
 .total{ border-left:6px solid #2563eb; }
@@ -646,7 +651,7 @@ AR‑Smart
       <h1>👥 Danh sách khách hàng</h1>
       <p>Theo dõi hạn mức tín dụng, dư nợ và rủi ro tín dụng của từng khách hàng</p>
     </div>
-    <button type="button" class="add-btn" onclick="openAddModal()">+ Thêm khách hàng</button>
+    <button type="button" class="add-btn" onclick="openAddModal()">+ <span id="addCustBtnLabel">Thêm khách hàng</span></button>
   </div>
 </div>
 
@@ -779,6 +784,327 @@ Powered by Google Sheets + Apps Script + Vercel
 <script src="auth.js"></script>
 <script>
 
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const CUSTOMER_DICT = {
+  "AR‑Smart | Danh sách khách hàng": {
+    en: "AR-Smart | Customer Directory",
+    fr: "AR-Smart | Liste des clients",
+    zh: "AR-Smart | 客户列表",
+    ja: "AR-Smart | 顧客一覧",
+    ko: "AR-Smart | 고객 목록"
+  },
+  "Danh sách khách hàng": {
+    en: "Customer Directory",
+    fr: "Liste des clients",
+    zh: "客户列表",
+    ja: "顧客一覧",
+    ko: "고객 목록"
+  },
+  "Theo dõi hạn mức tín dụng, dư nợ và rủi ro tín dụng của từng khách hàng": {
+    en: "Monitor credit limits, balances, and credit risk for each customer",
+    fr: "Suivez les limites de crédit, soldes et risques crédit de chaque client",
+    zh: "监控每位客户的信用额度、余额与信用风险",
+    ja: "顧客ごとの与信枠、残高、与信リスクを監視",
+    ko: "고객별 신용 한도, 잔액 및 신용 리스크 모니터링"
+  },
+  "Thêm khách hàng": {
+    en: "Add Customer",
+    fr: "Ajouter un client",
+    zh: "添加客户",
+    ja: "顧客を追加",
+    ko: "고객 추가"
+  },
+  "Tổng khách hàng": {
+    en: "Total Customers",
+    fr: "Total clients",
+    zh: "客户总数",
+    ja: "総顧客数",
+    ko: "총 고객 수"
+  },
+  "Đang hoạt động": {
+    en: "Active",
+    fr: "Actif",
+    zh: "正常运营",
+    ja: "稼働中",
+    ko: "활성 상태"
+  },
+  "đại lý / khách hàng": {
+    en: "dealers / customers",
+    fr: "revendeurs / clients",
+    zh: "经销商 / 客户",
+    ja: "代理店 / 顧客",
+    ko: "대리점 / 고객사"
+  },
+  "Tổng hạn mức": {
+    en: "Total Credit Limit",
+    fr: "Limite de crédit totale",
+    zh: "总额度",
+    ja: "総与信枠",
+    ko: "총 신용 한도"
+  },
+  "Hạn mức tín dụng cấp": {
+    en: "Granted credit limit",
+    fr: "Limite de crédit accordée",
+    zh: "已授信用额度",
+    ja: "付与済み与信枠",
+    ko: "부여된 신용 한도"
+  },
+  "Tổng dư nợ": {
+    en: "Total Balance",
+    fr: "Encours total",
+    zh: "总欠款",
+    ja: "総残高",
+    ko: "총 미수 잔액"
+  },
+  "Tỷ lệ dùng hạn mức:": {
+    en: "Credit Utilization:",
+    fr: "Taux d'utilisation :",
+    zh: "额度使用率：",
+    ja: "与信枠利用率：",
+    ko: "한도 사용률:"
+  },
+  "Cảnh báo hạn mức": {
+    en: "Credit Alerts",
+    fr: "Alertes crédit",
+    zh: "额度预警",
+    ja: "与信アラート",
+    ko: "한도 경고"
+  },
+  "Dùng ≥ 80% hạn mức hoặc Tạm dừng": {
+    en: "≥ 80% limit used or On Hold",
+    fr: "≥ 80% limite utilisée ou suspendu",
+    zh: "额度使用 ≥ 80% 或已暂停",
+    ja: "与信枠80%以上利用または一時停止",
+    ko: "한도 80% 이상 사용 또는 보류"
+  },
+  "🔍 Tìm theo tên khách hàng, mã KH hoặc mã số thuế...": {
+    en: "🔍 Search by customer name, code, or tax ID...",
+    fr: "🔍 Rechercher par nom client, code ou N° fiscal...",
+    zh: "🔍 按客户名称、编号或税号搜索...",
+    ja: "🔍 顧客名・顧客コード・税番号で検索...",
+    ko: "🔍 고객명, 고객 코드 또는 사업자번호로 검색..."
+  },
+  "Tất cả": {
+    en: "All",
+    fr: "Tous",
+    zh: "全部",
+    ja: "すべて",
+    ko: "전체"
+  },
+  "Bình thường": {
+    en: "Normal",
+    fr: "Normal",
+    zh: "正常",
+    ja: "正常",
+    ko: "정상"
+  },
+  "Cảnh báo ≥80%": {
+    en: "Alert ≥80%",
+    fr: "Alerte ≥80%",
+    zh: "预警 ≥80%",
+    ja: "警告 ≥80%",
+    ko: "경고 ≥80%"
+  },
+  "Cảnh báo hạn mức": {
+    en: "Credit Warning",
+    fr: "Alerte crédit",
+    zh: "额度预警",
+    ja: "与信警告",
+    ko: "한도 경고"
+  },
+  "Tạm dừng": {
+    en: "On Hold",
+    fr: "Suspendu",
+    zh: "暂停",
+    ja: "一時停止",
+    ko: "보류"
+  },
+  "Khách hàng": {
+    en: "Customer",
+    fr: "Client",
+    zh: "客户名称",
+    ja: "顧客名",
+    ko: "고객사"
+  },
+  "Mã số thuế": {
+    en: "Tax ID",
+    fr: "N° Fiscal",
+    zh: "税号",
+    ja: "税番号",
+    ko: "사업자번호"
+  },
+  "Ngành hàng": {
+    en: "Industry",
+    fr: "Secteur",
+    zh: "所属行业",
+    ja: "業種",
+    ko: "업종"
+  },
+  "Hạn mức tín dụng": {
+    en: "Credit Limit",
+    fr: "Limite de crédit",
+    zh: "信用额度",
+    ja: "与信枠",
+    ko: "신용 한도"
+  },
+  "Dư nợ hiện tại": {
+    en: "Current Balance",
+    fr: "Solde actuel",
+    zh: "当前余额",
+    ja: "現在残高",
+    ko: "현재 잔액"
+  },
+  "Mức sử dụng": {
+    en: "Utilization",
+    fr: "Utilisation",
+    zh: "使用率",
+    ja: "利用率",
+    ko: "사용률"
+  },
+  "Trạng thái": {
+    en: "Status",
+    fr: "Statut",
+    zh: "状态",
+    ja: "ステータス",
+    ko: "상태"
+  },
+  "Thao tác": {
+    en: "Action",
+    fr: "Action",
+    zh: "操作",
+    ja: "操作",
+    ko: "작업"
+  },
+  "Chi tiết →": {
+    en: "Details →",
+    fr: "Détails →",
+    zh: "详情 →",
+    ja: "詳細 →",
+    ko: "상세 →"
+  },
+  "Đang tải dữ liệu...": {
+    en: "Loading data...",
+    fr: "Chargement des données...",
+    zh: "正在加载数据...",
+    ja: "データを読み込んでいます...",
+    ko: "데이터를 불러오는 중..."
+  },
+  "Không tìm thấy khách hàng phù hợp.": {
+    en: "No matching customers found.",
+    fr: "Aucun client correspondant.",
+    zh: "未找到匹配的客户。",
+    ja: "該当する顧客が見つかりません。",
+    ko: "일치하는 고객이 없습니다."
+  },
+  "Không thể tải danh sách khách hàng.": {
+    en: "Unable to load customer list.",
+    fr: "Impossible de charger la liste des clients.",
+    zh: "无法加载客户列表。",
+    ja: "顧客一覧を読み込めませんでした。",
+    ko: "고객 목록을 불러올 수 없습니다."
+  },
+  "➕ Thêm khách hàng mới": {
+    en: "➕ Add New Customer",
+    fr: "➕ Ajouter un nouveau client",
+    zh: "➕ 添加新客户",
+    ja: "➕ 新規顧客を追加",
+    ko: "➕ 신규 고객 추가"
+  },
+  "Mã khách hàng *": {
+    en: "Customer Code *",
+    fr: "Code client *",
+    zh: "客户编号 *",
+    ja: "顧客コード *",
+    ko: "고객 코드 *"
+  },
+  "Mã số thuế *": {
+    en: "Tax ID *",
+    fr: "N° fiscal *",
+    zh: "税号 *",
+    ja: "税番号 *",
+    ko: "사업자번호 *"
+  },
+  "Tên khách hàng *": {
+    en: "Customer Name *",
+    fr: "Nom du client *",
+    zh: "客户名称 *",
+    ja: "顧客名 *",
+    ko: "고객명 *"
+  },
+  "Ngành hàng": {
+    en: "Industry",
+    fr: "Secteur d'activité",
+    zh: "所属行业",
+    ja: "業種",
+    ko: "업종"
+  },
+  "Hạn mức tín dụng (VNĐ) *": {
+    en: "Credit Limit (VND) *",
+    fr: "Limite de crédit (VND) *",
+    zh: "信用额度 (VND) *",
+    ja: "与信枠 (VND) *",
+    ko: "신용 한도 (VND) *"
+  },
+  "Hủy": {
+    en: "Cancel",
+    fr: "Annuler",
+    zh: "取消",
+    ja: "キャンセル",
+    ko: "취소"
+  },
+  "Lưu khách hàng": {
+    en: "Save Customer",
+    fr: "Enregistrer le client",
+    zh: "保存客户",
+    ja: "顧客を保存",
+    ko: "고객 저장"
+  },
+  "Đang lưu...": {
+    en: "Saving...",
+    fr: "Enregistrement...",
+    zh: "正在保存...",
+    ja: "保存中...",
+    ko: "저장 중..."
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
+}
+
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
+}
+
+function tCust(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = CUSTOMER_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
+
 const API_URL =
   window.AR_API_URL ||
   "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
@@ -787,16 +1113,19 @@ let allCustomers = [];
 let currentStatusFilter = "all";
 
 function money(v){
-  return new Intl.NumberFormat("vi-VN").format(Number(v || 0));
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
 }
 
 function shortMoney(v){
   v = Number(v || 0);
+  const isVi = getLang() === "vi";
   if(v >= 1000000000){
-    return (v / 1000000000).toFixed(2) + " Tỷ";
+    return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
   }
   if(v >= 1000000){
-    return (v / 1000000).toFixed(0) + " Tr";
+    return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
   }
   return money(v);
 }
@@ -808,12 +1137,67 @@ function getCustomerHealth(c){
   const pct = lim > 0 ? (bal / lim) * 100 : 0;
 
   if (statusRaw.includes("hold") || statusRaw.includes("tạm dừng") || statusRaw.includes("ngừng")) {
-    return { key: "hold", label: "Tạm dừng", badgeClass: "hold-status", pct };
+    return { key: "hold", label: tCust("Tạm dừng", "Tạm dừng"), badgeClass: "hold-status", pct };
   }
   if (pct >= 80) {
-    return { key: "warning", label: "Cảnh báo hạn mức", badgeClass: "warning-status", pct };
+    return { key: "warning", label: tCust("Cảnh báo hạn mức", "Cảnh báo hạn mức"), badgeClass: "warning-status", pct };
   }
-  return { key: "normal", label: "Bình thường", badgeClass: "active-status", pct };
+  return { key: "normal", label: tCust("Bình thường", "Bình thường"), badgeClass: "active-status", pct };
+}
+
+function applyCustomerPageLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  document.title = tCust("AR‑Smart | Danh sách khách hàng", "AR‑Smart | Danh sách khách hàng");
+
+  const entries = Object.entries(CUSTOMER_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
+
+    if (lang === "vi") {
+      if (node._custOrig !== undefined) node.nodeValue = node._custOrig;
+      continue;
+    }
+
+    const base = node._custOrig !== undefined ? node._custOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+    nextVal = nextVal.replace(/(\\d+(?:\\.\\d+)?)\\s*Tỷ\\b/g, "$1B").replace(/(\\d+(?:\\.\\d+)?)\\s*Tr\\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._custOrig === undefined) node._custOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tCust(origPh, origPh));
+  });
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshCustomersView() {
+  if (allCustomers.length) {
+    updateKPIs(allCustomers);
+    applyFilters();
+  }
+  applyCustomerPageLanguage();
 }
 
 async function loadCustomers(){
@@ -822,12 +1206,12 @@ async function loadCustomers(){
     const raw = await res.json();
     allCustomers = Array.isArray(raw) ? raw : [];
 
-    updateKPIs(allCustomers);
-    applyFilters();
+    refreshCustomersView();
   } catch (err) {
     console.error(err);
     document.getElementById("customerBody").innerHTML =
-      `<tr><td colspan="8" style="text-align:center;color:#ef4444;">Không thể tải danh sách khách hàng.</td></tr>`;
+      `<tr><td colspan="8" style="text-align:center;color:#ef4444;">${tCust("Không thể tải danh sách khách hàng.", "Không thể tải danh sách khách hàng.")}</td></tr>`;
+    applyCustomerPageLanguage();
   }
 }
 
@@ -844,10 +1228,10 @@ function updateKPIs(customers){
   const overallUtil = totalLimit > 0 ? Math.round((totalBalance / totalLimit) * 100) : 0;
 
   document.getElementById("totalCustomers").innerText = totalCust;
-  document.getElementById("activeCustSub").innerText = `${totalCust} đại lý / khách hàng`;
+  document.getElementById("activeCustSub").innerText = `${totalCust} ${tCust("đại lý / khách hàng", "đại lý / khách hàng")}`;
   document.getElementById("totalLimit").innerText = shortMoney(totalLimit);
   document.getElementById("totalBalance").innerText = shortMoney(totalBalance);
-  document.getElementById("utilOverallSub").innerText = `Tỷ lệ dùng hạn mức: ${overallUtil}%`;
+  document.getElementById("utilOverallSub").innerText = `${tCust("Tỷ lệ dùng hạn mức:", "Tỷ lệ dùng hạn mức:")} ${overallUtil}%`;
   document.getElementById("riskCustomers").innerText = riskCount;
 }
 
@@ -856,6 +1240,7 @@ function setStatusFilter(filterKey, btnEl){
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active-filter"));
   btnEl.classList.add("active-filter");
   applyFilters();
+  applyCustomerPageLanguage();
 }
 
 function applyFilters(){
@@ -881,7 +1266,7 @@ function renderTable(list){
   tbody.innerHTML = "";
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#6b7280;">Không tìm thấy khách hàng phù hợp.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#6b7280;">${tCust("Không tìm thấy khách hàng phù hợp.", "Không tìm thấy khách hàng phù hợp.")}</td></tr>`;
     return;
   }
 
@@ -918,7 +1303,7 @@ function renderTable(list){
         </td>
         <td><span class="badge ${health.badgeClass}">${health.label}</span></td>
         <td>
-          <a href="customer-detail.html?id=${c.customerId}" class="action-link">Chi tiết →</a>
+          <a href="customer-detail.html?id=${c.customerId}" class="action-link">${tCust("Chi tiết →", "Chi tiết →")}</a>
         </td>
       </tr>`;
   });
@@ -926,6 +1311,7 @@ function renderTable(list){
 
 function openAddModal(){
   document.getElementById("addCustomerModal").classList.add("open");
+  applyCustomerPageLanguage();
 }
 
 function closeAddModal(){
@@ -936,7 +1322,7 @@ document.getElementById("addCustomerForm").addEventListener("submit", async func
   e.preventDefault();
   const btn = document.getElementById("saveCustBtn");
   btn.disabled = true;
-  btn.innerText = "Đang lưu...";
+  btn.innerText = tCust("Đang lưu...", "Đang lưu...");
 
   const payload = {
     customerCode: document.getElementById("newCustCode").value.trim(),
@@ -967,29 +1353,49 @@ document.getElementById("addCustomerForm").addEventListener("submit", async func
     alert("Lỗi kết nối tới máy chủ: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = "Lưu khách hàng";
+    btn.innerText = tCust("Lưu khách hàng", "Lưu khách hàng");
   }
 });
-
-loadCustomers();
 
 document.addEventListener("DOMContentLoaded", function () {
   const btn = document.getElementById("otherMenuBtn");
   const menu = document.getElementById("otherMenu");
 
-  btn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    menu.classList.toggle("show");
-  });
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.classList.toggle("show");
+    });
 
-  document.addEventListener("click", function (e) {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) {
-      menu.classList.remove("show");
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshCustomersView, 0);
     }
   });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshCustomersView();
+    }
+  });
+
+  applyCustomerPageLanguage();
+  loadCustomers();
 });
 
 </script>
 
 </body>
 </html>
+
