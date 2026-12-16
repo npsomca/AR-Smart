@@ -203,7 +203,7 @@ td{padding:14px;border-top:1px solid #f3f4f6;font-size:14px;}
         </select>
       </div>
       <div><label>Kết quả trao đổi *</label><textarea id="actResult" rows="3" required></textarea></div>
-      <div><label>Nhân viên thực hiện *</label><input type="text" id="actOwner" value="Nguyễn Văn A" required></div>
+      <div><label>Nhân viên thực hiện *</label><input type="text" id="actOwner" required></div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closeActModal()">Hủy</button>
         <button type="submit" class="btn-small" id="saveActBtn">Lưu vào Google Sheets</button>
@@ -220,7 +220,9 @@ const otherMenu = document.getElementById("otherMenu");
 otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
 document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
 
-const API_URL = "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+const API_URL =
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
 const params = new URLSearchParams(window.location.search);
 const invoiceId = params.get("id");
 
@@ -265,7 +267,7 @@ function refreshFinancialUI(inv){
     const due = new Date(inv.dueDate); due.setHours(0,0,0,0);
     const today = new Date(); today.setHours(0,0,0,0);
     let overdueDays = 0;
-    const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
+    const diffDays = isNaN(due) ? 0 : Math.floor((today - due) / (1000 * 60 * 60 * 24));
 
     const badge = document.getElementById("statusBadge");
     if(outAmt <= 0 || inv.status === "Paid"){
@@ -305,14 +307,14 @@ async function loadInvoice(){
         const collections = await colRes.json();
         const activities = await actRes.json();
 
-        const invoice = invoices.find(x => String(x.invoiceId) === String(invoiceId));
+        const invoice = (Array.isArray(invoices) ? invoices : []).find(x => String(x.invoiceId) === String(invoiceId));
         if(!invoice){
             document.getElementById("invoiceNo").innerText = "Không tìm thấy hóa đơn";
             return;
         }
 
         currentInvoice = invoice;
-        const customer = customers.find(x => String(x.customerId) === String(invoice.customerId));
+        const customer = (Array.isArray(customers) ? customers : []).find(x => String(x.customerId) === String(invoice.customerId));
         currentCustomerName = customer ? customer.customerName : `KH #${invoice.customerId}`;
 
         document.title = "AR‑Smart | Hóa đơn " + invoice.invoiceNo;
@@ -320,13 +322,14 @@ async function loadInvoice(){
         document.getElementById("invoiceNo2").innerText = invoice.invoiceNo;
         document.getElementById("customerName").innerHTML = `<a href="customer-detail.html?id=${invoice.customerId}">${currentCustomerName}</a>`;
         document.getElementById("customerName2").innerHTML = `<a href="customer-detail.html?id=${invoice.customerId}" class="cust-link">${currentCustomerName}</a>`;
-        document.getElementById("invoiceDate").innerText = new Date(invoice.invoiceDate).toLocaleDateString("vi-VN");
-        document.getElementById("dueDate").innerText = new Date(invoice.dueDate).toLocaleDateString("vi-VN");
+        document.getElementById("invoiceDate").innerText = invoice.invoiceDate ? new Date(invoice.invoiceDate).toLocaleDateString("vi-VN") : "-";
+        document.getElementById("dueDate").innerText = invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString("vi-VN") : "-";
 
         refreshFinancialUI(invoice);
 
-        // Render phiếu thu của hóa đơn này
-        const invPayments = collections.filter(c => String(c.invoiceId) === String(invoice.invoiceId) || String(c.invoiceId) === String(invoice.invoiceNo));
+        const invPayments = (Array.isArray(collections) ? collections : []).filter(
+            c => String(c.invoiceId) === String(invoice.invoiceId) || String(c.invoiceId) === String(invoice.invoiceNo)
+        );
         const payBody = document.getElementById("paymentBody");
         if(!invPayments.length){
             payBody.innerHTML = `<tr><td colspan="4" style="color:#6b7280;">Chưa có phiếu thu nào cho hóa đơn này.</td></tr>`;
@@ -334,23 +337,24 @@ async function loadInvoice(){
             payBody.innerHTML = invPayments.map(p => `
                 <tr>
                     <td style="font-weight:700;color:#2563eb;">${p.receiptNo}</td>
-                    <td>${new Date(p.paymentDate).toLocaleDateString("vi-VN")}</td>
+                    <td>${p.paymentDate ? new Date(p.paymentDate).toLocaleDateString("vi-VN") : "-"}</td>
                     <td style="font-weight:700;color:#16a34a;">${money(p.amount)}</td>
                     <td>${p.paymentMethod}</td>
                 </tr>
             `).join("");
         }
 
-        // Render hoạt động thu hồi của khách hàng này
         const typeLabels = { call: "📞 Cuộc gọi", email: "📧 Email", promise: "🤝 Cam kết thanh toán", visit: "🏢 Gặp trực tiếp" };
-        const custActs = activities.filter(a => String(a.customer).toLowerCase() === currentCustomerName.toLowerCase());
+        const custActs = (Array.isArray(activities) ? activities : []).filter(
+            a => String(a.customer || "").toLowerCase() === currentCustomerName.toLowerCase()
+        );
         const actBody = document.getElementById("invActivityBody");
         if(!custActs.length){
             actBody.innerHTML = `<tr><td colspan="4" style="color:#6b7280;">Chưa có nhật ký nhắc nợ nào.</td></tr>`;
         } else {
             actBody.innerHTML = custActs.slice().reverse().map(a => `
                 <tr>
-                    <td>${new Date(a.date).toLocaleDateString("vi-VN")}</td>
+                    <td>${a.date ? new Date(a.date).toLocaleDateString("vi-VN") : "-"}</td>
                     <td>${typeLabels[a.type] || a.type}</td>
                     <td>${a.result}</td>
                     <td>${a.owner}</td>
@@ -394,7 +398,12 @@ document.getElementById("invPayForm").addEventListener("submit", async function(
     }
 });
 
-function openActModal(){ document.getElementById("actModal").classList.add("open"); }
+function openActModal(){
+    if (typeof currentUser !== "undefined" && currentUser) {
+        document.getElementById("actOwner").value = currentUser.name || currentUser.username || "";
+    }
+    document.getElementById("actModal").classList.add("open");
+}
 function closeActModal(){ document.getElementById("actModal").classList.remove("open"); }
 
 document.getElementById("invActForm").addEventListener("submit", async function(e){
