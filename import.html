@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+import_html = """<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
@@ -136,6 +136,354 @@ td{padding:11px 14px;border-top:1px solid #f3f4f6;font-size:13px;}
 <div class="footer">AR‑Smart v2.0 | Bulk Excel & CSV Importer</div>
 <script src="auth.js"></script>
 <script>
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const IMPORT_DICT = {
+  "AR‑Smart | Import Excel / CSV": {
+    en: "AR-Smart | Import Excel / CSV",
+    fr: "AR-Smart | Importer Excel / CSV",
+    zh: "AR-Smart | 导入 Excel / CSV",
+    ja: "AR-Smart | Excel / CSV インポート",
+    ko: "AR-Smart | Excel / CSV 가져오기"
+  },
+  "Import dữ liệu Excel / CSV": {
+    en: "Import Excel / CSV Data",
+    fr: "Importer des données Excel / CSV",
+    zh: "导入 Excel / CSV 数据",
+    ja: "Excel / CSV データのインポート",
+    ko: "Excel / CSV 데이터 가져오기"
+  },
+  "Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Google Sheets": {
+    en: "Bulk import Customer master data or AR Invoices into Google Sheets",
+    fr: "Import en masse des clients ou factures dans Google Sheets",
+    zh: "批量导入客户名录或应收发票至 Google 表格",
+    ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込",
+    ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기"
+  },
+  "1. Import Danh mục Khách hàng": {
+    en: "1. Import Customer Directory",
+    fr: "1. Importer la liste des clients",
+    zh: "1. 导入客户名录",
+    ja: "1. 顧客一覧のインポート",
+    ko: "1. 고객 목록 가져오기"
+  },
+  "Cột chuẩn:": {
+    en: "Standard columns:",
+    fr: "Colonnes standards :",
+    zh: "标准列：",
+    ja: "標準列：",
+    ko: "표준 열:"
+  },
+  "(Mã KH hoặc Tên KH)": {
+    en: "(Customer Code or Name)",
+    fr: "(Code ou nom client)",
+    zh: "（客户编码或客户名称）",
+    ja: "（顧客コードまたは顧客名）",
+    ko: "(고객 코드 또는 고객명)"
+  },
+  "Chọn hoặc kéo thả file Excel / CSV Khách hàng": {
+    en: "Select or drag and drop Customer Excel / CSV file",
+    fr: "Sélectionner ou glisser un fichier Excel / CSV clients",
+    zh: "选择或拖放客户 Excel / CSV 文件",
+    ja: "顧客 Excel / CSV ファイルを選択またはドラッグ＆ドロップ",
+    ko: "고객 Excel / CSV 파일 선택 또는 끌어다 놓기"
+  },
+  "Hỗ trợ .xlsx, .xls, .csv": {
+    en: "Supports .xlsx, .xls, .csv",
+    fr: "Prend en charge .xlsx, .xls, .csv",
+    zh: "支持 .xlsx、.xls、.csv",
+    ja: ".xlsx、.xls、.csv 対応",
+    ko: ".xlsx, .xls, .csv 지원"
+  },
+  "Tải file Excel mẫu chuẩn": {
+    en: "Download Excel Template",
+    fr: "Télécharger le modèle Excel",
+    zh: "下载标准 Excel 模板",
+    ja: "標準 Excel テンプレートをダウンロード",
+    ko: "표준 Excel 템플릿 다운로드"
+  },
+  "Đẩy dữ liệu lên hệ thống": {
+    en: "Upload to System",
+    fr: "Envoyer vers le système",
+    zh: "上传至系统",
+    ja: "システムへアップロード",
+    ko: "시스템에 업로드"
+  },
+  "2. Import Hóa đơn Công nợ": {
+    en: "2. Import AR Invoices",
+    fr: "2. Importer les factures clients",
+    zh: "2. 导入应收账款发票",
+    ja: "2. 売掛請求書のインポート",
+    ko: "2. 미수 청구서 가져오기"
+  },
+  "Chọn hoặc kéo thả file Excel / CSV Hóa đơn": {
+    en: "Select or drag and drop Invoice Excel / CSV file",
+    fr: "Sélectionner ou glisser un fichier Excel / CSV factures",
+    zh: "选择或拖放发票 Excel / CSV 文件",
+    ja: "請求書 Excel / CSV ファイルを選択またはドラッグ＆ドロップ",
+    ko: "청구서 Excel / CSV 파일 선택 또는 끌어다 놓기"
+  },
+  "Tự động cộng dư nợ cho khách hàng tương ứng": {
+    en: "Automatically adds balance to the matching customer",
+    fr: "Ajoute automatiquement le solde au client correspondant",
+    zh: "自动累加至对应客户的欠款余额",
+    ja: "該当顧客の残高へ自動加算されます",
+    ko: "해당 고객의 잔액에 자동으로 합산됩니다"
+  },
+  "Xem trước dữ liệu": {
+    en: "Data Preview",
+    fr: "Aperçu des données",
+    zh: "数据预览",
+    ja: "データプレビュー",
+    ko: "데이터 미리보기"
+  },
+  "dòng": {
+    en: "rows",
+    fr: "lignes",
+    zh: "行",
+    ja: "行",
+    ko: "행"
+  },
+  "dòng hợp lệ": {
+    en: "valid rows",
+    fr: "lignes valides",
+    zh: "条有效数据",
+    ja: "件の有効データ",
+    ko: "개 유효 행"
+  },
+  "Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets": {
+    en: "Review data carefully before uploading to Google Sheets",
+    fr: "Vérifiez les données avant l'envoi vers Google Sheets",
+    zh: "上传至 Google 表格前请仔细核对数据",
+    ja: "Google スプレッドシートへ送信する前に内容をご確認ください",
+    ko: "Google 스프레드시트로 업로드하기 전에 데이터를 확인하세요"
+  },
+  "Chưa có file nào được chọn để xem trước.": {
+    en: "No file selected for preview yet.",
+    fr: "Aucun fichier sélectionné pour l'aperçu.",
+    zh: "尚未选择任何文件进行预览。",
+    ja: "プレビューするファイルが選択されていません。",
+    ko: "미리볼 파일이 아직 선택되지 않았습니다."
+  },
+  "Không tìm thấy dòng dữ liệu hợp lệ trong file.": {
+    en: "No valid data rows found in the file.",
+    fr: "Aucune ligne valide trouvée dans le fichier.",
+    zh: "文件中未找到有效的数据行。",
+    ja: "ファイル内に有効なデータ行が見つかりません。",
+    ko: "파일에서 유효한 데이터 행을 찾을 수 없습니다."
+  },
+  "Mã KH": {
+    en: "Cust. Code",
+    fr: "Code client",
+    zh: "客户编码",
+    ja: "顧客コード",
+    ko: "고객 코드"
+  },
+  "Tên khách hàng": {
+    en: "Customer Name",
+    fr: "Nom du client",
+    zh: "客户名称",
+    ja: "顧客名",
+    ko: "고객명"
+  },
+  "MST": {
+    en: "Tax ID",
+    fr: "N° fiscal",
+    zh: "税号",
+    ja: "税務番号",
+    ko: "사업자번호"
+  },
+  "Ngành hàng": {
+    en: "Industry",
+    fr: "Secteur",
+    zh: "行业",
+    ja: "業種",
+    ko: "업종"
+  },
+  "Hạn mức": {
+    en: "Credit Limit",
+    fr: "Limite crédit",
+    zh: "信用额度",
+    ja: "与信限度額",
+    ko: "신용 한도"
+  },
+  "Số HĐ": {
+    en: "Invoice No.",
+    fr: "N° facture",
+    zh: "发票号",
+    ja: "請求番号",
+    ko: "청구 번호"
+  },
+  "Khách hàng (Key)": {
+    en: "Customer (Key)",
+    fr: "Client (Clé)",
+    zh: "客户（索引）",
+    ja: "顧客（キー）",
+    ko: "고객 (키)"
+  },
+  "Ngày HĐ": {
+    en: "Invoice Date",
+    fr: "Date facture",
+    zh: "开票日期",
+    ja: "請求日",
+    ko: "청구일"
+  },
+  "Hạn TT": {
+    en: "Due Date",
+    fr: "Échéance",
+    zh: "到期日",
+    ja: "支払期日",
+    ko: "만기일"
+  },
+  "Giá trị HĐ": {
+    en: "Invoice Amt",
+    fr: "Montant facture",
+    zh: "发票金额",
+    ja: "請求金額",
+    ko: "청구 금액"
+  },
+  "Còn nợ": {
+    en: "Balance Due",
+    fr: "Solde dû",
+    zh: "剩余欠款",
+    ja: "未収残高",
+    ko: "미수 잔액"
+  },
+  "Đang đẩy lên Sheets...": {
+    en: "Uploading to Sheets...",
+    fr: "Envoi vers Sheets...",
+    zh: "正在上传至表格...",
+    ja: "スプレッドシートへ送信中...",
+    ko: "스프레드시트에 업로드 중..."
+  },
+  "Đã import thành công": {
+    en: "Successfully imported",
+    fr: "Importation réussie de",
+    zh: "已成功导入",
+    ja: "インポート完了：",
+    ko: "가져오기 완료:"
+  },
+  "bỏ qua": {
+    en: "skipped",
+    fr: "ignorées",
+    zh: "跳过",
+    ja: "スキップ",
+    ko: "건너뜀"
+  },
+  "dòng trùng/không khớp": {
+    en: "duplicate/unmatched rows",
+    fr: "lignes en double/non concordantes",
+    zh: "条重复/未匹配行",
+    ja: "件の重複・不一致行",
+    ko: "개 중복/미일치 행"
+  },
+  "Lỗi:": {
+    en: "Error:",
+    fr: "Erreur :",
+    zh: "错误：",
+    ja: "エラー：",
+    ko: "오류:"
+  },
+  "Không thể import": {
+    en: "Unable to import",
+    fr: "Impossible d'importer",
+    zh: "无法导入",
+    ja: "インポートできません",
+    ko: "가져올 수 없음"
+  },
+  "Lỗi kết nối:": {
+    en: "Connection error:",
+    fr: "Erreur de connexion :",
+    zh: "连接错误：",
+    ja: "接続エラー：",
+    ko: "연결 오류:"
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
+}
+
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
+}
+
+function tImp(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = IMPORT_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
+
+function applyImportLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  document.title = tImp("AR‑Smart | Import Excel / CSV", "AR‑Smart | Import Excel / CSV");
+
+  const entries = Object.entries(IMPORT_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+
+    if (lang === "vi") {
+      if (node._impOrig !== undefined) node.nodeValue = node._impOrig;
+      continue;
+    }
+
+    const base = node._impOrig !== undefined ? node._impOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+
+    if (nextVal !== base) {
+      if (node._impOrig === undefined) node._impOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshImportView() {
+  if (activePreviewType) {
+    const rows = activePreviewType === "customers" ? parsedCustomers : parsedInvoices;
+    renderPreview(activePreviewType, rows);
+  }
+  applyImportLanguage();
+}
+
 const otherMenuBtn = document.getElementById("otherMenuBtn");
 const otherMenu = document.getElementById("otherMenu");
 otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
@@ -147,8 +495,13 @@ const API_URL =
 
 let parsedCustomers = [];
 let parsedInvoices = [];
+let activePreviewType = null;
 
-function money(v){ return new Intl.NumberFormat("vi-VN").format(Number(v || 0)); }
+function money(v){
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
+}
 
 function downloadTemplate(type){
     const wb = XLSX.utils.book_new();
@@ -193,6 +546,24 @@ function normalizeDateStr(val){
     return String(val).trim();
 }
 
+function setupDropZone(zoneId, inputId){
+    const zone = document.getElementById(zoneId);
+    const input = document.getElementById(inputId);
+    if(!zone || !input) return;
+    zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("dragover"); });
+    zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+    zone.addEventListener("drop", e => {
+        e.preventDefault();
+        zone.classList.remove("dragover");
+        if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){
+            input.files = e.dataTransfer.files;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+    });
+}
+setupDropZone("custDropZone", "custFileInput");
+setupDropZone("invDropZone", "invFileInput");
+
 document.getElementById("custFileInput").addEventListener("change", function(e){
     const file = e.target.files[0];
     if(!file) return;
@@ -209,7 +580,9 @@ document.getElementById("custFileInput").addEventListener("change", function(e){
         })).filter(x => x.customerCode && x.customerName);
 
         document.getElementById("uploadCustBtn").disabled = parsedCustomers.length === 0;
+        activePreviewType = "customers";
         renderPreview("customers", parsedCustomers);
+        applyImportLanguage();
     });
 });
 
@@ -234,23 +607,26 @@ document.getElementById("invFileInput").addEventListener("change", function(e){
         }).filter(x => x.invoiceNo && x.customerKey);
 
         document.getElementById("uploadInvBtn").disabled = parsedInvoices.length === 0;
+        activePreviewType = "invoices";
         renderPreview("invoices", parsedInvoices);
+        applyImportLanguage();
     });
 });
 
 function renderPreview(type, rows){
-    document.getElementById("previewTitle").innerText = `👁️ Xem trước dữ liệu (${rows.length} dòng hợp lệ)`;
+    const countLabel = rows.length > 0 ? `${rows.length} ${tImp("dòng hợp lệ", "dòng hợp lệ")}` : `0 ${tImp("dòng", "dòng")}`;
+    document.getElementById("previewTitle").innerText = `👁️ ${tImp("Xem trước dữ liệu", "Xem trước dữ liệu")} (${countLabel})`;
     const thead = document.getElementById("previewHead");
     const tbody = document.getElementById("previewBody");
 
     if(!rows.length){
         thead.innerHTML = "";
-        tbody.innerHTML = `<tr><td style="text-align:center;color:#ef4444;padding:20px;">Không tìm thấy dòng dữ liệu hợp lệ trong file.</td></tr>`;
+        tbody.innerHTML = `<tr><td style="text-align:center;color:#ef4444;padding:20px;">${tImp("Không tìm thấy dòng dữ liệu hợp lệ trong file.", "Không tìm thấy dòng dữ liệu hợp lệ trong file.")}</td></tr>`;
         return;
     }
 
     if(type === "customers"){
-        thead.innerHTML = `<tr><th>Mã KH</th><th>Tên khách hàng</th><th>MST</th><th>Ngành hàng</th><th>Hạn mức</th></tr>`;
+        thead.innerHTML = `<tr><th>${tImp("Mã KH", "Mã KH")}</th><th>${tImp("Tên khách hàng", "Tên khách hàng")}</th><th>${tImp("MST", "MST")}</th><th>${tImp("Ngành hàng", "Ngành hàng")}</th><th>${tImp("Hạn mức", "Hạn mức")}</th></tr>`;
         tbody.innerHTML = rows.slice(0, 50).map(r => `
             <tr>
                 <td style="font-weight:700;color:#2563eb;">${r.customerCode}</td>
@@ -261,7 +637,7 @@ function renderPreview(type, rows){
             </tr>
         `).join("");
     } else {
-        thead.innerHTML = `<tr><th>Số HĐ</th><th>Khách hàng (Key)</th><th>Ngày HĐ</th><th>Hạn TT</th><th>Giá trị HĐ</th><th>Còn nợ</th></tr>`;
+        thead.innerHTML = `<tr><th>${tImp("Số HĐ", "Số HĐ")}</th><th>${tImp("Khách hàng (Key)", "Khách hàng (Key)")}</th><th>${tImp("Ngày HĐ", "Ngày HĐ")}</th><th>${tImp("Hạn TT", "Hạn TT")}</th><th>${tImp("Giá trị HĐ", "Giá trị HĐ")}</th><th>${tImp("Còn nợ", "Còn nợ")}</th></tr>`;
         tbody.innerHTML = rows.slice(0, 50).map(r => `
             <tr>
                 <td style="font-weight:700;color:#2563eb;">${r.invoiceNo}</td>
@@ -282,7 +658,7 @@ async function uploadBatch(type){
     const msgEl = document.getElementById(isCust ? "custStatusMsg" : "invStatusMsg");
 
     btn.disabled = true;
-    btn.innerText = "Đang đẩy lên Sheets...";
+    btn.innerText = tImp("Đang đẩy lên Sheets...", "Đang đẩy lên Sheets...");
     msgEl.className = "status-msg";
     msgEl.style.display = "none";
 
@@ -299,21 +675,46 @@ async function uploadBatch(type){
 
         if(result.success){
             msgEl.className = "status-msg msg-ok";
-            msgEl.innerText = `✅ Đã import thành công ${result.inserted} dòng (bỏ qua ${result.skipped} dòng trùng/không khớp).`;
+            msgEl.innerText = `✅ ${tImp("Đã import thành công", "Đã import thành công")} ${result.inserted} ${tImp("dòng", "dòng")} (${tImp("bỏ qua", "bỏ qua")} ${result.skipped} ${tImp("dòng trùng/không khớp", "dòng trùng/không khớp")}).`;
             if(isCust) parsedCustomers = []; else parsedInvoices = [];
         } else {
             msgEl.className = "status-msg msg-err";
-            msgEl.innerText = "❌ Lỗi: " + (result.error || "Không thể import");
+            msgEl.innerText = `❌ ${tImp("Lỗi:", "Lỗi:")} ` + (result.error || tImp("Không thể import", "Không thể import"));
             btn.disabled = false;
         }
     } catch (err) {
         msgEl.className = "status-msg msg-err";
-        msgEl.innerText = "❌ Lỗi kết nối: " + err.message;
+        msgEl.innerText = `❌ ${tImp("Lỗi kết nối:", "Lỗi kết nối:")} ` + err.message;
         btn.disabled = false;
     } finally {
-        btn.innerText = "🚀 Đẩy dữ liệu lên hệ thống";
+        btn.innerText = `🚀 ${tImp("Đẩy dữ liệu lên hệ thống", "Đẩy dữ liệu lên hệ thống")}`;
     }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshImportView, 0);
+    }
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshImportView();
+    }
+  });
+
+  applyImportLanguage();
+});
 </script>
 </body>
-</html>
+</html>"""
+
+with open("import.html", "w", encoding="utf-8") as f:
+    f.write(import_html)
+
+print("Saved import.html successfully, length:", len(import_html))
