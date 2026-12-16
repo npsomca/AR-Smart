@@ -173,7 +173,20 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
     langSel.value = arCurrentLang;
     langSel.addEventListener("change", (e) => applySystemLanguage(e.target.value));
-    navLinks.appendChild(langSel);
+        langSel.value = arCurrentLang;
+    langSel.addEventListener("change", (e) => applySystemLanguage(e.target.value));
+
+    // Nếu trang đã có sẵn khung User (ví dụ invoices.html), chèn ô ngôn ngữ vào TRƯỚC khung User
+    const existingUserContainer =
+      document.getElementById("arUserBox") ||
+      (document.getElementById("navUserName") && document.getElementById("navUserName").closest("div"));
+
+    if (existingUserContainer && existingUserContainer.parentElement === navLinks) {
+      navLinks.insertBefore(langSel, existingUserContainer);
+    } else {
+      navLinks.appendChild(langSel);
+    }
+
   }
 
   const existingNameEl = document.getElementById("navUserName");
