@@ -1027,20 +1027,6 @@ const CUST_DETAIL_DICT = {
     ja: "期日内",
     ko: "정상"
   },
-  "Collection History gần đây": {
-    en: "Recent Collections",
-    fr: "Encaissements récents",
-    zh: "近期回款记录",
-    ja: "最近の回収履歴",
-    ko: "최근 수금 이력"
-  },
-  "Collection Activities nợ": {
-    en: "Collection Activities",
-    fr: "Actions de recouvrement",
-    zh: "催收活动",
-    ja: "債権回収活動",
-    ko: "채권 회수 활동"
-  },
   "Lịch sử thu tiền gần đây": {
     en: "Recent Collections",
     fr: "Encaissements récents",
@@ -1315,34 +1301,6 @@ function applyCustDetailLanguage() {
 
   if (typeof applySystemLanguage === "function") {
     applySystemLanguage(lang);
-  }
-  if (lang !== "vi") {
-    const walker2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let n2;
-    while ((n2 = walker2.nextNode())) {
-      const pTag = n2.parentElement ? n2.parentElement.tagName : "";
-      if (pTag === "SCRIPT" || pTag === "STYLE" || !n2.nodeValue || !n2.nodeValue.trim()) continue;
-      let val = n2.nodeValue;
-      for (let i = 0; i < entries.length; i++) {
-        const [k, map] = entries[i];
-        if (map[lang] && val.includes(k)) {
-          val = val.split(k).join(map[lang]);
-        }
-      }
-      if (val !== n2.nodeValue) n2.nodeValue = val;
-    }
-  }
-}
-
-
-let _isApplyingCustLang = false;
-function safeApplyCustDetailLanguage() {
-  if (_isApplyingCustLang) return;
-  _isApplyingCustLang = true;
-  try {
-    applyCustDetailLanguage();
-  } finally {
-    setTimeout(() => { _isApplyingCustLang = false; }, 10);
   }
 }
 
@@ -1634,7 +1592,6 @@ document.addEventListener("DOMContentLoaded", function () {
         localStorage.setItem("arsmart_lang", normalized);
       }
       setTimeout(refreshCustDetailView, 0);
-      setTimeout(safeApplyCustDetailLanguage, 80);
     }
   });
 
@@ -1644,17 +1601,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  safeApplyCustDetailLanguage();
+  applyCustDetailLanguage();
   loadCustomerDetail();
-  let _moTimer = null;
-  const mo = new MutationObserver(() => {
-    if (_isApplyingCustLang) return;
-    if (getLang() !== "vi") {
-      clearTimeout(_moTimer);
-      _moTimer = setTimeout(safeApplyCustDetailLanguage, 20);
-    }
-  });
-  mo.observe(document.body, { childList: true, subtree: true, characterData: true });
 });
 
 </script>
