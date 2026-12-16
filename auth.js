@@ -14,6 +14,85 @@ window.AR_API_URL =
   currentUser && currentUser.apiUrl && String(currentUser.apiUrl).trim()
     ? String(currentUser.apiUrl).trim()
     : MASTER_API_URL;
+/* =========================================================
+   ĐỊNH DẠNG TIỀN TỆ CHUẨN ĐA QUỐC GIA (VND, USD, KRW, JPY, EUR, CNY)
+========================================================= */
+window.AR_CURRENCY =
+  currentUser && currentUser.currency && String(currentUser.currency).trim()
+    ? String(currentUser.currency).trim().toUpperCase()
+    : "VND";
+
+const CURRENCY_CONFIG = {
+  VND: { symbol: "₫", pos: "suffix", decimals: 0, zeroDecimalUnit: true, locale: "vi-VN" },
+  KRW: { symbol: "₩", pos: "prefix", decimals: 0, zeroDecimalUnit: true, locale: "ko-KR" },
+  JPY: { symbol: "¥", pos: "prefix", decimals: 0, zeroDecimalUnit: true, locale: "ja-JP" },
+  USD: { symbol: "$", pos: "prefix", decimals: 2, zeroDecimalUnit: false, locale: "en-US" },
+  EUR: { symbol: "€", pos: "prefix", decimals: 2, zeroDecimalUnit: false, locale: "de-DE" },
+  CNY: { symbol: "¥", pos: "prefix", decimals: 2, zeroDecimalUnit: false, locale: "zh-CN" }
+};
+
+/**
+ * 1. Định dạng số tiền ĐẦY ĐỦ (dùng trong bảng hóa đơn, phiếu thu, chi tiết khách hàng)
+ * Ví dụ:
+ * - VND: "3.580.000 ₫"
+ * - USD: "$3,580.50"
+ * - KRW: "₩3,580,000"
+ */
+window.formatARMoney = function (amount, customCurrency) {
+  const num = Number(amount || 0);
+  const code = (customCurrency || window.AR_CURRENCY || "VND").toUpperCase();
+  const cfg = CURRENCY_CONFIG[code] || CURRENCY_CONFIG.VND;
+
+  const formattedNum = new Intl.NumberFormat(cfg.locale, {
+    minimumFractionDigits: cfg.decimals,
+    maximumFractionDigits: cfg.decimals
+  }).format(num);
+
+  return cfg.pos === "prefix"
+    ? `${cfg.symbol}${formattedNum}`
+    : `${formattedNum} ${cfg.symbol}`;
+};
+
+/**
+ * 2. Định dạng số tiền RÚT GỌN (dùng cho các thẻ KPI lớn trên Dashboard / Invoices)
+ * - Nhóm mệnh giá lớn (VND, KRW, JPY): Rút gọn theo Triệu (Tr / M) và Tỷ (Tỷ / B)
+ * - Nhóm mệnh giá nhỏ (USD, EUR, CNY): Rút gọn theo Nghìn (K) và Triệu (M), KHÔNG nhảy sang Tỷ (B)
+ */
+window.formatARShortMoney = function (amount, customCurrency, customLang) {
+  const num = Number(amount || 0);
+  const abs = Math.abs(num);
+  const sign = num < 0 ? "-" : "";
+  const code = (customCurrency || window.AR_CURRENCY || "VND").toUpperCase();
+  const lang = (customLang || localStorage.getItem("arsmart_lang") || "vi").toLowerCase();
+  const cfg = CURRENCY_CONFIG[code] || CURRENCY_CONFIG.VND;
+
+  // Nhóm 1: Tiền tệ mệnh giá lớn (VND, KRW, JPY) -> chia ngưỡng 1 Triệu & 1 Tỷ
+  if (cfg.zeroDecimalUnit) {
+    if (code === "VND" && lang === "vi") {
+      if (abs >= 1e9) return `${sign}${(abs / 1e9).toFixed(2)} Tỷ`;
+      if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(0)} Tr`;
+      return `${sign}${new Intl.NumberFormat("vi-VN").format(abs)} ₫`;
+    }
+    // Hiển thị quốc tế cho VND (khi chọn EN/FR/...) hoặc KRW, JPY
+    const prefix = code === "VND" ? "" : cfg.symbol;
+    const suffix = code === "VND" ? " ₫" : "";
+    if (abs >= 1e9) return `${sign}${prefix}${(abs / 1e9).toFixed(2)}B${suffix}`;
+    if (abs >= 1e6) return `${sign}${prefix}${(abs / 1e6).toFixed(0)}M${suffix}`;
+    return `${sign}${prefix}${new Intl.NumberFormat(cfg.locale).format(abs)}${suffix}`;
+  }
+
+  // Nhóm 2: Tiền tệ mệnh giá nhỏ (USD, EUR, CNY) -> chia ngưỡng Nghìn (K) & Triệu (M)
+  if (abs >= 1e6) {
+    return `${sign}${cfg.symbol}${(abs / 1e6).toFixed(2)}M`;
+  }
+  if (abs >= 1e3) {
+    return `${sign}${cfg.symbol}${(abs / 1e3).toFixed(1)}K`;
+  }
+  return `${sign}${cfg.symbol}${new Intl.NumberFormat(cfg.locale, {
+    minimumFractionDigits: cfg.decimals,
+    maximumFractionDigits: cfg.decimals
+  }).format(abs)}`;
+};
 
 function logoutARSmart() {
   localStorage.removeItem("arsmart_user");
