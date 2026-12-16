@@ -690,7 +690,8 @@ Gửi yêu cầu dùng thử
 
 <script>
 const API_URL =
-"https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
 
 const translations = {
   vi: {
@@ -1065,7 +1066,6 @@ function setLanguage(lang){
     syncEl.innerText = isLiveSynced ? dict.prev_live : dict.prev_fallback;
   }
 
-  // Cập nhật lại đơn vị tiền tệ trên bảng Preview khi đổi ngôn ngữ
   syncHomePreview();
 }
 
@@ -1074,6 +1074,7 @@ async function syncHomePreview(){
   try {
     const res = await fetch(API_URL + "?action=invoices");
     const invoices = await res.json();
+    if (!Array.isArray(invoices)) throw new Error("Invalid invoices response");
 
     let total = 0, current = 0, b30 = 0, b60 = 0, b90 = 0;
     const today = new Date();
