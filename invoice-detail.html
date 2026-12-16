@@ -215,6 +215,580 @@ td{padding:14px;border-top:1px solid #f3f4f6;font-size:14px;}
 <div class="footer">AR‑Smart v2.0 | 2-Way Sync with Google Sheets</div>
 <script src="auth.js"></script>
 <script>
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const INV_DETAIL_DICT = {
+  "AR‑Smart | Chi tiết hóa đơn": {
+    en: "AR-Smart | Invoice Detail",
+    fr: "AR-Smart | Détail facture",
+    zh: "AR-Smart | 发票详情",
+    ja: "AR-Smart | 請求書詳細",
+    ko: "AR-Smart | 청구서 상세"
+  },
+  "Hóa đơn": {
+    en: "Invoice",
+    fr: "Facture",
+    zh: "发票",
+    ja: "請求書",
+    ko: "청구서"
+  },
+  "Đang tải...": {
+    en: "Loading...",
+    fr: "Chargement...",
+    zh: "正在加载...",
+    ja: "読み込み中...",
+    ko: "불러오는 중..."
+  },
+  "Chưa chọn hóa đơn": {
+    en: "No invoice selected",
+    fr: "Aucune facture sélectionnée",
+    zh: "未选择发票",
+    ja: "請求書が選択されていません",
+    ko: "선택된 청구서가 없습니다"
+  },
+  "Không tìm thấy hóa đơn": {
+    en: "Invoice not found",
+    fr: "Facture introuvable",
+    zh: "未找到发票",
+    ja: "請求書が見つかりません",
+    ko: "청구서를 찾을 수 없습니다"
+  },
+  "Khách hàng:": {
+    en: "Customer:",
+    fr: "Client :",
+    zh: "客户：",
+    ja: "顧客：",
+    ko: "고객사:"
+  },
+  "Danh sách hóa đơn": {
+    en: "Invoice List",
+    fr: "Liste des factures",
+    zh: "发票列表",
+    ja: "請求書一覧",
+    ko: "청구서 목록"
+  },
+  "Giá trị hóa đơn": {
+    en: "Invoice Amount",
+    fr: "Montant de la facture",
+    zh: "发票金额",
+    ja: "請求金額",
+    ko: "청구 금액"
+  },
+  "Tổng giá trị chứng từ": {
+    en: "Total document value",
+    fr: "Montant total de la pièce",
+    zh: "单据总金额",
+    ja: "伝票合計金額",
+    ko: "증빙 총액"
+  },
+  "Đã thanh toán": {
+    en: "Paid Amount",
+    fr: "Montant payé",
+    zh: "已付金额",
+    ja: "支払済額",
+    ko: "결제 완료액"
+  },
+  "Đạt": {
+    en: "Reached",
+    fr: "Atteint",
+    zh: "已达",
+    ja: "達成率",
+    ko: "달성"
+  },
+  "giá trị HĐ": {
+    en: "of invoice value",
+    fr: "du montant facture",
+    zh: "的发票金额",
+    ja: "の請求額",
+    ko: "의 청구 금액"
+  },
+  "Dư nợ còn lại": {
+    en: "Remaining Balance",
+    fr: "Solde restant",
+    zh: "剩余欠款",
+    ja: "残高",
+    ko: "잔여 미수액"
+  },
+  "Số tiền phải thu": {
+    en: "Amount receivable",
+    fr: "Montant à encaisser",
+    zh: "应收金额",
+    ja: "回収予定額",
+    ko: "회수 대상 금액"
+  },
+  "Số ngày quá hạn": {
+    en: "Days Overdue",
+    fr: "Jours de retard",
+    zh: "逾期天数",
+    ja: "延滞日数",
+    ko: "연체 일수"
+  },
+  "Đang kiểm tra": {
+    en: "Checking...",
+    fr: "Vérification...",
+    zh: "正在检查...",
+    ja: "確認中...",
+    ko: "확인 중..."
+  },
+  "Thông tin chứng từ hóa đơn": {
+    en: "Invoice Document Details",
+    fr: "Informations sur la facture",
+    zh: "发票单据信息",
+    ja: "請求書伝票情報",
+    ko: "청구서 증빙 정보"
+  },
+  "Số hóa đơn": {
+    en: "Invoice No.",
+    fr: "N° facture",
+    zh: "发票号",
+    ja: "請求書番号",
+    ko: "청구서 번호"
+  },
+  "Khách hàng": {
+    en: "Customer",
+    fr: "Client",
+    zh: "客户",
+    ja: "顧客",
+    ko: "고객사"
+  },
+  "Ngày phát hành hóa đơn": {
+    en: "Invoice Issue Date",
+    fr: "Date d'émission",
+    zh: "开票日期",
+    ja: "請求発行日",
+    ko: "청구서 발행일"
+  },
+  "Ngày đến hạn thanh toán": {
+    en: "Payment Due Date",
+    fr: "Date d'échéance",
+    zh: "付款到期日",
+    ja: "支払期限日",
+    ko: "결제 만기일"
+  },
+  "Giá trị nguyên tệ (VNĐ)": {
+    en: "Original Amount (VND)",
+    fr: "Montant d'origine (VND)",
+    zh: "原币金额 (VND)",
+    ja: "元金額 (VND)",
+    ko: "원화 금액 (VND)"
+  },
+  "Dư nợ thực tế (VNĐ)": {
+    en: "Actual Balance (VND)",
+    fr: "Solde réel (VND)",
+    zh: "实际欠款 (VND)",
+    ja: "実残高 (VND)",
+    ko: "실제 미수액 (VND)"
+  },
+  "Tiến độ thanh toán hóa đơn": {
+    en: "Invoice Payment Progress",
+    fr: "Progression du règlement",
+    zh: "发票付款进度",
+    ja: "請求書支払進捗",
+    ko: "청구서 결제 진행률"
+  },
+  "đã thu": {
+    en: "collected",
+    fr: "encaissé",
+    zh: "已收",
+    ja: "回収済",
+    ko: "수금됨"
+  },
+  "Đã tất toán công nợ": {
+    en: "Balance fully settled",
+    fr: "Solde entièrement réglé",
+    zh: "欠款已全部结清",
+    ja: "債権決済完了",
+    ko: "미수금 전액 정산 완료"
+  },
+  "Quá hạn": {
+    en: "Overdue by",
+    fr: "En retard de",
+    zh: "已逾期",
+    ja: "延滞",
+    ko: "연체"
+  },
+  "ngày": {
+    en: "days",
+    fr: "jours",
+    zh: "天",
+    ja: "日",
+    ko: "일"
+  },
+  "Cần ưu tiên thu hồi": {
+    en: "Priority collection needed",
+    fr: "Recouvrement prioritaire requis",
+    zh: "需优先催收",
+    ja: "優先回収が必要",
+    ko: "우선 회수 필요"
+  },
+  "Thu một phần": {
+    en: "Partially Paid",
+    fr: "Partiellement payée",
+    zh: "部分收款",
+    ja: "一部入金",
+    ko: "부분 수금"
+  },
+  "Còn": {
+    en: "Due in",
+    fr: "Échéance dans",
+    zh: "距离到期还有",
+    ja: "期限まであと",
+    ko: "만기까지"
+  },
+  "đến hạn": {
+    en: "days",
+    fr: "jours",
+    zh: "天",
+    ja: "日",
+    ko: "일 남음"
+  },
+  "Đang mở (Trong hạn)": {
+    en: "Open (Current)",
+    fr: "Ouverte (À terme)",
+    zh: "未结清（未到期）",
+    ja: "未決済（期日内）",
+    ko: "미결 (정상)"
+  },
+  "Lịch sử thu tiền theo hóa đơn": {
+    en: "Invoice Collection History",
+    fr: "Historique des encaissements",
+    zh: "发票回款历史",
+    ja: "請求書別回収履歴",
+    ko: "청구서별 수금 이력"
+  },
+  "Ghi nhận thanh toán": {
+    en: "Record Payment",
+    fr: "Enregistrer un paiement",
+    zh: "登记收款",
+    ja: "入金を記録",
+    ko: "결제 기록"
+  },
+  "Số phiếu thu": {
+    en: "Receipt No.",
+    fr: "N° reçu",
+    zh: "收款单号",
+    ja: "領収番号",
+    ko: "입금표 번호"
+  },
+  "Ngày thanh toán": {
+    en: "Payment Date",
+    fr: "Date de paiement",
+    zh: "付款日期",
+    ja: "支払日",
+    ko: "결제일"
+  },
+  "Số tiền thu": {
+    en: "Collected Amount",
+    fr: "Montant encaissé",
+    zh: "收款金额",
+    ja: "入金額",
+    ko: "수금액"
+  },
+  "Phương thức": {
+    en: "Method",
+    fr: "Mode",
+    zh: "付款方式",
+    ja: "支払方法",
+    ko: "결제 수단"
+  },
+  "Đang tải lịch sử thu tiền...": {
+    en: "Loading collection history...",
+    fr: "Chargement de l'historique...",
+    zh: "正在加载回款历史...",
+    ja: "回収履歴を読み込んでいます...",
+    ko: "수금 이력을 불러오는 중..."
+  },
+  "Chưa có phiếu thu nào cho hóa đơn này.": {
+    en: "No receipts recorded for this invoice.",
+    fr: "Aucun reçu enregistré pour cette facture.",
+    zh: "该发票暂无收款记录。",
+    ja: "この請求書の入金記録はありません。",
+    ko: "이 청구서의 입금 내역이 없습니다."
+  },
+  "Hoạt động thu hồi liên quan khách hàng": {
+    en: "Customer Collection Activities",
+    fr: "Actions de recouvrement client",
+    zh: "客户相关催收活动",
+    ja: "顧客関連の回収活動",
+    ko: "고객사 관련 채권 회수 활동"
+  },
+  "Ghi nhận nhắc nợ": {
+    en: "Log Follow-up",
+    fr: "Enregistrer une relance",
+    zh: "记录催收",
+    ja: "督促を記録",
+    ko: "독촉 기록"
+  },
+  "Ngày": {
+    en: "Date",
+    fr: "Date",
+    zh: "日期",
+    ja: "日付",
+    ko: "날짜"
+  },
+  "Hoạt động": {
+    en: "Activity",
+    fr: "Action",
+    zh: "活动类型",
+    ja: "活動",
+    ko: "활동"
+  },
+  "Kết quả": {
+    en: "Outcome",
+    fr: "Résultat",
+    zh: "沟通结果",
+    ja: "結果",
+    ko: "결과"
+  },
+  "Nhân viên": {
+    en: "Staff",
+    fr: "Agent",
+    zh: "经办人",
+    ja: "担当者",
+    ko: "담당자"
+  },
+  "Đang tải nhật ký nhắc nợ...": {
+    en: "Loading follow-up log...",
+    fr: "Chargement du journal de relance...",
+    zh: "正在加载催收日志...",
+    ja: "督促ログを読み込んでいます...",
+    ko: "독촉 로그를 불러오는 중..."
+  },
+  "Chưa có nhật ký nhắc nợ nào.": {
+    en: "No follow-up logs recorded yet.",
+    fr: "Aucun journal de relance pour le moment.",
+    zh: "暂无催收跟进记录。",
+    ja: "督促履歴はまだありません。",
+    ko: "독촉 기록이 아직 없습니다."
+  },
+  "Ghi nhận thanh toán hóa đơn": {
+    en: "Record Invoice Payment",
+    fr: "Enregistrer le paiement de la facture",
+    zh: "登记发票付款",
+    ja: "請求書入金の記録",
+    ko: "청구서 결제 기록"
+  },
+  "Số phiếu thu *": {
+    en: "Receipt No. *",
+    fr: "N° reçu *",
+    zh: "收款单号 *",
+    ja: "領収番号 *",
+    ko: "입금표 번호 *"
+  },
+  "Số tiền thanh toán (VNĐ) *": {
+    en: "Payment Amount (VND) *",
+    fr: "Montant du paiement (VND) *",
+    zh: "付款金额 (VND) *",
+    ja: "支払金額 (VND) *",
+    ko: "결제 금액 (VND) *"
+  },
+  "Phương thức thanh toán": {
+    en: "Payment Method",
+    fr: "Mode de paiement",
+    zh: "付款方式",
+    ja: "支払方法",
+    ko: "결제 방법"
+  },
+  "Chuyển khoản": {
+    en: "Bank Transfer",
+    fr: "Virement bancaire",
+    zh: "银行转账",
+    ja: "銀行振込",
+    ko: "계좌이체"
+  },
+  "Tiền mặt": {
+    en: "Cash",
+    fr: "Espèces",
+    zh: "现金",
+    ja: "現金",
+    ko: "현금"
+  },
+  "Séc": {
+    en: "Check",
+    fr: "Chèque",
+    zh: "支票",
+    ja: "小切手",
+    ko: "수표"
+  },
+  "Hủy": {
+    en: "Cancel",
+    fr: "Annuler",
+    zh: "取消",
+    ja: "キャンセル",
+    ko: "취소"
+  },
+  "Lưu & Trừ nợ Google Sheets": {
+    en: "Save & Update Google Sheets",
+    fr: "Enregistrer et mettre à jour Sheets",
+    zh: "保存并同步扣减 Google 表格",
+    ja: "保存して Google スプレッドシートを更新",
+    ko: "저장 및 Google 스프레드시트 반영"
+  },
+  "Ghi nhận nhắc nợ hóa đơn": {
+    en: "Log Invoice Follow-up",
+    fr: "Enregistrer une relance facture",
+    zh: "记录发票催收",
+    ja: "請求書督促の記録",
+    ko: "청구서 독촉 기록"
+  },
+  "Hình thức": {
+    en: "Channel",
+    fr: "Canal",
+    zh: "方式",
+    ja: "手段",
+    ko: "방식"
+  },
+  "Cuộc gọi": {
+    en: "Phone Call",
+    fr: "Appel",
+    zh: "电话",
+    ja: "電話",
+    ko: "전화"
+  },
+  "Email": {
+    en: "Email",
+    fr: "E-mail",
+    zh: "邮件",
+    ja: "メール",
+    ko: "이메일"
+  },
+  "Cam kết thanh toán": {
+    en: "Promise to Pay",
+    fr: "Promesse de paiement",
+    zh: "付款承诺",
+    ja: "支払約束",
+    ko: "지급 약속"
+  },
+  "Gặp trực tiếp": {
+    en: "In-Person Visit",
+    fr: "Visite sur place",
+    zh: "上门拜访",
+    ja: "対面訪問",
+    ko: "방문 상담"
+  },
+  "Kết quả trao đổi *": {
+    en: "Discussion Outcome *",
+    fr: "Résultat de l'échange *",
+    zh: "沟通结果 *",
+    ja: "交渉結果 *",
+    ko: "협의 결과 *"
+  },
+  "Nhân viên thực hiện *": {
+    en: "Staff Member *",
+    fr: "Agent responsable *",
+    zh: "执行人员 *",
+    ja: "担当者 *",
+    ko: "담당 직원 *"
+  },
+  "Lưu vào Google Sheets": {
+    en: "Save to Google Sheets",
+    fr: "Enregistrer dans Google Sheets",
+    zh: "保存到 Google 表格",
+    ja: "Google スプレッドシートに保存",
+    ko: "Google 스프레드시트에 저장"
+  },
+  "Đang lưu...": {
+    en: "Saving...",
+    fr: "Enregistrement...",
+    zh: "正在保存...",
+    ja: "保存中...",
+    ko: "저장 중..."
+  }
+};
+
+function normalizeLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (SUPPORTED_LANGS.includes(s)) return s;
+  if (s.startsWith("vi") || s === "vn") return "vi";
+  if (s.startsWith("en") || s === "us") return "en";
+  if (s.startsWith("fr")) return "fr";
+  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
+  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
+  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
+  return null;
+}
+
+function getLang() {
+  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
+  if (fromStorage) return fromStorage;
+  const sel = document.getElementById("globalLangSelect");
+  if (sel) {
+    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
+    if (fromSel) return fromSel;
+  }
+  if (typeof window.arCurrentLang === "string") {
+    const fromGlobal = normalizeLang(window.arCurrentLang);
+    if (fromGlobal) return fromGlobal;
+  }
+  return "vi";
+}
+
+function tInv(key, fallback) {
+  const lang = getLang();
+  if (lang === "vi") return fallback !== undefined ? fallback : key;
+  const item = INV_DETAIL_DICT[key];
+  if (item && item[lang]) return item[lang];
+  return fallback !== undefined ? fallback : key;
+}
+
+function applyInvDetailLanguage() {
+  const lang = getLang();
+  localStorage.setItem("arsmart_lang", lang);
+
+  document.title = currentInvoice
+    ? `${tInv("AR‑Smart | Chi tiết hóa đơn", "AR‑Smart | Chi tiết hóa đơn").split("|")[0].trim()} | ${tInv("Hóa đơn", "Hóa đơn")} ${currentInvoice.invoiceNo}`
+    : tInv("AR‑Smart | Chi tiết hóa đơn", "AR‑Smart | Chi tiết hóa đơn");
+
+  const entries = Object.entries(INV_DETAIL_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+
+    if (lang === "vi") {
+      if (node._invOrig !== undefined) node.nodeValue = node._invOrig;
+      continue;
+    }
+
+    const base = node._invOrig !== undefined ? node._invOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (let i = 0; i < entries.length; i++) {
+      const [viText, map] = entries[i];
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+    nextVal = nextVal.replace(/(\\d+(?:\\.\\d+)?)\\s*Tỷ\\b/g, "$1B").replace(/(\\d+(?:\\.\\d+)?)\\s*Tr\\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._invOrig === undefined) node._invOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tInv(origPh, origPh));
+  });
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshInvDetailView() {
+  if (currentInvoice) {
+    loadInvoice();
+  } else {
+    applyInvDetailLanguage();
+  }
+}
+
 const otherMenuBtn = document.getElementById("otherMenuBtn");
 const otherMenu = document.getElementById("otherMenu");
 otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
@@ -229,11 +803,16 @@ const invoiceId = params.get("id");
 let currentInvoice = null;
 let currentCustomerName = "";
 
-function money(v){ return new Intl.NumberFormat("vi-VN").format(Number(v || 0)); }
+function money(v){
+  const lang = getLang();
+  const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+  return new Intl.NumberFormat(localeMap[lang] || "vi-VN").format(Number(v || 0));
+}
 function shortMoney(v){
     v = Number(v || 0);
-    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + " Tỷ";
-    if(v >= 1000000) return (v / 1000000).toFixed(0) + " Tr";
+    const isVi = getLang() === "vi";
+    if(v >= 1000000000) return (v / 1000000000).toFixed(2) + (isVi ? " Tỷ" : "B");
+    if(v >= 1000000) return (v / 1000000).toFixed(0) + (isVi ? " Tr" : "M");
     return money(v);
 }
 
@@ -258,10 +837,10 @@ function refreshFinancialUI(inv){
     document.getElementById("invoiceAmount").innerText = shortMoney(totalAmt);
     document.getElementById("invoiceAmountFull").innerText = money(totalAmt);
     document.getElementById("paidAmount").innerText = shortMoney(paidAmt);
-    document.getElementById("paidPctSub").innerText = `Đạt ${paidPct}% giá trị HĐ`;
+    document.getElementById("paidPctSub").innerText = `${tInv("Đạt", "Đạt")} ${paidPct}% ${tInv("giá trị HĐ", "giá trị HĐ")}`;
     document.getElementById("outstandingAmount").innerText = shortMoney(outAmt);
     document.getElementById("invoiceOutstanding").innerText = money(outAmt);
-    document.getElementById("progText").innerText = `${paidPct}% (${money(paidAmt)} / ${money(totalAmt)})`;
+    document.getElementById("progText").innerText = `${paidPct}% ${tInv("đã thu", "đã thu")} (${money(paidAmt)} / ${money(totalAmt)})`;
     document.getElementById("progFill").style.width = paidPct + "%";
 
     const due = new Date(inv.dueDate); due.setHours(0,0,0,0);
@@ -271,27 +850,28 @@ function refreshFinancialUI(inv){
 
     const badge = document.getElementById("statusBadge");
     if(outAmt <= 0 || inv.status === "Paid"){
-        badge.innerText = "Đã thanh toán"; badge.className = "badge paid-status";
-        document.getElementById("dueStatusSub").innerText = "Đã tất toán công nợ";
+        badge.innerText = tInv("Đã thanh toán", "Đã thanh toán"); badge.className = "badge paid-status";
+        document.getElementById("dueStatusSub").innerText = tInv("Đã tất toán công nợ", "Đã tất toán công nợ");
         document.getElementById("daysOverdue").style.color = "#16a34a";
     } else if(diffDays > 0 || inv.status === "Overdue"){
         overdueDays = Math.max(1, diffDays);
-        badge.innerText = `Quá hạn ${overdueDays} ngày`; badge.className = "badge overdue-status";
-        document.getElementById("dueStatusSub").innerText = "Cần ưu tiên thu hồi";
+        badge.innerText = `${tInv("Quá hạn", "Quá hạn")} ${overdueDays} ${tInv("ngày", "ngày")}`; badge.className = "badge overdue-status";
+        document.getElementById("dueStatusSub").innerText = tInv("Cần ưu tiên thu hồi", "Cần ưu tiên thu hồi");
         document.getElementById("daysOverdue").style.color = "#dc2626";
     } else if(paidAmt > 0 || inv.status === "Partially Paid"){
-        badge.innerText = "Thu một phần"; badge.className = "badge partial-status";
-        document.getElementById("dueStatusSub").innerText = `Còn ${Math.abs(diffDays)} ngày đến hạn`;
+        badge.innerText = tInv("Thu một phần", "Thu một phần"); badge.className = "badge partial-status";
+        document.getElementById("dueStatusSub").innerText = `${tInv("Còn", "Còn")} ${Math.abs(diffDays)} ${tInv("ngày", "ngày")} ${tInv("đến hạn", "đến hạn")}`;
     } else {
-        badge.innerText = "Đang mở (Trong hạn)"; badge.className = "badge open";
-        document.getElementById("dueStatusSub").innerText = `Còn ${Math.abs(diffDays)} ngày đến hạn`;
+        badge.innerText = tInv("Đang mở (Trong hạn)", "Đang mở (Trong hạn)"); badge.className = "badge open";
+        document.getElementById("dueStatusSub").innerText = `${tInv("Còn", "Còn")} ${Math.abs(diffDays)} ${tInv("ngày", "ngày")} ${tInv("đến hạn", "đến hạn")}`;
     }
     document.getElementById("daysOverdue").innerText = overdueDays;
 }
 
 async function loadInvoice(){
     if(!invoiceId){
-        document.getElementById("invoiceNo").innerText = "Chưa chọn hóa đơn";
+        document.getElementById("invoiceNo").innerText = tInv("Chưa chọn hóa đơn", "Chưa chọn hóa đơn");
+        applyInvDetailLanguage();
         return;
     }
     try {
@@ -309,7 +889,8 @@ async function loadInvoice(){
 
         const invoice = (Array.isArray(invoices) ? invoices : []).find(x => String(x.invoiceId) === String(invoiceId));
         if(!invoice){
-            document.getElementById("invoiceNo").innerText = "Không tìm thấy hóa đơn";
+            document.getElementById("invoiceNo").innerText = tInv("Không tìm thấy hóa đơn", "Không tìm thấy hóa đơn");
+            applyInvDetailLanguage();
             return;
         }
 
@@ -317,13 +898,17 @@ async function loadInvoice(){
         const customer = (Array.isArray(customers) ? customers : []).find(x => String(x.customerId) === String(invoice.customerId));
         currentCustomerName = customer ? customer.customerName : `KH #${invoice.customerId}`;
 
-        document.title = "AR‑Smart | Hóa đơn " + invoice.invoiceNo;
+        const lang = getLang();
+        const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
+        const dateLocale = localeMap[lang] || "vi-VN";
+
+        document.title = `AR‑Smart | ${tInv("Hóa đơn", "Hóa đơn")} ${invoice.invoiceNo}`;
         document.getElementById("invoiceNo").innerText = invoice.invoiceNo;
         document.getElementById("invoiceNo2").innerText = invoice.invoiceNo;
         document.getElementById("customerName").innerHTML = `<a href="customer-detail.html?id=${invoice.customerId}">${currentCustomerName}</a>`;
         document.getElementById("customerName2").innerHTML = `<a href="customer-detail.html?id=${invoice.customerId}" class="cust-link">${currentCustomerName}</a>`;
-        document.getElementById("invoiceDate").innerText = invoice.invoiceDate ? new Date(invoice.invoiceDate).toLocaleDateString("vi-VN") : "-";
-        document.getElementById("dueDate").innerText = invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString("vi-VN") : "-";
+        document.getElementById("invoiceDate").innerText = invoice.invoiceDate ? new Date(invoice.invoiceDate).toLocaleDateString(dateLocale) : "-";
+        document.getElementById("dueDate").innerText = invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString(dateLocale) : "-";
 
         refreshFinancialUI(invoice);
 
@@ -332,50 +917,59 @@ async function loadInvoice(){
         );
         const payBody = document.getElementById("paymentBody");
         if(!invPayments.length){
-            payBody.innerHTML = `<tr><td colspan="4" style="color:#6b7280;">Chưa có phiếu thu nào cho hóa đơn này.</td></tr>`;
+            payBody.innerHTML = `<tr><td colspan="4" style="color:#6b7280;">${tInv("Chưa có phiếu thu nào cho hóa đơn này.", "Chưa có phiếu thu nào cho hóa đơn này.")}</td></tr>`;
         } else {
             payBody.innerHTML = invPayments.map(p => `
                 <tr>
                     <td style="font-weight:700;color:#2563eb;">${p.receiptNo}</td>
-                    <td>${p.paymentDate ? new Date(p.paymentDate).toLocaleDateString("vi-VN") : "-"}</td>
+                    <td>${p.paymentDate ? new Date(p.paymentDate).toLocaleDateString(dateLocale) : "-"}</td>
                     <td style="font-weight:700;color:#16a34a;">${money(p.amount)}</td>
-                    <td>${p.paymentMethod}</td>
+                    <td>${tInv(p.paymentMethod, p.paymentMethod)}</td>
                 </tr>
             `).join("");
         }
 
-        const typeLabels = { call: "📞 Cuộc gọi", email: "📧 Email", promise: "🤝 Cam kết thanh toán", visit: "🏢 Gặp trực tiếp" };
+        const typeLabels = {
+            call: `📞 ${tInv("Cuộc gọi", "Cuộc gọi")}`,
+            email: `📧 ${tInv("Email", "Email")}`,
+            promise: `🤝 ${tInv("Cam kết thanh toán", "Cam kết thanh toán")}`,
+            visit: `🏢 ${tInv("Gặp trực tiếp", "Gặp trực tiếp")}`
+        };
         const custActs = (Array.isArray(activities) ? activities : []).filter(
             a => String(a.customer || "").toLowerCase() === currentCustomerName.toLowerCase()
         );
         const actBody = document.getElementById("invActivityBody");
         if(!custActs.length){
-            actBody.innerHTML = `<tr><td colspan="4" style="color:#6b7280;">Chưa có nhật ký nhắc nợ nào.</td></tr>`;
+            actBody.innerHTML = `<tr><td colspan="4" style="color:#6b7280;">${tInv("Chưa có nhật ký nhắc nợ nào.", "Chưa có nhật ký nhắc nợ nào.")}</td></tr>`;
         } else {
             actBody.innerHTML = custActs.slice().reverse().map(a => `
                 <tr>
-                    <td>${a.date ? new Date(a.date).toLocaleDateString("vi-VN") : "-"}</td>
+                    <td>${a.date ? new Date(a.date).toLocaleDateString(dateLocale) : "-"}</td>
                     <td>${typeLabels[a.type] || a.type}</td>
                     <td>${a.result}</td>
                     <td>${a.owner}</td>
                 </tr>
             `).join("");
         }
+
+        applyInvDetailLanguage();
     } catch (e) {
         console.error(e);
+        applyInvDetailLanguage();
     }
 }
 
 function openPayModal(){
     if(currentInvoice) document.getElementById("payAmt").value = Number(currentInvoice.outstanding || 0);
     document.getElementById("payModal").classList.add("open");
+    applyInvDetailLanguage();
 }
 function closePayModal(){ document.getElementById("payModal").classList.remove("open"); }
 
 document.getElementById("invPayForm").addEventListener("submit", async function(e){
     e.preventDefault();
     const btn = document.getElementById("savePayBtn");
-    btn.disabled = true; btn.innerText = "Đang lưu...";
+    btn.disabled = true; btn.innerText = tInv("Đang lưu...", "Đang lưu...");
     try {
         const payload = {
             receiptNo: document.getElementById("payRcNo").value.trim(),
@@ -394,7 +988,7 @@ document.getElementById("invPayForm").addEventListener("submit", async function(
     } catch (err) {
         alert("Lỗi kết nối: " + err.message);
     } finally {
-        btn.disabled = false; btn.innerText = "Lưu & Trừ nợ Google Sheets";
+        btn.disabled = false; btn.innerText = tInv("Lưu & Trừ nợ Google Sheets", "Lưu & Trừ nợ Google Sheets");
     }
 });
 
@@ -403,13 +997,14 @@ function openActModal(){
         document.getElementById("actOwner").value = currentUser.name || currentUser.username || "";
     }
     document.getElementById("actModal").classList.add("open");
+    applyInvDetailLanguage();
 }
 function closeActModal(){ document.getElementById("actModal").classList.remove("open"); }
 
 document.getElementById("invActForm").addEventListener("submit", async function(e){
     e.preventDefault();
     const btn = document.getElementById("saveActBtn");
-    btn.disabled = true; btn.innerText = "Đang lưu...";
+    btn.disabled = true; btn.innerText = tInv("Đang lưu...", "Đang lưu...");
     try {
         const payload = {
             date: new Date().toISOString().slice(0, 10),
@@ -427,11 +1022,31 @@ document.getElementById("invActForm").addEventListener("submit", async function(
     } catch (err) {
         alert("Lỗi kết nối: " + err.message);
     } finally {
-        btn.disabled = false; btn.innerText = "Lưu vào Google Sheets";
+        btn.disabled = false; btn.innerText = tInv("Lưu vào Google Sheets", "Lưu vào Google Sheets");
     }
 });
 
-loadInvoice();
+document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
+      if (normalized) {
+        localStorage.setItem("arsmart_lang", normalized);
+      }
+      setTimeout(refreshInvDetailView, 0);
+    }
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshInvDetailView();
+    }
+  });
+
+  applyInvDetailLanguage();
+  loadInvoice();
+});
 </script>
 </body>
 </html>
+print("Saved invoice-detail.html successfully, length:", len(invoice_detail_html))
