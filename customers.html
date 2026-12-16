@@ -7,7 +7,6 @@
 <title>AR‑Smart | Danh sách khách hàng</title>
 
 <style>
-
 *{
     margin:0;
     padding:0;
@@ -23,7 +22,6 @@ body{
 /* =======================
    NAVBAR
 ======================== */
-
 .navbar{
     background:#111827;
     display:flex;
@@ -124,7 +122,6 @@ body{
 /* =======================
    HEADER
 ======================== */
-
 .header{
     background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);
     color:white;
@@ -170,18 +167,13 @@ body{
 }
 
 /* =======================
-   CONTAINER
+   CONTAINER & KPI
 ======================== */
-
 .container{
     width:min(1400px,95%);
     margin:auto;
     padding:25px 0;
 }
-
-/* =======================
-   KPI
-======================== */
 
 .kpi{
     display:grid;
@@ -249,7 +241,6 @@ body{
 /* =======================
    TOOLBAR
 ======================== */
-
 .toolbar{
     background:white;
     padding:16px 20px;
@@ -313,7 +304,6 @@ body{
 /* =======================
    TABLE
 ======================== */
-
 .section{
     background:white;
     border-radius:18px;
@@ -441,7 +431,6 @@ tr:hover{
 /* =======================
    MODAL THÊM KHÁCH HÀNG
 ======================== */
-
 .modal-overlay{
     display:none;
     position:fixed;
@@ -545,19 +534,14 @@ tr:hover{
 }
 
 /* =======================
-   FOOTER
+   FOOTER & MOBILE
 ======================== */
-
 .footer{
     text-align:center;
     color:#6b7280;
     padding:30px;
     font-size:14px;
 }
-
-/* =======================
-   MOBILE
-======================== */
 
 @media(max-width:992px){
     .navbar{
@@ -594,55 +578,31 @@ tr:hover{
         grid-template-columns:1fr;
     }
 }
-
 </style>
-
 </head>
 <body>
 
 <nav class="navbar">
+  <a href="index.html" class="logo">AR‑Smart</a>
 
-<a href="index.html" class="logo">
-AR‑Smart
-</a>
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html" class="active">👥 Khách hàng</a>
+    <a href="invoices.html">📄 Hóa đơn</a>
+    <a href="collections.html">💰 Thu tiền</a>
 
-<div class="nav-links">
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
+      <div class="dropdown-menu" id="otherMenu">
+        <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+        <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+        <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+      </div>
+    </div>
 
-<a href="dashboard.html">
-📊 Tổng quan
-</a>
-
-<a href="customers.html" class="active">
-👥 Khách hàng
-</a>
-
-<a href="invoices.html">
-📄 Hóa đơn
-</a>
-
-<a href="collections.html">
-💰 Thu tiền
-</a>
-
-<div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn">
-    ⚙️ Khác ▾
-  </button>
-
-  <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+    <a href="index.html">🏠 Trang chủ</a>
   </div>
-</div>
-
-<a href="index.html">
-🏠 Trang chủ
-</a>
-
-</div>
-
 </nav>
 
 <div class="header">
@@ -658,43 +618,41 @@ AR‑Smart
 <div class="container">
 
 <div class="kpi">
-
-<div class="card total">
-  <div>
-    <h3>Tổng khách hàng</h3>
-    <div class="value" id="totalCustomers">0</div>
-    <div class="sub-text" id="activeCustSub">Đang hoạt động</div>
+  <div class="card total">
+    <div>
+      <h3>Tổng khách hàng</h3>
+      <div class="value" id="totalCustomers">0</div>
+      <div class="sub-text" id="activeCustSub">Đang hoạt động</div>
+    </div>
+    <div class="kpi-icon">🏢</div>
   </div>
-  <div class="kpi-icon">🏢</div>
-</div>
 
-<div class="card limit">
-  <div>
-    <h3>Tổng hạn mức</h3>
-    <div class="value" id="totalLimit">0</div>
-    <div class="sub-text">Hạn mức tín dụng cấp</div>
+  <div class="card limit">
+    <div>
+      <h3>Tổng hạn mức</h3>
+      <div class="value" id="totalLimit">0</div>
+      <div class="sub-text">Hạn mức tín dụng cấp</div>
+    </div>
+    <div class="kpi-icon">💳</div>
   </div>
-  <div class="kpi-icon">💳</div>
-</div>
 
-<div class="card debt">
-  <div>
-    <h3>Tổng dư nợ</h3>
-    <div class="value" id="totalBalance">0</div>
-    <div class="sub-text" id="utilOverallSub">Tỷ lệ dùng hạn mức: 0%</div>
+  <div class="card debt">
+    <div>
+      <h3>Tổng dư nợ</h3>
+      <div class="value" id="totalBalance">0</div>
+      <div class="sub-text" id="utilOverallSub">Tỷ lệ dùng hạn mức: 0%</div>
+    </div>
+    <div class="kpi-icon">💰</div>
   </div>
-  <div class="kpi-icon">💰</div>
-</div>
 
-<div class="card risk">
-  <div>
-    <h3>Cảnh báo hạn mức</h3>
-    <div class="value" id="riskCustomers">0</div>
-    <div class="sub-text">Dùng ≥ 80% hạn mức hoặc Tạm dừng</div>
+  <div class="card risk">
+    <div>
+      <h3>Cảnh báo hạn mức</h3>
+      <div class="value" id="riskCustomers">0</div>
+      <div class="sub-text">Dùng ≥ 80% hạn mức hoặc Tạm dừng</div>
+    </div>
+    <div class="kpi-icon">⚠️</div>
   </div>
-  <div class="kpi-icon">⚠️</div>
-</div>
-
 </div>
 
 <div class="toolbar">
@@ -781,9 +739,9 @@ AR‑Smart v1.0 MVP
 <br><br>
 Powered by Google Sheets + Apps Script + Vercel
 </div>
+
 <script src="auth.js"></script>
 <script>
-
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
 
 const CUSTOMER_DICT = {
@@ -906,13 +864,6 @@ const CUSTOMER_DICT = {
     ja: "警告 ≥80%",
     ko: "경고 ≥80%"
   },
-  "Cảnh báo hạn mức": {
-    en: "Credit Warning",
-    fr: "Alerte crédit",
-    zh: "额度预警",
-    ja: "与信警告",
-    ko: "한도 경고"
-  },
   "Tạm dừng": {
     en: "On Hold",
     fr: "Suspendu",
@@ -1018,12 +969,26 @@ const CUSTOMER_DICT = {
     ja: "顧客コード *",
     ko: "고객 코드 *"
   },
+  "VD: KH010": {
+    en: "e.g., KH010",
+    fr: "Ex. : KH010",
+    zh: "例如：KH010",
+    ja: "例：KH010",
+    ko: "예: KH010"
+  },
   "Mã số thuế *": {
     en: "Tax ID *",
     fr: "N° fiscal *",
     zh: "税号 *",
     ja: "税番号 *",
     ko: "사업자번호 *"
+  },
+  "VD: 0109988776": {
+    en: "e.g., 0109988776",
+    fr: "Ex. : 0109988776",
+    zh: "例如：0109988776",
+    ja: "例：0109988776",
+    ko: "예: 0109988776"
   },
   "Tên khách hàng *": {
     en: "Customer Name *",
@@ -1032,12 +997,19 @@ const CUSTOMER_DICT = {
     ja: "顧客名 *",
     ko: "고객명 *"
   },
-  "Ngành hàng": {
-    en: "Industry",
-    fr: "Secteur d'activité",
-    zh: "所属行业",
-    ja: "業種",
-    ko: "업종"
+  "VD: Công ty TNHH Thương Mại ABC": {
+    en: "e.g., ABC Trading Co., Ltd.",
+    fr: "Ex. : Société Commerciale ABC",
+    zh: "例如：ABC贸易有限公司",
+    ja: "例：ABC商事株式会社",
+    ko: "예: (주)ABC무역"
+  },
+  "VD: Vật liệu xây dựng": {
+    en: "e.g., Building Materials",
+    fr: "Ex. : Matériaux de construction",
+    zh: "例如：建筑材料",
+    ja: "例：建築資材",
+    ko: "예: 건축 자재"
   },
   "Hạn mức tín dụng (VNĐ) *": {
     en: "Credit Limit (VND) *",
@@ -1045,6 +1017,13 @@ const CUSTOMER_DICT = {
     zh: "信用额度 (VND) *",
     ja: "与信枠 (VND) *",
     ko: "신용 한도 (VND) *"
+  },
+  "VD: 500000000": {
+    en: "e.g., 500000000",
+    fr: "Ex. : 500000000",
+    zh: "例如：500000000",
+    ja: "例：500000000",
+    ko: "예: 500000000"
   },
   "Hủy": {
     en: "Cancel",
@@ -1066,43 +1045,32 @@ const CUSTOMER_DICT = {
     zh: "正在保存...",
     ja: "保存中...",
     ko: "저장 중..."
+  },
+  "Không thể lưu khách hàng: ": {
+    en: "Failed to save customer: ",
+    fr: "Impossible d'enregistrer le client : ",
+    zh: "无法保存客户：",
+    ja: "顧客を保存できませんでした：",
+    ko: "고객을 저장할 수 없습니다: "
+  },
+  "Lỗi kết nối tới máy chủ: ": {
+    en: "Server connection error: ",
+    fr: "Erreur de connexion au serveur : ",
+    zh: "服务器连接错误：",
+    ja: "サーバー接続エラー：",
+    ko: "서버 연결 오류: "
   }
 };
 
-function normalizeLang(raw) {
-  if (!raw) return null;
-  const s = String(raw).trim().toLowerCase();
-  if (SUPPORTED_LANGS.includes(s)) return s;
-  if (s.startsWith("vi") || s === "vn") return "vi";
-  if (s.startsWith("en") || s === "us") return "en";
-  if (s.startsWith("fr")) return "fr";
-  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
-  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
-  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
-  return null;
-}
-
 function getLang() {
-  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
-  if (fromStorage) return fromStorage;
-  const sel = document.getElementById("globalLangSelect");
-  if (sel) {
-    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
-    if (fromSel) return fromSel;
-  }
-  if (typeof window.arCurrentLang === "string") {
-    const fromGlobal = normalizeLang(window.arCurrentLang);
-    if (fromGlobal) return fromGlobal;
-  }
-  return "vi";
+  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
+  return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
 }
 
-function tCust(key, fallback) {
+function tCust(key) {
   const lang = getLang();
-  if (lang === "vi") return fallback !== undefined ? fallback : key;
-  const item = CUSTOMER_DICT[key];
-  if (item && item[lang]) return item[lang];
-  return fallback !== undefined ? fallback : key;
+  if (lang === "vi") return key;
+  return (CUSTOMER_DICT[key] && CUSTOMER_DICT[key][lang]) ? CUSTOMER_DICT[key][lang] : key;
 }
 
 const API_URL =
@@ -1137,19 +1105,17 @@ function getCustomerHealth(c){
   const pct = lim > 0 ? (bal / lim) * 100 : 0;
 
   if (statusRaw.includes("hold") || statusRaw.includes("tạm dừng") || statusRaw.includes("ngừng")) {
-    return { key: "hold", label: tCust("Tạm dừng", "Tạm dừng"), badgeClass: "hold-status", pct };
+    return { key: "hold", label: tCust("Tạm dừng"), badgeClass: "hold-status", pct };
   }
   if (pct >= 80) {
-    return { key: "warning", label: tCust("Cảnh báo hạn mức", "Cảnh báo hạn mức"), badgeClass: "warning-status", pct };
+    return { key: "warning", label: tCust("Cảnh báo hạn mức"), badgeClass: "warning-status", pct };
   }
-  return { key: "normal", label: tCust("Bình thường", "Bình thường"), badgeClass: "active-status", pct };
+  return { key: "normal", label: tCust("Bình thường"), badgeClass: "active-status", pct };
 }
 
 function applyCustomerPageLanguage() {
   const lang = getLang();
-  localStorage.setItem("arsmart_lang", lang);
-
-  document.title = tCust("AR‑Smart | Danh sách khách hàng", "AR‑Smart | Danh sách khách hàng");
+  document.title = tCust("AR‑Smart | Danh sách khách hàng");
 
   const entries = Object.entries(CUSTOMER_DICT).sort((a, b) => b[0].length - a[0].length);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -1167,13 +1133,12 @@ function applyCustomerPageLanguage() {
     if (!base || !base.trim()) continue;
 
     let nextVal = base;
-    for (let i = 0; i < entries.length; i++) {
-      const [viText, map] = entries[i];
+    for (const [viText, map] of entries) {
       if (map[lang] && nextVal.includes(viText)) {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
     }
-    nextVal = nextVal.replace(/(\\d+(?:\\.\\d+)?)\\s*Tỷ\\b/g, "$1B").replace(/(\\d+(?:\\.\\d+)?)\\s*Tr\\b/g, "$1M");
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
 
     if (nextVal !== base) {
       if (node._custOrig === undefined) node._custOrig = base;
@@ -1184,7 +1149,7 @@ function applyCustomerPageLanguage() {
   document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
     if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
     const origPh = el.dataset.origPh;
-    el.setAttribute("placeholder", lang === "vi" ? origPh : tCust(origPh, origPh));
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tCust(origPh));
   });
 
   if (typeof applySystemLanguage === "function") {
@@ -1193,10 +1158,8 @@ function applyCustomerPageLanguage() {
 }
 
 function refreshCustomersView() {
-  if (allCustomers.length) {
-    updateKPIs(allCustomers);
-    applyFilters();
-  }
+  updateKPIs(allCustomers);
+  applyFilters();
   applyCustomerPageLanguage();
 }
 
@@ -1210,7 +1173,7 @@ async function loadCustomers(){
   } catch (err) {
     console.error(err);
     document.getElementById("customerBody").innerHTML =
-      `<tr><td colspan="8" style="text-align:center;color:#ef4444;">${tCust("Không thể tải danh sách khách hàng.", "Không thể tải danh sách khách hàng.")}</td></tr>`;
+      `<tr><td colspan="8" style="text-align:center;color:#ef4444;">${tCust("Không thể tải danh sách khách hàng.")}</td></tr>`;
     applyCustomerPageLanguage();
   }
 }
@@ -1228,10 +1191,10 @@ function updateKPIs(customers){
   const overallUtil = totalLimit > 0 ? Math.round((totalBalance / totalLimit) * 100) : 0;
 
   document.getElementById("totalCustomers").innerText = totalCust;
-  document.getElementById("activeCustSub").innerText = `${totalCust} ${tCust("đại lý / khách hàng", "đại lý / khách hàng")}`;
+  document.getElementById("activeCustSub").innerText = `${totalCust} ${tCust("đại lý / khách hàng")}`;
   document.getElementById("totalLimit").innerText = shortMoney(totalLimit);
   document.getElementById("totalBalance").innerText = shortMoney(totalBalance);
-  document.getElementById("utilOverallSub").innerText = `${tCust("Tỷ lệ dùng hạn mức:", "Tỷ lệ dùng hạn mức:")} ${overallUtil}%`;
+  document.getElementById("utilOverallSub").innerText = `${tCust("Tỷ lệ dùng hạn mức:")} ${overallUtil}%`;
   document.getElementById("riskCustomers").innerText = riskCount;
 }
 
@@ -1240,7 +1203,6 @@ function setStatusFilter(filterKey, btnEl){
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active-filter"));
   btnEl.classList.add("active-filter");
   applyFilters();
-  applyCustomerPageLanguage();
 }
 
 function applyFilters(){
@@ -1266,7 +1228,7 @@ function renderTable(list){
   tbody.innerHTML = "";
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#6b7280;">${tCust("Không tìm thấy khách hàng phù hợp.", "Không tìm thấy khách hàng phù hợp.")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#6b7280;">${tCust("Không tìm thấy khách hàng phù hợp.")}</td></tr>`;
     return;
   }
 
@@ -1303,7 +1265,7 @@ function renderTable(list){
         </td>
         <td><span class="badge ${health.badgeClass}">${health.label}</span></td>
         <td>
-          <a href="customer-detail.html?id=${c.customerId}" class="action-link">${tCust("Chi tiết →", "Chi tiết →")}</a>
+          <a href="customer-detail.html?id=${c.customerId}" class="action-link">${tCust("Chi tiết →")}</a>
         </td>
       </tr>`;
   });
@@ -1322,7 +1284,7 @@ document.getElementById("addCustomerForm").addEventListener("submit", async func
   e.preventDefault();
   const btn = document.getElementById("saveCustBtn");
   btn.disabled = true;
-  btn.innerText = tCust("Đang lưu...", "Đang lưu...");
+  btn.innerText = tCust("Đang lưu...");
 
   const payload = {
     customerCode: document.getElementById("newCustCode").value.trim(),
@@ -1347,13 +1309,13 @@ document.getElementById("addCustomerForm").addEventListener("submit", async func
       closeAddModal();
       await loadCustomers();
     } else {
-      alert("Không thể lưu khách hàng: " + (result.error || "Lỗi không xác định"));
+      alert(tCust("Không thể lưu khách hàng: ") + (result.error || "Unknown error"));
     }
   } catch (err) {
-    alert("Lỗi kết nối tới máy chủ: " + err.message);
+    alert(tCust("Lỗi kết nối tới máy chủ: ") + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = tCust("Lưu khách hàng", "Lưu khách hàng");
+    btn.innerText = tCust("Lưu khách hàng");
   }
 });
 
@@ -1376,10 +1338,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "globalLangSelect") {
-      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
-      if (normalized) {
-        localStorage.setItem("arsmart_lang", normalized);
-      }
+      localStorage.setItem("arsmart_lang", e.target.value);
       setTimeout(refreshCustomersView, 0);
     }
   });
@@ -1393,9 +1352,7 @@ document.addEventListener("DOMContentLoaded", function () {
   applyCustomerPageLanguage();
   loadCustomers();
 });
-
 </script>
 
 </body>
 </html>
-
