@@ -578,6 +578,13 @@ const AGING_DICT = {
     ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析",
     ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석"
   },
+  "Phân tích chi tiết dư nợ theo từng nhóm 일 quá hạn của từng khách hàng": {
+    en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
+    fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client",
+    zh: "按逾期天数分组详细分析每位客户的未结欠款",
+    ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析",
+    ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석"
+  },
   "Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng": {
     en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
     fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client",
@@ -754,6 +761,21 @@ function tAging(key, fallback) {
   const item = AGING_DICT[key];
   if (item && item[lang]) return item[lang];
   return fallback !== undefined ? fallback : key;
+}
+
+
+function enforceHeaderSubtitleTranslation() {
+  const lang = getLang();
+  const subEl = document.querySelector(".header p");
+  if (!subEl) return;
+  if (lang === "vi") {
+    subEl.textContent = "Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng";
+    return;
+  }
+  const target = tAging("Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng", "");
+  if (target && subEl.textContent !== target) {
+    subEl.textContent = target;
+  }
 }
 
 function applyAgingPageLanguage() {
@@ -1135,6 +1157,14 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   applyAgingPageLanguage();
+  enforceHeaderSubtitleTranslation();
+  setTimeout(enforceHeaderSubtitleTranslation, 150);
+  setTimeout(enforceHeaderSubtitleTranslation, 600);
+  const subTarget = document.querySelector(".header p");
+  if (subTarget && typeof MutationObserver !== "undefined") {
+    const subObs = new MutationObserver(() => enforceHeaderSubtitleTranslation());
+    subObs.observe(subTarget, { childList: true, characterData: true, subtree: true });
+  }
   loadAgingReport();
 });
 
