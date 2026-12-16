@@ -8,7 +8,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-
 *{
     margin:0;
     padding:0;
@@ -24,7 +23,6 @@ body{
 /* =======================
    NAVBAR
 ======================== */
-
 .navbar{
     background:#111827;
     display:flex;
@@ -121,7 +119,6 @@ body{
 /* =======================
    HEADER
 ======================== */
-
 .header{
     background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);
     color:white;
@@ -167,18 +164,13 @@ body{
 }
 
 /* =======================
-   CONTAINER
+   CONTAINER & CARDS
 ======================== */
-
 .container{
     width:min(1400px,95%);
     margin:auto;
     padding:25px 0;
 }
-
-/* =======================
-   BUCKET SUMMARY CARDS
-======================== */
 
 .bucket-grid{
     display:grid;
@@ -216,7 +208,6 @@ body{
 /* =======================
    CHART BOX
 ======================== */
-
 .chart-section{
     background:white;
     border-radius:18px;
@@ -239,7 +230,6 @@ body{
 /* =======================
    TOOLBAR
 ======================== */
-
 .toolbar{
     background:white;
     padding:16px 20px;
@@ -301,7 +291,6 @@ body{
 /* =======================
    TABLE
 ======================== */
-
 .section{
     background:white;
     border-radius:18px;
@@ -368,19 +357,14 @@ tfoot td{
 }
 
 /* =======================
-   FOOTER
+   FOOTER & MOBILE
 ======================== */
-
 .footer{
     text-align:center;
     color:#6b7280;
     padding:30px;
     font-size:14px;
 }
-
-/* =======================
-   MOBILE
-======================== */
 
 @media(max-width:992px){
     .navbar{
@@ -402,55 +386,31 @@ tfoot td{
         transform:translateX(-50%);
     }
 }
-
 </style>
-
 </head>
 <body>
 
 <nav class="navbar">
+  <a href="index.html" class="logo">AR‑Smart</a>
 
-<a href="index.html" class="logo">
-AR‑Smart
-</a>
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html">👥 Khách hàng</a>
+    <a href="invoices.html">📄 Hóa đơn</a>
+    <a href="collections.html">💰 Thu tiền</a>
 
-<div class="nav-links">
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
+      <div class="dropdown-menu" id="otherMenu">
+        <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+        <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+        <a href="agingreport.html" class="active">📈 Báo cáo tuổi nợ</a>
+      </div>
+    </div>
 
-<a href="dashboard.html">
-📊 Tổng quan
-</a>
-
-<a href="customers.html">
-👥 Khách hàng
-</a>
-
-<a href="invoices.html">
-📄 Hóa đơn
-</a>
-
-<a href="collections.html">
-💰 Thu tiền
-</a>
-
-<div class="dropdown">
-  <button type="button" class="dropdown-btn" id="otherMenuBtn">
-    ⚙️ Khác ▾
-  </button>
-
-  <div class="dropdown-menu" id="otherMenu">
-    <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
-    <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
-    <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
-    <a href="agingreport.html" class="active">📈 Báo cáo tuổi nợ</a>
+    <a href="index.html">🏠 Trang chủ</a>
   </div>
-</div>
-
-<a href="index.html">
-🏠 Trang chủ
-</a>
-
-</div>
-
 </nav>
 
 <div class="header">
@@ -552,6 +512,7 @@ AR‑Smart v1.0 MVP
 <br><br>
 Powered by Google Sheets + Apps Script + Vercel
 </div>
+
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -570,20 +531,6 @@ const AGING_DICT = {
     zh: "应收账款账龄报告 (AR Aging)",
     ja: "売掛債権年齢レポート (AR Aging)",
     ko: "매출채권 연령 보고서 (AR Aging)"
-  },
-  "Phân tích chi tiết dư nợ theo từng nhóm days quá hạn của từng khách hàng": {
-    en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
-    fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client",
-    zh: "按逾期天数分组详细分析每位客户的未结欠款",
-    ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析",
-    ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석"
-  },
-  "Phân tích chi tiết dư nợ theo từng nhóm 일 quá hạn của từng khách hàng": {
-    en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
-    fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client",
-    zh: "按逾期天数分组详细分析每位客户的未结欠款",
-    ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析",
-    ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석"
   },
   "Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng": {
     en: "Detailed breakdown of open balances by overdue aging bucket for each customer",
@@ -690,6 +637,13 @@ const AGING_DICT = {
     ja: "顧客",
     ko: "고객사"
   },
+  "KH #": {
+    en: "Cust #",
+    fr: "Client #",
+    zh: "客户 #",
+    ja: "顧客 #",
+    ko: "고객 #"
+  },
   "Đang tính toán báo cáo tuổi nợ...": {
     en: "Calculating AR aging report...",
     fr: "Calcul de la balance âgée...",
@@ -727,69 +681,27 @@ const AGING_DICT = {
   }
 };
 
-function normalizeLang(raw) {
-  if (!raw) return null;
-  const s = String(raw).trim().toLowerCase();
-  if (SUPPORTED_LANGS.includes(s)) return s;
-  if (s.startsWith("vi") || s === "vn") return "vi";
-  if (s.startsWith("en") || s === "us") return "en";
-  if (s.startsWith("fr")) return "fr";
-  if (s.startsWith("zh") || s === "cn" || String(raw).includes("中文")) return "zh";
-  if (s.startsWith("ja") || s === "jp" || String(raw).includes("日本語")) return "ja";
-  if (s.startsWith("ko") || s === "kr" || String(raw).includes("한국어")) return "ko";
-  return null;
-}
-
 function getLang() {
-  const fromStorage = normalizeLang(localStorage.getItem("arsmart_lang"));
-  if (fromStorage) return fromStorage;
-  const sel = document.getElementById("globalLangSelect");
-  if (sel) {
-    const fromSel = normalizeLang(sel.value) || normalizeLang(sel.options[sel.selectedIndex]?.text);
-    if (fromSel) return fromSel;
-  }
-  if (typeof window.arCurrentLang === "string") {
-    const fromGlobal = normalizeLang(window.arCurrentLang);
-    if (fromGlobal) return fromGlobal;
-  }
-  return "vi";
+  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
+  return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
 }
 
-function tAging(key, fallback) {
+function tAging(key) {
   const lang = getLang();
-  if (lang === "vi") return fallback !== undefined ? fallback : key;
-  const item = AGING_DICT[key];
-  if (item && item[lang]) return item[lang];
-  return fallback !== undefined ? fallback : key;
-}
-
-
-function enforceHeaderSubtitleTranslation() {
-  const lang = getLang();
-  const subEl = document.querySelector(".header p");
-  if (!subEl) return;
-  if (lang === "vi") {
-    subEl.textContent = "Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng";
-    return;
-  }
-  const target = tAging("Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng", "");
-  if (target && subEl.textContent !== target) {
-    subEl.textContent = target;
-  }
+  if (lang === "vi") return key;
+  return (AGING_DICT[key] && AGING_DICT[key][lang]) ? AGING_DICT[key][lang] : key;
 }
 
 function applyAgingPageLanguage() {
   const lang = getLang();
-  localStorage.setItem("arsmart_lang", lang);
-
-  document.title = tAging("AR‑Smart | Báo cáo tuổi nợ", "AR‑Smart | Báo cáo tuổi nợ");
+  document.title = tAging("AR‑Smart | Báo cáo tuổi nợ");
 
   const entries = Object.entries(AGING_DICT).sort((a, b) => b[0].length - a[0].length);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
   let node;
   while ((node = walker.nextNode())) {
     const parentTag = node.parentElement ? node.parentElement.tagName : "";
-    if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
 
     if (lang === "vi") {
       if (node._agingOrig !== undefined) node.nodeValue = node._agingOrig;
@@ -800,8 +712,7 @@ function applyAgingPageLanguage() {
     if (!base || !base.trim()) continue;
 
     let nextVal = base;
-    for (let i = 0; i < entries.length; i++) {
-      const [viText, map] = entries[i];
+    for (const [viText, map] of entries) {
       if (map[lang] && nextVal.includes(viText)) {
         nextVal = nextVal.split(viText).join(map[lang]);
       }
@@ -817,27 +728,11 @@ function applyAgingPageLanguage() {
   document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
     if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
     const origPh = el.dataset.origPh;
-    el.setAttribute("placeholder", lang === "vi" ? origPh : tAging(origPh, origPh));
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tAging(origPh));
   });
 
   if (typeof applySystemLanguage === "function") {
     applySystemLanguage(lang);
-  }
-  if (lang !== "vi") {
-    const walker2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let n2;
-    while ((n2 = walker2.nextNode())) {
-      const pTag = n2.parentElement ? n2.parentElement.tagName : "";
-      if (pTag === "SCRIPT" || pTag === "STYLE" || !n2.nodeValue || !n2.nodeValue.trim()) continue;
-      let val = n2.nodeValue;
-      for (let i = 0; i < entries.length; i++) {
-        const [k, map] = entries[i];
-        if (map[lang] && val.includes(k)) {
-          val = val.split(k).join(map[lang]);
-        }
-      }
-      if (val !== n2.nodeValue) n2.nodeValue = val;
-    }
   }
 }
 
@@ -931,7 +826,7 @@ async function loadAgingReport(){
       if (!custMap[cid]) {
         custMap[cid] = {
           customerId: inv.customerId,
-          customerName: "KH #" + inv.customerId,
+          customerName: tAging("KH #") + inv.customerId,
           current: 0, b30: 0, b60: 0, b90: 0, total: 0
         };
       }
@@ -981,7 +876,7 @@ async function loadAgingReport(){
   } catch (err) {
     console.error(err);
     document.getElementById("agingBody").innerHTML =
-      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">${tAging("Không thể tải báo cáo tuổi nợ.", "Không thể tải báo cáo tuổi nợ.")}</td></tr>`;
+      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">${tAging("Không thể tải báo cáo tuổi nợ.")}</td></tr>`;
     applyAgingPageLanguage();
   }
 }
@@ -994,13 +889,13 @@ function renderChart(c0, c30, c60, c90){
     type: "bar",
     data: {
       labels: [
-        tAging("Chưa đến hạn", "Chưa đến hạn"),
-        tAging("1 - 30 ngày", "1 - 30 ngày"),
-        tAging("31 - 60 ngày", "31 - 60 ngày"),
-        tAging("Trên 60 ngày", "Trên 60 ngày")
+        tAging("Chưa đến hạn"),
+        tAging("1 - 30 ngày"),
+        tAging("31 - 60 ngày"),
+        tAging("Trên 60 ngày")
       ],
       datasets: [{
-        label: tAging("Dư nợ (VNĐ)", "Dư nợ (VNĐ)"),
+        label: tAging("Dư nợ (VNĐ)"),
         data: [c0, c30, c60, c90],
         backgroundColor: ["#10b981", "#eab308", "#f97316", "#ef4444"],
         borderRadius: 8,
@@ -1014,7 +909,7 @@ function renderChart(c0, c30, c60, c90){
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: (ctx) => " " + money(ctx.raw) + (getLang() === "vi" ? " đ" : "")
+            label: (ctx) => " " + money(ctx.raw) + (getLang() === "vi" ? " đ" : " VND")
           }
         }
       },
@@ -1061,7 +956,7 @@ function renderTable(list){
   let t0 = 0, t30 = 0, t60 = 0, t90 = 0, tAll = 0;
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tAging("Không có dữ liệu phù hợp.", "Không có dữ liệu phù hợp.")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tAging("Không có dữ liệu phù hợp.")}</td></tr>`;
   } else {
     list.forEach(r => {
       t0 += r.current;
@@ -1095,17 +990,17 @@ function renderTable(list){
 
 function exportAgingCSV(){
   if (!agingRows.length) {
-    alert(tAging("Không có dữ liệu để xuất.", "Không có dữ liệu để xuất."));
+    alert(tAging("Không có dữ liệu để xuất."));
     return;
   }
 
   const headers = [
-    tAging("Khách hàng", "Khách hàng"),
-    tAging("Chưa đến hạn", "Chưa đến hạn"),
-    tAging("1 - 30 ngày", "1 - 30 ngày"),
-    tAging("31 - 60 ngày", "31 - 60 ngày"),
-    tAging("Trên 60 ngày", "Trên 60 ngày"),
-    tAging("Tổng dư nợ", "Tổng dư nợ")
+    tAging("Khách hàng"),
+    tAging("Chưa đến hạn"),
+    tAging("1 - 30 ngày"),
+    tAging("31 - 60 ngày"),
+    tAging("Trên 60 ngày"),
+    tAging("Tổng dư nợ")
   ];
   const lines = [headers.join(",")];
 
@@ -1142,10 +1037,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "globalLangSelect") {
-      const normalized = normalizeLang(e.target.value) || normalizeLang(e.target.options[e.target.selectedIndex]?.text);
-      if (normalized) {
-        localStorage.setItem("arsmart_lang", normalized);
-      }
+      localStorage.setItem("arsmart_lang", e.target.value);
       setTimeout(refreshAgingView, 0);
     }
   });
@@ -1157,17 +1049,8 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   applyAgingPageLanguage();
-  enforceHeaderSubtitleTranslation();
-  setTimeout(enforceHeaderSubtitleTranslation, 150);
-  setTimeout(enforceHeaderSubtitleTranslation, 600);
-  const subTarget = document.querySelector(".header p");
-  if (subTarget && typeof MutationObserver !== "undefined") {
-    const subObs = new MutationObserver(() => enforceHeaderSubtitleTranslation());
-    subObs.observe(subTarget, { childList: true, characterData: true, subtree: true });
-  }
   loadAgingReport();
 });
-
 </script>
 
 </body>
