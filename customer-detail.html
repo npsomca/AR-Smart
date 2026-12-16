@@ -1027,14 +1027,14 @@ const CUST_DETAIL_DICT = {
     ja: "期日内",
     ko: "정상"
   },
-  "入金履歴": {
+  "入金履歴 gần đây": {
     en: "Recent Collections",
     fr: "Encaissements récents",
     zh: "近期回款记录",
     ja: "最近の回収履歴",
     ko: "최근 수금 이력"
   },
-  "回収履歴": {
+  "回収履歴 nợ": {
     en: "Collection Activities",
     fr: "Actions de recouvrement",
     zh: "催收活动",
@@ -1300,6 +1300,13 @@ function applyCustDetailLanguage() {
       }
     }
     nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
+    if (nextVal.includes("gần đây") || nextVal.includes("nợ")) {
+      nextVal = nextVal
+        .replace(/\s*gần đây\s*/gi, " ")
+        .replace(/\s*nợ\s*/gi, " ")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
 
     if (nextVal !== base) {
       if (node._custOrig === undefined) node._custOrig = base;
