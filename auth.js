@@ -1,6 +1,5 @@
 /* =========================================================
    CẤU HÌNH API CHUNG TOÀN HỆ THỐNG AR-SMART
-   (Khi nhân bản cho khách hàng mới chỉ cần đổi URL tại đây)
 ========================================================= */
 window.AR_API_URL =
   "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
@@ -17,11 +16,12 @@ function logoutARSmart() {
 
 /* =========================================================
    TỪ ĐIỂN ĐA NGÔN NGỮ TOÀN HỆ THỐNG (VI - EN - FR - ZH - JA - KO)
-   (Sắp xếp cụm từ dài trước, ngắn sau để thay thế chính xác)
+   (Tự động sắp xếp cụm dài trước, ngắn sau để tránh dịch đè)
 ========================================================= */
-const AR_PHRASES = [
+const RAW_AR_PHRASES = [
   // Navbar & Menu
   ["📊 Tổng quan Công nợ", { en: "📊 Dashboard", fr: "📊 Tableau de bord", zh: "📊 总览看板", ja: "📊 ダッシュボード", ko: "📊 대시보드" }],
+  ["📊 Tổng quan", { en: "📊 Receivables Overview", fr: "📊 Aperçu", zh: "📊 总览", ja: "📊 サマリー", ko: "📊 현황" }],
   ["👥 Khách hàng", { en: "👥 Customers", fr: "👥 Clients", zh: "👥 客户管理", ja: "👥 顧客管理", ko: "👥 고객 관리" }],
   ["📄 Hóa đơn", { en: "📄 Invoices", fr: "📄 Factures", zh: "📄 发票管理", ja: "📄 請求書", ko: "📄 청구서" }],
   ["💰 Thu tiền", { en: "💰 Collections", fr: "💰 Encaissements", zh: "💰 收款记录", ja: "💰 入金管理", ko: "💰 수금 내역" }],
@@ -34,106 +34,66 @@ const AR_PHRASES = [
   ["🏠 Trang chủ", { en: "🏠 Home", fr: "🏠 Accueil", zh: "🏠 首页", ja: "🏠 ホーム", ko: "🏠 홈" }],
   ["Thoát", { en: "Logout", fr: "Déconnexion", zh: "退出", ja: "ログアウト", ko: "로그아웃" }],
 
-  // Dashboard Header & KPI Cards
+  // Trang Import Excel / CSV (Fix triệt để lỗi sót tiếng Việt)
+  ["Import dữ liệu Excel / CSV", { en: "Import Excel / CSV Data", fr: "Importer des données Excel / CSV", zh: "导入 Excel / CSV 数据", ja: "Excel / CSV データのインポート", ko: "Excel / CSV 데이터 가져오기" }],
+  ["Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Google Sheets", { en: "Bulk import Customer master data or AR Invoices into Google Sheets", fr: "Import en masse des clients ou factures dans Google Sheets", zh: "批量导入客户名录或应收发票至 Google 表格", ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込", ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기" }],
+  ["1. Import Danh mục Khách hàng", { en: "1. Import Customer Directory", fr: "1. Importer la liste des clients", zh: "1. 导入客户名录", ja: "1. 顧客一覧のインポート", ko: "1. 고객 목록 가져오기" }],
+  ["2. Import Hóa đơn Công nợ", { en: "2. Import AR Invoices", fr: "2. Importer les factures clients", zh: "2. 导入应收账款发票", ja: "2. 売掛請求書のインポート", ko: "2. 미수 청구서 가져오기" }],
+  ["Cột chuẩn:", { en: "Standard columns:", fr: "Colonnes standards :", zh: "标准列：", ja: "標準列：", ko: "표준 열:" }],
+  ["(Mã KH hoặc Tên KH)", { en: "(Customer Code or Customer Name)", fr: "(Code ou nom client)", zh: "（客户编码或客户名称）", ja: "（顧客コードまたは顧客名）", ko: "(고객 코드 또는 고객명)" }],
+  ["Chọn hoặc kéo thả file Excel / CSV Khách hàng", { en: "Select or drag and drop Customer Excel / CSV file", fr: "Sélectionner ou glisser un fichier Excel / CSV clients", zh: "选择或拖放客户 Excel / CSV 文件", ja: "顧客 Excel / CSV ファイルを選択またはドラッグ＆ドロップ", ko: "고객 Excel / CSV 파일 선택 또는 끌어다 놓기" }],
+  ["Chọn hoặc kéo thả file Excel / CSV Hóa đơn", { en: "Select or drag and drop Invoice Excel / CSV file", fr: "Sélectionner ou glisser un fichier Excel / CSV factures", zh: "选择或拖放发票 Excel / CSV 文件", ja: "請求書 Excel / CSV ファイルを選択またはドラッグ＆ドロップ", ko: "청구서 Excel / CSV 파일 선택 또는 끌어다 놓기" }],
+  ["Hỗ trợ .xlsx, .xls, .csv", { en: "Supports .xlsx, .xls, .csv", fr: "Prend en charge .xlsx, .xls, .csv", zh: "支持 .xlsx、.xls、.csv", ja: ".xlsx、.xls、.csv 対応", ko: ".xlsx, .xls, .csv 지원" }],
+  ["Tự động cộng dư nợ cho khách hàng tương ứng", { en: "Automatically adds balance to the matching customer", fr: "Ajoute automatiquement le solde au client correspondant", zh: "自动累加至对应客户的欠款余额", ja: "該当顧客の残高へ自動加算されます", ko: "해당 고객의 잔액에 자동으로 합산됩니다" }],
+  ["⬇️ Tải file Excel mẫu chuẩn", { en: "⬇️ Download Excel Template", fr: "⬇️ Télécharger le modèle Excel", zh: "⬇️ 下载标准 Excel 模板", ja: "⬇️ 標準 Excel テンプレート", ko: "⬇️ 표준 Excel 템플릿 다운로드" }],
+  ["🚀 Đẩy dữ liệu lên hệ thống", { en: "🚀 Upload to System", fr: "🚀 Envoyer vers le système", zh: "🚀 上传至系统", ja: "🚀 システムへアップロード", ko: "🚀 시스템에 업로드" }],
+  ["👁️ Xem trước dữ liệu", { en: "👁️ Data Preview", fr: "👁️ Aperçu des données", zh: "👁️ 数据预览", ja: "👁️ データプレビュー", ko: "👁️ 데이터 미리보기" }],
+  ["Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets", { en: "Review data carefully before uploading to Google Sheets", fr: "Vérifiez les données avant l'envoi vers Google Sheets", zh: "上传至 Google 表格前请仔细核对数据", ja: "Google スプレッドシートへ送信する前に内容をご確認ください", ko: "Google 스프레드시트로 업로드하기 전에 데이터를 확인하세요" }],
+  ["Chưa có file nào được chọn để xem trước.", { en: "No file selected for preview yet.", fr: "Aucun fichier sélectionné pour l'aperçu.", zh: "尚未选择任何文件进行预览。", ja: "プレビューするファイルが選択されていません。", ko: "미리볼 파일이 아직 선택되지 않았습니다." }],
+  ["dòng hợp lệ", { en: "valid rows", fr: "lignes valides", zh: "条有效数据", ja: "件の有効データ", ko: "개 유효 행" }],
+  ["dòng", { en: "rows", fr: "lignes", zh: "行", ja: "行", ko: "행" }],
+
+  // Các cụm từ dùng chung toàn hệ thống
+  ["Phân tích chi tiết dư nợ theo từng nhóm ngày quá hạn của từng khách hàng", { en: "Detailed breakdown of open balances by overdue aging bucket for each customer", fr: "Analyse détaillée des soldes ouverts par tranche de retard pour chaque client", zh: "按逾期天数分组详细分析每位客户的未结欠款", ja: "顧客ごとの滞留日数グループ別未回収残高の詳細分析", ko: "고객사별 연체 일수 구간에 따른 미수 잔액 상세 분석" }],
+  ["Theo dõi các khoản thanh toán, phiếu thu và tự động trừ dư nợ công nợ", { en: "Track payments, receipts, and automatic AR balance deductions", fr: "Suivez les paiements, reçus et déductions automatiques des créances", zh: "跟踪付款、收据并自动冲减应收账款余额", ja: "入金・領収書を追跡し、売掛残高を自動消込", ko: "결제 내역과 영수증을 추적하고 미수 잔액을 자동 차감" }],
+  ["Theo dõi hạn mức tín dụng, dư nợ và rủi ro tín dụng của từng khách hàng", { en: "Monitor credit limits, balances, and credit risk for each customer", fr: "Suivez les limites de crédit, soldes et risques crédit de chaque client", zh: "监控每位客户的信用额度、余额与信用风险", ja: "顧客ごとの与信枠、残高、与信リスクを監視", ko: "고객별 신용 한도, 잔액 및 신용 리스크 모니터링" }],
+  ["Nhật ký cuộc gọi, email nhắc nợ, gặp gỡ khách hàng và cam kết thanh toán", { en: "Log of calls, payment reminders, customer meetings, and payment promises", fr: "Journal des appels, relances e-mail, visites clients et promesses de paiement", zh: "电话沟通、催款邮件、客户拜访及付款承诺记录", ja: "架電・督促メール・顧客訪問・支払約束のログ", ko: "전화 통화, 납부 독촉 이메일, 고객 미팅 및 지급 약속 기록" }],
+  ["Quản lý và phê duyệt đề xuất tăng hoặc điều chỉnh hạn mức tín dụng khách hàng", { en: "Manage and approve proposals to increase or adjust customer credit limits", fr: "Gérer et approuver les demandes d'augmentation ou d'ajustement de limite de crédit", zh: "管理和审批客户信用额度的增加或调整申请", ja: "顧客の与信枠増額・調整提案の管理と承認", ko: "고객 신용 한도 증액 또는 조정 제안 관리 및 승인" }],
+  ["Báo cáo tuổi nợ (AR Aging Report)", { en: "AR Aging Report", fr: "Rapport de balance âgée (AR Aging)", zh: "应收账款账龄报告 (AR Aging)", ja: "売掛債権年齢レポート (AR Aging)", ko: "매출채권 연령 보고서 (AR Aging)" }],
+  ["Lịch sử thu tiền", { en: "Collection History", fr: "Historique des encaissements", zh: "回款记录", ja: "入金履歴", ko: "수금 내역" }],
+  ["Danh sách khách hàng", { en: "Customer Directory", fr: "Liste des clients", zh: "客户名录", ja: "顧客一覧", ko: "고객 목록" }],
+  ["Danh sách hóa đơn", { en: "Invoice List", fr: "Liste des factures", zh: "发票列表", ja: "請求書一覧", ko: "청구서 목록" }],
+  ["Hoạt động thu hồi", { en: "Collection Activities", fr: "Activités de recouvrement", zh: "催收活动", ja: "回収活動", ko: "채권 회수 활동" }],
+  ["Yêu cầu tín dụng", { en: "Credit Requests", fr: "Demandes de crédit", zh: "信用申请", ja: "与信申請", ko: "신용 요청" }],
   ["Tổng quan", { en: "Receivables Overview", fr: "Aperçu des créances", zh: "应收账款总览", ja: "売掛金サマリー", ko: "매출채권 현황" }],
-  ["Làm mới số liệu", { en: "Refresh Data", fr: "Actualiser", zh: "刷新数据", ja: "データ更新", ko: "새로고침" }],
-  ["Cập nhật lúc", { en: "Updated at", fr: "Mis à jour à", zh: "更新时间", ja: "更新時刻", ko: "업데이트:" }],
-  ["hôm nay", { en: "today", fr: "aujourd'hui", zh: "今天", ja: "本日", ko: "오늘" }],
-  ["Tổng hóa đơn", { en: "Total Invoices", fr: "Total Factures", zh: "发票总数", ja: "請求書総数", ko: "총 청구서" }],
-  ["hóa đơn còn dư nợ", { en: "open invoices", fr: "factures impayées", zh: "张未结发票", ja: "件の未収請求書", ko: "건 미수 청구서" }],
-  ["Tổng công nợ", { en: "Total Receivables", fr: "Total des créances", zh: "应收账款总额", ja: "売掛金合計", ko: "총 매출채권" }],
-  ["Tổng xuất:", { en: "Total Billed:", fr: "Total facturé :", zh: "累计开票：", ja: "請求総額：", ko: "총 발행액:" }],
-  ["Hóa đơn quá hạn", { en: "Overdue Invoices", fr: "Factures échues", zh: "逾期发票", ja: "延滞請求書", ko: "연체 청구서" }],
-  ["Giá trị quá hạn:", { en: "Overdue Amount:", fr: "Montant échu :", zh: "逾期金额：", ja: "延滞金額：", ko: "연체 금액:" }],
-  ["Tỷ lệ quá hạn", { en: "Overdue Rate", fr: "Taux de retard", zh: "逾期率", ja: "延滞率", ko: "연체율" }],
-  ["Tính trên số lượng hóa đơn", { en: "Based on invoice count", fr: "Basé sur le nombre de factures", zh: "按发票数量计算", ja: "請求書件数ベース", ko: "청구서 건수 기준" }],
   ["Chưa đến hạn", { en: "Current (Not Due)", fr: "Non échu", zh: "未到期", ja: "期日前", ko: "만기 전" }],
   ["1 - 30 ngày", { en: "1 - 30 Days", fr: "1 - 30 jours", zh: "1 - 30 天", ja: "1〜30日", ko: "1 - 30일" }],
   ["31 - 60 ngày", { en: "31 - 60 Days", fr: "31 - 60 jours", zh: "31 - 60 天", ja: "31〜60日", ko: "31 - 60일" }],
-  ["61 - 90 ngày", { en: "61 - 90 Days", fr: "61 - 90 jours", zh: "61 - 90 天", ja: "61〜90日", ko: "61 - 90일" }],
   ["Trên 60 ngày", { en: "Over 60 Days", fr: "Plus de 60 jours", zh: "60 天以上", ja: "60日超", ko: "60일 초과" }],
-  ["Trên 90 ngày", { en: "Over 90 Days", fr: "Plus de 90 jours", zh: "90 天以上", ja: "90日超", ko: "90일 초과" }],
-  ["Phân bổ dư nợ theo tuổi nợ", { en: "AR Aging Distribution", fr: "Répartition par âge", zh: "账龄分布", ja: "滞留期間分布", ko: "채권 연령 분포" }],
-  ["Cơ cấu Trong hạn / Quá hạn", { en: "Current vs. Overdue Mix", fr: "Répartition Échu / Non échu", zh: "正常与逾期结构", ja: "期日内・延滞構成", ko: "정상·연체 구성" }],
-  ["Khách hàng dư nợ cao", { en: "Top Receivable Customers", fr: "Principaux débiteurs", zh: "高欠款客户", ja: "売掛残高上位顧客", ko: "미수금 상위 고객" }],
-  ["Dùng hạn mức", { en: "Credit Usage", fr: "Utilisation limite", zh: "额度使用率", ja: "与信枠利用", ko: "한도 사용률" }],
-  ["Tình trạng", { en: "Status", fr: "Statut", zh: "状态", ja: "ステータス", ko: "상태" }],
-  ["Trong hạn", { en: "Current", fr: "Non échu", zh: "正常", ja: "期日内", ko: "정상" }],
-  ["Không có hóa đơn quá hạn.", { en: "No overdue invoices.", fr: "Aucune facture échue.", zh: "暂无逾期发票。", ja: "延滞請求書はありません。", ko: "연체 청구서가 없습니다." }],
-  ["Chưa có dữ liệu khách hàng.", { en: "No customer data available.", fr: "Aucune donnée client.", zh: "暂无客户数据。", ja: "顧客データがありません。", ko: "고객 데이터가 없습니다." }],
-  ["Trễ", { en: "Late", fr: "Retard", zh: "逾期", ja: "延滞", ko: "연체" }],
-  ["ngày", { en: "days", fr: "jours", zh: "天", ja: "日", ko: "일" }],
-
-  // Biểu đồ & Bảng trên Dashboard + các trang chức năng
-  ["Phân bổ tuổi nợ", { en: "AR Aging Distribution", fr: "Répartition par âge", zh: "账龄分布", ja: "滞留期間分布", ko: "채권 연령 분포" }],
-  ["Top khách hàng dư nợ cao", { en: "Top Customers by Balance", fr: "Top clients débiteurs", zh: "欠款最高客户排行", ja: "売掛残高上位顧客", ko: "미수금 상위 고객" }],
-  ["Hóa đơn quá hạn cần xử lý", { en: "Overdue Invoices Action List", fr: "Factures échues à traiter", zh: "待处理逾期发票", ja: "要対応の延滞請求書", ko: "조치 필요 연체 청구서" }],
-  ["Danh sách khách hàng", { en: "Customer Directory", fr: "Liste des clients", zh: "客户名录", ja: "顧客一覧", ko: "고객 목록" }],
-  ["Danh sách hóa đơn", { en: "Invoice List", fr: "Liste des factures", zh: "发票列表", ja: "請求書一覧", ko: "청구서 목록" }],
-  ["Lịch sử thu tiền", { en: "Collection History", fr: "Historique des encaissements", zh: "收款记录", ja: "入金履歴", ko: "수금 내역" }],
-  ["Tổng dư nợ", { en: "Total Outstanding", fr: "Encours total", zh: "总未收余额", ja: "総売掛残高", ko: "총 미수 잔액" }],
-  ["Nợ quá hạn", { en: "Overdue Debt", fr: "Créances échues", zh: "逾期账款", ja: "延滞債権", ko: "연체 채권" }],
-  ["Đã thu hồi", { en: "Collected", fr: "Encaissé", zh: "已回款", ja: "回収済", ko: "수금 완료" }],
-  ["Tỷ lệ thu hồi", { en: "Collection Rate", fr: "Taux de recouvrement", zh: "回款率", ja: "回収率", ko: "수금률" }],
-
-  // Cột bảng dữ liệu (Tables)
-  ["Mã KH", { en: "Customer Code", fr: "Code Client", zh: "客户编号", ja: "顧客コード", ko: "고객 코드" }],
-  ["Tên khách hàng", { en: "Customer Name", fr: "Nom du client", zh: "客户全称", ja: "顧客名称", ko: "고객사명" }],
-  ["Khách hàng", { en: "Customer", fr: "Client", zh: "客户名称", ja: "顧客名", ko: "고객사" }],
-  ["Mã số thuế", { en: "Tax Code", fr: "N° Fiscal", zh: "税号", ja: "法人番号", ko: "사업자번호" }],
-  ["Ngành hàng", { en: "Industry", fr: "Secteur", zh: "行业", ja: "業種", ko: "업종" }],
   ["Hạn mức tín dụng", { en: "Credit Limit", fr: "Limite de crédit", zh: "信用额度", ja: "与信限度額", ko: "신용한도" }],
-  ["Hạn mức hiện tại", { en: "Current Limit", fr: "Limite actuelle", zh: "当前额度", ja: "現行与信枠", ko: "현재 한도" }],
-  ["Hạn mức đề xuất", { en: "Proposed Limit", fr: "Limite proposée", zh: "申请额度", ja: "申請与信枠", ko: "요청 한도" }],
   ["Dư nợ hiện tại", { en: "Current Balance", fr: "Solde actuel", zh: "当前欠款", ja: "現在残高", ko: "현재 잔액" }],
-  ["Số hóa đơn", { en: "Invoice No.", fr: "N° Facture", zh: "发票号码", ja: "請求書番号", ko: "청구서 번호" }],
-  ["Ngày hóa đơn", { en: "Invoice Date", fr: "Date facture", zh: "开票日期", ja: "請求日", ko: "발행일" }],
-  ["Ngày HĐ", { en: "Invoice Date", fr: "Date facture", zh: "开票日期", ja: "請求日", ko: "발행일" }],
-  ["Hạn thanh toán", { en: "Due Date", fr: "Échéance", zh: "到期日", ja: "支払期日", ko: "만기일" }],
-  ["Giá trị HĐ", { en: "Invoice Amount", fr: "Montant TTC", zh: "发票金额", ja: "請求金額", ko: "청구 금액" }],
-  ["Tổng tiền", { en: "Total Amount", fr: "Montant total", zh: "总金额", ja: "合計金額", ko: "총 금액" }],
-  ["Đã thanh toán", { en: "Paid Amount", fr: "Montant payé", zh: "已付金额", ja: "入金済額", ko: "수금액" }],
-  ["Đã thu", { en: "Paid", fr: "Payé", zh: "已收", ja: "入金済", ko: "수금됨" }],
-  ["Còn nợ", { en: "Outstanding", fr: "Reste dû", zh: "未收余额", ja: "未収残高", ko: "미수 잔액" }],
-  ["Quá hạn", { en: "Overdue", fr: "Retard", zh: "逾期天数", ja: "延滞日数", ko: "연체 일수" }],
+  ["Khách hàng", { en: "Customer", fr: "Client", zh: "客户", ja: "顧客", ko: "고객사" }],
   ["Trạng thái", { en: "Status", fr: "Statut", zh: "状态", ja: "ステータス", ko: "상태" }],
   ["Thao tác", { en: "Actions", fr: "Actions", zh: "操作", ja: "操作", ko: "작업" }],
-  ["Số phiếu thu", { en: "Receipt No.", fr: "N° Reçu", zh: "收款单号", ja: "入金伝票番号", ko: "영수증 번호" }],
-  ["Ngày thu", { en: "Payment Date", fr: "Date paiement", zh: "收款日期", ja: "入金日", ko: "수금일" }],
-  ["Số tiền thu", { en: "Amount Received", fr: "Montant encaissé", zh: "收款金额", ja: "入金額", ko: "수금액" }],
-  ["Hình thức", { en: "Method", fr: "Mode", zh: "付款方式", ja: "支払方法", ko: "결제 수단" }],
-  ["Ngày hẹn trả", { en: "Promised Date", fr: "Date promise", zh: "承诺付款日", ja: "入金予定日", ko: "지급 약속일" }],
-  ["Số tiền cam kết", { en: "Promised Amount", fr: "Montant promis", zh: "承诺金额", ja: "確約金額", ko: "약속 금액" }],
-  ["Người phụ trách", { en: "Owner", fr: "Responsable", zh: "负责人", ja: "担当者", ko: "담당자" }],
-  ["Kết quả", { en: "Result", fr: "Résultat", zh: "跟进结果", ja: "対応結果", ko: "결과" }],
-  ["Lý do", { en: "Reason", fr: "Motif", zh: "申请原因", ja: "申請理由", ko: "사유" }],
-
-  // Nút bấm & Trạng thái
-  ["Thêm khách hàng", { en: "+ Add Customer", fr: "+ Nouveau client", zh: "+ 新增客户", ja: "+ 顧客追加", ko: "+ 고객 추가" }],
-  ["Ghi nhận thu tiền", { en: "+ Record Payment", fr: "+ Enregistrer paiement", zh: "+ 录入收款", ja: "+ 入金登録", ko: "+ 수금 등록" }],
-  ["Tạo cam kết", { en: "+ New Promise", fr: "+ Nouvelle promesse", zh: "+ 新增承诺", ja: "+ 確約登録", ko: "+ 약속 등록" }],
-  ["Ghi nhận hoạt động", { en: "+ Log Activity", fr: "+ Ajouter action", zh: "+ 记录催收", ja: "+ 履歴登録", ko: "+ 활동 기록" }],
-  ["Tạo yêu cầu", { en: "+ New Request", fr: "+ Nouvelle demande", zh: "+ 提交申请", ja: "+ 申請作成", ko: "+ 요청 등록" }],
-  ["Nhắc Zalo", { en: "Zalo Remind", fr: "Relance Zalo", zh: "Zalo 催款", ja: "Zalo督促", ko: "Zalo 알림" }],
-  ["Duyệt", { en: "Approve", fr: "Approuver", zh: "批准", ja: "承認", ko: "승인" }],
-  ["Từ chối", { en: "Reject", fr: "Refuser", zh: "拒绝", ja: "却下", ko: "반려" }],
   ["Tất cả", { en: "All", fr: "Tous", zh: "全部", ja: "すべて", ko: "전체" }],
-  ["Chuyển khoản", { en: "Bank Transfer", fr: "Virement bancaire", zh: "银行转账", ja: "銀行振込", ko: "계좌이체" }],
-  ["Tiền mặt", { en: "Cash", fr: "Espèces", zh: "现金", ja: "現金", ko: "현금" }],
-  ["1. Import Danh mục Khách hàng", { en: "1. Import Customer Master", fr: "1. Importer les clients", zh: "1. 批量导入客户名单", ja: "1. 顧客マスタ一括取込", ko: "1. 고객 목록 일괄 업로드" }],
-  ["2. Import Hóa đơn Công nợ", { en: "2. Import AR Invoices", fr: "2. Importer les factures", zh: "2. 批量导入应收发票", ja: "2. 売掛請求書一括取込", ko: "2. 미수 청구서 일괄 업로드" }],
-  ["⬇️ Tải file Excel mẫu chuẩn", { en: "⬇️ Download Excel Template", fr: "⬇️ Télécharger modèle Excel", zh: "⬇️ 下载标准 Excel 模板", ja: "⬇️ 標準Excelテンプレート", ko: "⬇️ 표준 Excel 양식 다운로드" }],
-  ["🚀 Đẩy dữ liệu lên hệ thống", { en: "🚀 Upload to System", fr: "🚀 Envoyer vers le système", zh: "🚀 同步上传至系统", ja: "🚀 システムへ一括登録", ko: "🚀 시스템에 업로드" }]
+  ["Hủy", { en: "Cancel", fr: "Annuler", zh: "取消", ja: "キャンセル", ko: "취소" }],
+  ["ngày", { en: "days", fr: "jours", zh: "天", ja: "日", ko: "일" }]
 ];
 
+// QUAN TRỌNG: Sắp xếp cụm dài nhất lên đầu để không bao giờ bị từ ngắn dịch đè
+const AR_PHRASES = RAW_AR_PHRASES.slice().sort((a, b) => b[0].length - a[0].length);
+
 const AR_PLACEHOLDER_DICT = {
-  "Tìm khách hàng": { en: "Search customer...", fr: "Rechercher un client...", zh: "搜索客户...", ja: "顧客を検索...", ko: "고객 검색..." },
+  "Tìm theo tên khách hàng, mã KH hoặc mã số thuế": { en: "Search by customer name, code, or tax ID...", fr: "Rechercher par nom client, code ou N° fiscal...", zh: "按客户名称、编号或税号搜索...", ja: "顧客名・顧客コード・税番号で検索...", ko: "고객명, 고객 코드 또는 사업자번호로 검색..." },
+  "Tìm theo số phiếu thu, khách hàng hoặc hóa đơn": { en: "Search by receipt no., customer, or invoice...", fr: "Rechercher par N° reçu, client ou facture...", zh: "按收据号、客户或发票搜索...", ja: "領収書番号・顧客・請求書で検索...", ko: "영수증 번호, 고객사 또는 청구서로 검색..." },
+  "Tìm theo khách hàng, kết quả trao đổi": { en: "Search by customer, outcome, or owner...", fr: "Rechercher par client, résultat ou responsable...", zh: "按客户、沟通结果或负责人搜索...", ja: "顧客・結果・担当者で検索...", ko: "고객사, 논의 결과 또는 담당자 검색..." },
+  "Tìm theo khách hàng, mã yêu cầu": { en: "Search by customer, request ID, or reason...", fr: "Rechercher par client, ID de demande ou motif...", zh: "按客户、申请编号或原因搜索...", ja: "顧客・申請ID・理由で検索...", ko: "고객사, 요청 코드 또는 사유 검색..." },
   "Tìm theo tên khách hàng": { en: "Search by customer name...", fr: "Rechercher par nom de client...", zh: "按客户名称搜索...", ja: "顧客名で検索...", ko: "고객명으로 검색..." },
-  "Tìm số hóa đơn": { en: "Search invoice no...", fr: "Rechercher N° facture...", zh: "搜索发票号...", ja: "請求書番号で検索...", ko: "청구서 번호 검색..." },
-  "Tìm kiếm": { en: "Search...", fr: "Rechercher...", zh: "搜索...", ja: "検索...", ko: "검색..." }
+  "Tìm khách hàng": { en: "Search customer...", fr: "Rechercher un client...", zh: "搜索客户...", ja: "顧客を検索...", ko: "고객 검색..." }
 };
 
 let arCurrentLang = localStorage.getItem("arsmart_lang") || "vi";
+let _isTranslatingDOM = false;
 
 function translateString(str, lang) {
   let result = str;
@@ -151,7 +111,7 @@ function translateString(str, lang) {
 
 function translateNodeText(node, lang) {
   if (lang === "vi") {
-    if (node._origText !== undefined) {
+    if (node._origText !== undefined && node.nodeValue !== node._origText) {
       node.nodeValue = node._origText;
     }
     return;
@@ -162,41 +122,48 @@ function translateNodeText(node, lang) {
   const translated = translateString(baseText, lang);
   if (translated !== baseText) {
     if (node._origText === undefined) node._origText = baseText;
-    node.nodeValue = translated;
+    if (node.nodeValue !== translated) node.nodeValue = translated;
   }
 }
 
 function applySystemLanguage(lang) {
-  const validLangs = ["vi", "en", "fr", "zh", "ja", "ko"];
-  arCurrentLang = validLangs.includes(lang) ? lang : "vi";
-  localStorage.setItem("arsmart_lang", arCurrentLang);
-  document.documentElement.lang = arCurrentLang;
+  if (_isTranslatingDOM) return;
+  _isTranslatingDOM = true;
 
-  const sel = document.getElementById("globalLangSelect");
-  if (sel) sel.value = arCurrentLang;
+  try {
+    const validLangs = ["vi", "en", "fr", "zh", "ja", "ko"];
+    arCurrentLang = validLangs.includes(lang) ? lang : "vi";
+    localStorage.setItem("arsmart_lang", arCurrentLang);
+    document.documentElement.lang = arCurrentLang;
 
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-  let node;
-  while ((node = walker.nextNode())) {
-    const parentTag = node.parentElement ? node.parentElement.tagName : "";
-    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
-    translateNodeText(node, arCurrentLang);
-  }
+    const sel = document.getElementById("globalLangSelect");
+    if (sel && sel.value !== arCurrentLang) sel.value = arCurrentLang;
 
-  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
-    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder");
-    const orig = el.dataset.origPh;
-    if (arCurrentLang === "vi") {
-      el.setAttribute("placeholder", orig);
-      return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parentTag = node.parentElement ? node.parentElement.tagName : "";
+      if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
+      translateNodeText(node, arCurrentLang);
     }
-    for (const key in AR_PLACEHOLDER_DICT) {
-      if (orig.toLowerCase().includes(key.toLowerCase())) {
-        el.setAttribute("placeholder", AR_PLACEHOLDER_DICT[key][arCurrentLang]);
-        break;
+
+    document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+      if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder");
+      const orig = el.dataset.origPh;
+      if (arCurrentLang === "vi") {
+        el.setAttribute("placeholder", orig);
+        return;
       }
-    }
-  });
+      for (const key in AR_PLACEHOLDER_DICT) {
+        if (orig.toLowerCase().includes(key.toLowerCase())) {
+          el.setAttribute("placeholder", AR_PLACEHOLDER_DICT[key][arCurrentLang]);
+          break;
+        }
+      }
+    });
+  } finally {
+    _isTranslatingDOM = false;
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -247,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let translateTimer = null;
   const observer = new MutationObserver(() => {
-    if (arCurrentLang !== "vi") {
+    if (arCurrentLang !== "vi" && !_isTranslatingDOM) {
       clearTimeout(translateTimer);
       translateTimer = setTimeout(() => applySystemLanguage(arCurrentLang), 120);
     }
