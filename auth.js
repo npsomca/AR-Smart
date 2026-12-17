@@ -21,6 +21,66 @@ window.AR_CURRENCY =
   currentUser && currentUser.currency && String(currentUser.currency).trim()
     ? String(currentUser.currency).trim().toUpperCase()
     : "VND";
+/* =========================================================
+   PHÂN QUYỀN TRUY CẬP TRANG THEO GÓI DỊCH VỤ (STARTER / PRO / ENTERPRISE)
+========================================================= */
+window.AR_PLAN =
+  currentUser && currentUser.plan
+    ? String(currentUser.plan).trim().toUpperCase()
+    : "STARTER";
+
+// Danh sách các trang được phép mở theo từng gói
+const PLAN_ALLOWED_PAGES = {
+  STARTER: [
+    "index.html",
+    "dashboard.html",
+    "customers.html",
+    "invoices.html",
+    "collections.html",
+    "agingreport.html"
+  ],
+  PRO: [
+    "index.html",
+    "dashboard.html",
+    "customers.html",
+    "invoices.html",
+    "collections.html",
+    "agingreport.html",
+    "promisetopay.html",
+    "collectionactivities.html",
+    "creditrequest.html",
+    "import.html"
+  ],
+  ENTERPRISE: ["*"] // Mở toàn bộ trang
+};
+
+// Kiểm tra quyền ngay khi mở trang
+(function enforcePlanAccess() {
+  const allowed = PLAN_ALLOWED_PAGES[window.AR_PLAN] || PLAN_ALLOWED_PAGES.STARTER;
+  if (allowed.includes("*")) return;
+
+  const currentPage = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  if (!allowed.includes(currentPage)) {
+    alert(
+      "Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ arsmart.support@gmail.com để nâng cấp!"
+    );
+    window.location.replace("dashboard.html");
+  }
+})();
+
+// Tự động ẩn các mục menu không thuộc gói của khách
+document.addEventListener("DOMContentLoaded", function () {
+  const allowed = PLAN_ALLOWED_PAGES[window.AR_PLAN] || PLAN_ALLOWED_PAGES.STARTER;
+  if (allowed.includes("*")) return;
+
+  document.querySelectorAll("nav a[href]").forEach(link => {
+    const href = (link.getAttribute("href") || "").toLowerCase();
+    if (href.endsWith(".html") && !allowed.includes(href)) {
+      link.style.display = "none";
+    }
+  });
+});
+
 
 const CURRENCY_CONFIG = {
   VND: { symbol: "₫", pos: "suffix", decimals: 0, zeroDecimalUnit: true, locale: "vi-VN" },
