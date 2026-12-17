@@ -423,6 +423,35 @@ body{
 }
 
 /* =======================
+   KHÓA TÍNH NĂNG GÓI PRO (STARTER)
+======================== */
+.ar-plan-locked {
+    position: relative;
+    opacity: 0.65;
+    filter: grayscale(35%);
+    cursor: pointer;
+}
+
+.ar-plan-locked:hover {
+    opacity: 0.85;
+}
+
+.ar-lock-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* =======================
    FOOTER
 ======================== */
 footer{
@@ -589,7 +618,7 @@ footer{
         </ul>
       </a>
 
-      <a href="creditrequest.html" class="card">
+      <a href="creditrequest.html" class="card" data-min-plan="PRO">
         <h3 data-i18n="c4_title">💳 Quản lý tín dụng</h3>
         <ul>
           <li data-i18n="c4_li1">Phê duyệt hạn mức tín dụng</li>
@@ -611,7 +640,7 @@ footer{
       </div>
 
       <div class="qs-grid">
-        <a href="import.html" class="qs-item">
+        <a href="import.html" class="qs-item" data-min-plan="PRO">
           <div>
             <span class="qs-step" data-i18n="qs_s1_badge">Bước 1 • Khởi tạo dữ liệu</span>
             <h4 data-i18n="qs_s1_title">📥 Import Khách hàng & Hóa đơn</h4>
@@ -976,7 +1005,7 @@ const translations = {
 };
 
 let currentLang = "vi";
-let syncState = "loading"; // loading | live | empty
+let syncState = "loading";
 let previewNumbers = {
   total: 0,
   current: 0,
@@ -1066,7 +1095,6 @@ async function syncHomePreview(){
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Hiển thị tên công ty của user đang đăng nhập ở thanh dưới cùng
   if (typeof currentUser !== "undefined" && currentUser && currentUser.company) {
     const compEl = document.getElementById("activeCompanyLabel");
     if (compEl) compEl.innerText = currentUser.company;
@@ -1076,7 +1104,6 @@ document.addEventListener("DOMContentLoaded", function () {
   applyHomeLanguage(savedLang);
   syncHomePreview();
 
-  // Đồng bộ ngôn ngữ khi người dùng đổi trên dropdown của auth.js
   const globalLangSel = document.getElementById("globalLangSelect");
   if (globalLangSel) {
     globalLangSel.addEventListener("change", function () {
