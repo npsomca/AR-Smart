@@ -14,6 +14,7 @@ window.AR_API_URL =
   currentUser && currentUser.apiUrl && String(currentUser.apiUrl).trim()
     ? String(currentUser.apiUrl).trim()
     : MASTER_API_URL;
+
 /* =========================================================
    ĐỊNH DẠNG TIỀN TỆ CHUẨN ĐA QUỐC GIA (VND, USD, KRW, JPY, EUR, CNY)
 ========================================================= */
@@ -21,6 +22,7 @@ window.AR_CURRENCY =
   currentUser && currentUser.currency && String(currentUser.currency).trim()
     ? String(currentUser.currency).trim().toUpperCase()
     : "VND";
+
 /* =========================================================
    PHÂN QUYỀN TRUY CẬP TRANG THEO GÓI DỊCH VỤ (STARTER / PRO / ENTERPRISE)
 ========================================================= */
@@ -29,7 +31,6 @@ window.AR_PLAN =
     ? String(currentUser.plan).trim().toUpperCase()
     : "STARTER";
 
-// Danh sách các trang được phép mở theo từng gói
 const PLAN_ALLOWED_PAGES = {
   STARTER: [
     "index.html",
@@ -51,7 +52,7 @@ const PLAN_ALLOWED_PAGES = {
     "creditrequest.html",
     "import.html"
   ],
-  ENTERPRISE: ["*"] // Mở toàn bộ trang
+  ENTERPRISE: ["*"]
 };
 
 // Kiểm tra quyền ngay khi mở trang
@@ -68,19 +69,38 @@ const PLAN_ALLOWED_PAGES = {
   }
 })();
 
-// Tự động ẩn các mục menu không thuộc gói của khách
+// Tự động ẩn các mục menu không thuộc gói & làm mờ/gắn ổ khóa 🔒 cho các thẻ Pro
 document.addEventListener("DOMContentLoaded", function () {
   const allowed = PLAN_ALLOWED_PAGES[window.AR_PLAN] || PLAN_ALLOWED_PAGES.STARTER;
   if (allowed.includes("*")) return;
 
+  // 1. Ẩn link trên thanh menu
   document.querySelectorAll("nav a[href]").forEach(link => {
     const href = (link.getAttribute("href") || "").toLowerCase();
     if (href.endsWith(".html") && !allowed.includes(href)) {
       link.style.display = "none";
     }
   });
-});
 
+  // 2. Làm mờ & gắn nhãn 🔒 Pro cho các thẻ có data-min-plan="PRO" (như trên index.html)
+  if (window.AR_PLAN === "STARTER") {
+    document.querySelectorAll('[data-min-plan="PRO"]').forEach(card => {
+      card.classList.add("ar-plan-locked");
+
+      if (!card.querySelector(".ar-lock-badge")) {
+        const badge = document.createElement("span");
+        badge.className = "ar-lock-badge";
+        badge.innerText = "🔒 Pro";
+        card.appendChild(badge);
+      }
+
+      card.addEventListener("click", function (e) {
+        e.preventDefault();
+        alert("Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ arsmart.support@gmail.com để nâng cấp!");
+      });
+    });
+  }
+});
 
 const CURRENCY_CONFIG = {
   VND: { symbol: "₫", pos: "suffix", decimals: 0, zeroDecimalUnit: true, locale: "vi-VN" },
@@ -91,13 +111,6 @@ const CURRENCY_CONFIG = {
   CNY: { symbol: "¥", pos: "prefix", decimals: 2, zeroDecimalUnit: false, locale: "zh-CN" }
 };
 
-/**
- * 1. Định dạng số tiền ĐẦY ĐỦ (dùng trong bảng hóa đơn, phiếu thu, chi tiết khách hàng)
- * Ví dụ:
- * - VND: "3.580.000 ₫"
- * - USD: "$3,580.50"
- * - KRW: "₩3,580,000"
- */
 window.formatARMoney = function (amount, customCurrency) {
   const num = Number(amount || 0);
   const code = (customCurrency || window.AR_CURRENCY || "VND").toUpperCase();
@@ -113,11 +126,6 @@ window.formatARMoney = function (amount, customCurrency) {
     : `${formattedNum} ${cfg.symbol}`;
 };
 
-/**
- * 2. Định dạng số tiền RÚT GỌN (dùng cho các thẻ KPI lớn trên Dashboard / Invoices)
- * - Nhóm mệnh giá lớn (VND, KRW, JPY): Rút gọn theo Triệu (Tr / M) và Tỷ (Tỷ / B)
- * - Nhóm mệnh giá nhỏ (USD, EUR, CNY): Rút gọn theo Nghìn (K) và Triệu (M), KHÔNG nhảy sang Tỷ (B)
- */
 window.formatARShortMoney = function (amount, customCurrency, customLang) {
   const num = Number(amount || 0);
   const abs = Math.abs(num);
@@ -126,14 +134,12 @@ window.formatARShortMoney = function (amount, customCurrency, customLang) {
   const lang = (customLang || localStorage.getItem("arsmart_lang") || "vi").toLowerCase();
   const cfg = CURRENCY_CONFIG[code] || CURRENCY_CONFIG.VND;
 
-  // Nhóm 1: Tiền tệ mệnh giá lớn (VND, KRW, JPY) -> chia ngưỡng 1 Triệu & 1 Tỷ
   if (cfg.zeroDecimalUnit) {
     if (code === "VND" && lang === "vi") {
       if (abs >= 1e9) return `${sign}${(abs / 1e9).toFixed(2)} Tỷ`;
       if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(0)} Tr`;
       return `${sign}${new Intl.NumberFormat("vi-VN").format(abs)} ₫`;
     }
-    // Hiển thị quốc tế cho VND (khi chọn EN/FR/...) hoặc KRW, JPY
     const prefix = code === "VND" ? "" : cfg.symbol;
     const suffix = code === "VND" ? " ₫" : "";
     if (abs >= 1e9) return `${sign}${prefix}${(abs / 1e9).toFixed(2)}B${suffix}`;
@@ -141,7 +147,6 @@ window.formatARShortMoney = function (amount, customCurrency, customLang) {
     return `${sign}${prefix}${new Intl.NumberFormat(cfg.locale).format(abs)}${suffix}`;
   }
 
-  // Nhóm 2: Tiền tệ mệnh giá nhỏ (USD, EUR, CNY) -> chia ngưỡng Nghìn (K) & Triệu (M)
   if (abs >= 1e6) {
     return `${sign}${cfg.symbol}${(abs / 1e6).toFixed(2)}M`;
   }
@@ -198,7 +203,6 @@ const NAV_PHRASES = [
   ["Nhân viên", { en: "Staff", fr: "Employé", zh: "员工", ja: "担当者", ko: "직원" }]
 ].sort((a, b) => b[0].length - a[0].length);
 
-// Chỉ bổ sung từ điển nội dung cho trang import.html (các trang khác đã có từ điển riêng đầy đủ)
 const IMPORT_ONLY_PHRASES = [
   ["Import dữ liệu Excel / CSV", { en: "Import Excel / CSV Data", fr: "Importer des données Excel / CSV", zh: "导入 Excel / CSV 数据", ja: "Excel / CSV データのインポート", ko: "Excel / CSV 데이터 가져오기" }],
   ["Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Google Sheets", { en: "Bulk import Customer master data or AR Invoices into Google Sheets", fr: "Import en masse des clients ou factures dans Google Sheets", zh: "批量导入客户名录或应收发票至 Google 表格", ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込", ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기" }],
@@ -276,13 +280,11 @@ function applySystemLanguage(lang) {
     const sel = document.getElementById("globalLangSelect");
     if (sel && sel.value !== arCurrentLang) sel.value = arCurrentLang;
 
-    // 1. Chỉ dịch thanh điều hướng (.navbar) — KHÔNG quét nhầm vào nội dung trang con
     const navbar = document.querySelector(".navbar");
     if (navbar) {
       translateScopedTree(navbar, NAV_PHRASES, arCurrentLang);
     }
 
-    // 2. Nếu là trang import.html thì hỗ trợ dịch luôn nội dung trang import
     if (isImportPage()) {
       translateScopedTree(document.body, IMPORT_ONLY_PHRASES, arCurrentLang);
     }
@@ -319,7 +321,6 @@ document.addEventListener("DOMContentLoaded", () => {
     langSel.value = arCurrentLang;
     langSel.addEventListener("change", (e) => applySystemLanguage(e.target.value));
 
-    // Chèn ô ngôn ngữ vào TRƯỚC khung User
     const existingUserContainer =
       document.getElementById("arUserBox") ||
       (document.getElementById("navUserName") && document.getElementById("navUserName").closest("div"));
@@ -347,7 +348,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   applySystemLanguage(arCurrentLang);
 
-  // Chỉ theo dõi thay đổi trong .navbar (hoặc trang import) để tránh phá DOM của các trang con
   const observeTarget = isImportPage() ? document.body : document.querySelector(".navbar");
   if (observeTarget) {
     let translateTimer = null;
