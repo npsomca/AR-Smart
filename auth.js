@@ -198,7 +198,7 @@ const NAV_PHRASES = [
   ["💳 Yêu cầu tín dụng", { en: "💳 Credit Requests", fr: "💳 Demandes de crédit", zh: "💳 授信审批", ja: "💳 与信申請", ko: "💳 신용한도 요청" }],
   ["📈 Báo cáo tuổi nợ", { en: "📈 Aging Report", fr: "📈 Balance âgée", zh: "📈 账龄分析表", ja: "📈 滞留債権レポート", ko: "📈 채권연령 보고서" }],
   ["📥 Import Excel / CSV", { en: "📥 Import Excel / CSV", fr: "📥 Import Excel / CSV", zh: "📥 导入 Excel / CSV", ja: "📥 Excel / CSV 取込", ko: "📥 Excel / CSV 업로드" }],
-  "Thư nhắc nợ tự động": {en: "Payment Reminders",fr: "Relances automatiques",zh: "自动催款",ja: "自動督促メール",ko: "자동 결제 독촉"}, 
+  ["Thư nhắc nợ tự động": {en: "Payment Reminders",fr: "Relances automatiques",zh: "自动催款",ja: "自動督促メール",ko: "자동 결제 독촉"}], 
   ["🏠 Trang chủ", { en: "🏠 Home", fr: "🏠 Accueil", zh: "🏠 首页", ja: "🏠 ホーム", ko: "🏠 홈" }],
   ["Thoát", { en: "Logout", fr: "Déconnexion", zh: "退出", ja: "ログアウト", ko: "로그아웃" }],
   ["Nhân viên", { en: "Staff", fr: "Employé", zh: "员工", ja: "担当者", ko: "직원" }]
