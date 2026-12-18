@@ -360,3 +360,89 @@ document.addEventListener("DOMContentLoaded", () => {
     observer.observe(observeTarget, { childList: true, subtree: true, characterData: true });
   }
 });
+
+/* ==========================================
+   AUTO-CACHE TĂNG TỐC TOÀN BỘ HỆ THỐNG AR-SMART
+   (Chặn fetch GET từ Google Apps Script -> trả cache tức thì + cập nhật ngầm)
+========================================== */
+(function () {
+  const CACHE_PREFIX = "arsmart_fetch_cache_";
+  const CACHE_MAX_AGE_MS = 5 * 60 * 1000; // 5 phút
+  const originalFetch = window.fetch.bind(window);
+
+  function isAppsScriptGet(url, options) {
+    if (typeof url !== "string") return false;
+    const method = ((options && options.method) || "GET").toUpperCase();
+    return method === "GET" && url.includes("script.google.com/macros/s/") && url.includes("action=");
+  }
+
+  function isAppsScriptPost(url, options) {
+    if (typeof url !== "string") return false;
+    const method = ((options && options.method) || "GET").toUpperCase();
+    return method === "POST" && url.includes("script.google.com/macros/s/");
+  }
+
+  function clearARSmartFetchCache() {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith(CACHE_PREFIX)) localStorage.removeItem(k);
+    });
+  }
+
+  window.fetch = async function (resource, options) {
+    const url = typeof resource === "string" ? resource : (resource && resource.url) || "";
+
+    // Nếu là POST (Thêm / Sửa / Xóa) -> xóa sạch cache sau khi ghi xong
+    if (isAppsScriptPost(url, options)) {
+      const res = await originalFetch(resource, options);
+      clearARSmartFetchCache();
+      return res;
+    }
+
+    // Nếu là GET tới Google Apps Script -> dùng cache localStorage để trả tức thì
+    if (isAppsScriptGet(url, options)) {
+      const cacheKey = CACHE_PREFIX + url;
+      const savedRaw = localStorage.getItem(cacheKey);
+
+      if (savedRaw) {
+        try {
+          const saved = JSON.parse(savedRaw);
+          const isExpired = Date.now() - saved.ts > CACHE_MAX_AGE_MS;
+
+          // Luôn cập nhật ngầm để lần sau có dữ liệu mới nhất
+          if (isExpired) {
+            originalFetch(resource, options)
+              .then(r => r.text())
+              .then(txt => {
+                if (txt && (txt.startsWith("{") || txt.startsWith("["))) {
+                  localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), body: txt }));
+                }
+              })
+              .catch(() => {});
+          }
+
+          return new Response(saved.body, {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        } catch (e) {
+          localStorage.removeItem(cacheKey);
+        }
+      }
+
+      // Lần đầu tiên chưa có cache -> gọi thật rồi lưu lại
+      const res = await originalFetch(resource, options);
+      const clone = res.clone();
+      clone.text().then(txt => {
+        if (txt && (txt.startsWith("{") || txt.startsWith("["))) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), body: txt }));
+          } catch (e) {}
+        }
+      }).catch(() => {});
+      return res;
+    }
+
+    return originalFetch(resource, options);
+  };
+})();
+
