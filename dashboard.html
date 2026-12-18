@@ -87,7 +87,7 @@ body{
     position: absolute;
     top: 100%;
     left: 0;
-    min-width: 240px;
+    min-width: 250px;
     background-color: #fff;
     box-shadow: 0 10px 30px rgba(0,0,0,0.15);
     border-radius: 12px;
@@ -242,7 +242,7 @@ body{
 ======================= */
 .aging{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
     gap:16px;
     margin-bottom:25px;
 }
@@ -276,7 +276,7 @@ body{
 }
 
 .aging-val{
-    font-size:24px;
+    font-size:23px;
     font-weight:700;
     margin-bottom:12px;
 }
@@ -507,6 +507,8 @@ tr:hover{
         <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
         <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
         <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+        <a href="payment_reminder.html" data-min-plan="PRO">✉️ Thư nhắc nợ tự động</a>
+        <a href="import.html">📥 Import Excel / CSV</a>
       </div>
     </div>
 
@@ -600,12 +602,23 @@ tr:hover{
 
   <div class="aging-card">
     <div class="aging-top">
-      <h3>🔴 Trên 60 ngày</h3>
+      <h3>🟣 61 - 90 ngày</h3>
       <span class="aging-pct" id="pct90">0%</span>
     </div>
-    <div class="aging-val" id="bucket90" style="color:#ef4444;">0</div>
+    <div class="aging-val" id="bucket90" style="color:#9333ea;">0</div>
     <div class="progress-track">
-      <div class="progress-fill" id="bar90" style="background:#ef4444;"></div>
+      <div class="progress-fill" id="bar90" style="background:#9333ea;"></div>
+    </div>
+  </div>
+
+  <div class="aging-card">
+    <div class="aging-top">
+      <h3>🔴 Trên 90 ngày</h3>
+      <span class="aging-pct" id="pctOver90">0%</span>
+    </div>
+    <div class="aging-val" id="bucketOver90" style="color:#ef4444;">0</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="barOver90" style="background:#ef4444;"></div>
     </div>
   </div>
 </div>
@@ -796,12 +809,19 @@ const DASHBOARD_DICT = {
     ja: "31〜60日",
     ko: "31 - 60일"
   },
-  "Trên 60 ngày": {
-    en: "Over 60 Days",
-    fr: "Plus de 60 jours",
-    zh: "60 天以上",
-    ja: "60日超",
-    ko: "60일 초과"
+  "61 - 90 ngày": {
+    en: "61 - 90 Days",
+    fr: "61 - 90 jours",
+    zh: "61 - 90 天",
+    ja: "61〜90日",
+    ko: "61 - 90일"
+  },
+  "Trên 90 ngày": {
+    en: "Over 90 Days",
+    fr: "Plus de 90 jours",
+    zh: "90 天以上",
+    ja: "90日超",
+    ko: "90일 초과"
   },
   "Phân bổ dư nợ theo tuổi nợ": {
     en: "AR Aging Distribution",
@@ -933,7 +953,7 @@ const DASHBOARD_DICT = {
 
 const CHART_TEXT = {
   vi: {
-    buckets: ["Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "Trên 60 ngày"],
+    buckets: ["Chưa đến hạn", "1 - 30 ngày", "31 - 60 ngày", "61 - 90 ngày", "Trên 90 ngày"],
     arLabel: "Dư nợ (VNĐ)",
     current: "Trong hạn",
     overdue: "Quá hạn",
@@ -942,7 +962,7 @@ const CHART_TEXT = {
     updatedSuffix: "hôm nay"
   },
   en: {
-    buckets: ["Current (Not Due)", "1 - 30 Days", "31 - 60 Days", "Over 60 Days"],
+    buckets: ["Current (Not Due)", "1 - 30 Days", "31 - 60 Days", "61 - 90 Days", "Over 90 Days"],
     arLabel: "Receivables (VND)",
     current: "Current",
     overdue: "Overdue",
@@ -951,7 +971,7 @@ const CHART_TEXT = {
     updatedSuffix: "today"
   },
   fr: {
-    buckets: ["Non échu", "1 - 30 jours", "31 - 60 jours", "Plus de 60 jours"],
+    buckets: ["Non échu", "1 - 30 jours", "31 - 60 jours", "61 - 90 jours", "Plus de 90 jours"],
     arLabel: "Créances (VND)",
     current: "Non échu",
     overdue: "En retard",
@@ -960,7 +980,7 @@ const CHART_TEXT = {
     updatedSuffix: "aujourd'hui"
   },
   zh: {
-    buckets: ["未到期", "1 - 30 天", "31 - 60 天", "60 天以上"],
+    buckets: ["未到期", "1 - 30 天", "31 - 60 天", "61 - 90 天", "90 天以上"],
     arLabel: "应收账款 (VND)",
     current: "正常",
     overdue: "逾期",
@@ -969,7 +989,7 @@ const CHART_TEXT = {
     updatedSuffix: "今天"
   },
   ja: {
-    buckets: ["期日前", "1〜30日", "31〜60日", "60日超"],
+    buckets: ["期日前", "1〜30日", "31〜60日", "61〜90日", "90日超"],
     arLabel: "売掛残高 (VND)",
     current: "期日内",
     overdue: "延滞",
@@ -978,7 +998,7 @@ const CHART_TEXT = {
     updatedSuffix: "本日"
   },
   ko: {
-    buckets: ["만기 전", "1 - 30일", "31 - 60일", "60일 초과"],
+    buckets: ["만기 전", "1 - 30일", "31 - 60일", "61 - 90일", "90일 초과"],
     arLabel: "매출채권 (VND)",
     current: "정상",
     overdue: "연체",
@@ -993,7 +1013,7 @@ let statusChartInstance = null;
 let cachedCustomers = [];
 let cachedInvoices = [];
 let lastSyncTime = null;
-let lastBuckets = { current: 0, b30: 0, b60: 0, b90: 0 };
+let lastBuckets = { current: 0, b30: 0, b60: 0, b90: 0, over90: 0 };
 
 function getLang() {
   const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
@@ -1143,7 +1163,7 @@ function buildKPIAndAging(invoices){
   const rate = invoices.length ? ((overdueList.length / invoices.length) * 100).toFixed(1) : "0.0";
   document.getElementById("overdueRate").innerText = rate + "%";
 
-  let current = 0, b30 = 0, b60 = 0, b90 = 0;
+  let current = 0, b30 = 0, b60 = 0, b90 = 0, over90 = 0;
 
   invoices.forEach(inv => {
     const out = Number(inv.outstanding || 0);
@@ -1159,16 +1179,19 @@ function buildKPIAndAging(invoices){
       b30 += out;
     } else if (diffDays <= 60) {
       b60 += out;
-    } else {
+    } else if (diffDays <= 90) {
       b90 += out;
+    } else {
+      over90 += out;
     }
   });
 
-  const baseTotal = (current + b30 + b60 + b90) || 1;
+  const baseTotal = (current + b30 + b60 + b90 + over90) || 1;
   const pctCur = Math.round((current / baseTotal) * 100);
   const pct30 = Math.round((b30 / baseTotal) * 100);
   const pct60 = Math.round((b60 / baseTotal) * 100);
   const pct90 = Math.round((b90 / baseTotal) * 100);
+  const pctOver90 = Math.round((over90 / baseTotal) * 100);
 
   document.getElementById("currentAR").innerText = shortMoney(current);
   document.getElementById("pctCurrent").innerText = pctCur + "%";
@@ -1186,12 +1209,16 @@ function buildKPIAndAging(invoices){
   document.getElementById("pct90").innerText = pct90 + "%";
   document.getElementById("bar90").style.width = pct90 + "%";
 
-  return { current, b30, b60, b90 };
+  document.getElementById("bucketOver90").innerText = shortMoney(over90);
+  document.getElementById("pctOver90").innerText = pctOver90 + "%";
+  document.getElementById("barOver90").style.width = pctOver90 + "%";
+
+  return { current, b30, b60, b90, over90 };
 }
 
 function buildCharts(buckets){
-  const { current, b30, b60, b90 } = buckets;
-  const totalOverdueVal = b30 + b60 + b90;
+  const { current, b30, b60, b90, over90 } = buckets;
+  const totalOverdueVal = b30 + b60 + b90 + over90;
   const txt = getChartLocaleText();
 
   const ctx1 = document.getElementById("agingChart").getContext("2d");
@@ -1203,8 +1230,8 @@ function buildCharts(buckets){
       labels: txt.buckets,
       datasets: [{
         label: txt.arLabel,
-        data: [current, b30, b60, b90],
-        backgroundColor: ["#10b981", "#eab308", "#f97316", "#ef4444"],
+        data: [current, b30, b60, b90, over90],
+        backgroundColor: ["#10b981", "#eab308", "#f97316", "#9333ea", "#ef4444"],
         borderRadius: 8,
         barThickness: 38
       }]
@@ -1397,4 +1424,3 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </body>
 </html>
-
