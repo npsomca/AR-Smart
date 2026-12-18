@@ -771,7 +771,7 @@ tr:hover{
       </div>
       <div class="form-group">
         <label>Nội dung thư</label>
-        <textarea class="input" id="mailBody" rows="9" style="width:100%;line-height:1.5;"></textarea>
+        <textarea class="input" id="mailBody" rows="11" style="width:100%;line-height:1.5;"></textarea>
       </div>
       <div class="form-group">
         <label>Ghi chú nội bộ (lưu vào Reminder_Log)</label>
@@ -1394,6 +1394,48 @@ const REMINDER_DICT = {
     ja: "日",
     ko: "일"
   },
+  "Hóa đơn nhắc": {
+    en: "Reminder Invoice",
+    fr: "Facture relancée",
+    zh: "催款发票",
+    ja: "対象請求書",
+    ko: "독촉 청구서"
+  },
+  "Ngày đến hạn": {
+    en: "Due Date",
+    fr: "Échéance",
+    zh: "到期日",
+    ja: "支払期日",
+    ko: "만기일"
+  },
+  "Tổng công nợ": {
+    en: "Total Balance",
+    fr: "Solde total",
+    zh: "总欠款",
+    ja: "総残高",
+    ko: "총 잔액"
+  },
+  "Trong đó nợ quá hạn": {
+    en: "Of which overdue",
+    fr: "Dont échu",
+    zh: "其中逾期欠款",
+    ja: "うち延滞残高",
+    ko: "그중 연체 잔액"
+  },
+  "Lãi chậm trả": {
+    en: "Late Interest",
+    fr: "Intérêts de retard",
+    zh: "滞纳金",
+    ja: "遅延損害金",
+    ko: "연체이자"
+  },
+  "Tổng phải trả": {
+    en: "Total Payable",
+    fr: "Total à payer",
+    zh: "应付总额",
+    ja: "お支払総額",
+    ko: "총 납부액"
+  },
   "Chưa có khách hàng.": {
     en: "No customers found.",
     fr: "Aucun client trouvé.",
@@ -1578,6 +1620,32 @@ function calcInterest(principal, overdueDays) {
   const rate = Number(cfg.annualRate || 0) / 100;
   const basis = Number(cfg.dayBasis || 365);
   return Math.round(principal * rate * (billableDays / basis));
+}
+
+function getCustomerDebtSummary(customerId) {
+  const cid = String(customerId);
+  let totalDebt = 0;
+  let overdueDebt = 0;
+  let totalInterest = 0;
+
+  state.invoices.forEach(inv => {
+    if (String(inv.customerId) !== cid) return;
+    const out = Number(inv.outstanding || 0);
+    if (out <= 0) return;
+    totalDebt += out;
+    const days = calcDaysOverdue(inv.dueDate);
+    if (days > 0) {
+      overdueDebt += out;
+      totalInterest += calcInterest(out, days);
+    }
+  });
+
+  return {
+    totalDebt,
+    overdueDebt,
+    totalInterest,
+    totalPayable: totalDebt + totalInterest
+  };
 }
 
 function switchTab(tabKey, btnEl) {
@@ -1834,15 +1902,20 @@ function renderLogs() {
 function openEmailModal(item) {
   activeModalItem = item;
   const tpl = getLocalizedRuleTemplate(item.level, item.rule.subject, item.rule.body);
-  const interestLine = item.interest > 0 ? `\n- ${tRem("Lãi dự kiến")}: ${money(item.interest)}` : "";
+  const summary = getCustomerDebtSummary(item.customerId);
+  const cfg = state.interestConfig || {};
+  const rateLabel = cfg.interestEnabled ? `${Number(cfg.annualRate || 0)}%` : "0%";
+  const interestLine = summary.totalInterest > 0
+    ? `\n- ${tRem("Lãi chậm trả")} (${rateLabel} × ${money(summary.overdueDebt)}): ${money(summary.totalInterest)}`
+    : `\n- ${tRem("Lãi chậm trả")} (${rateLabel}): ${money(0)}`;
   const fullSubject = `[${item.level}] ${tpl.subject || "Payment Reminder"} - ${item.invoiceNo}`;
   const fullBody =
     `${tpl.body || ""}\n\n` +
     `- ${tRem("Khách hàng")}: ${item.customerName}\n` +
-    `- ${tRem("Hóa đơn")}: ${item.invoiceNo}\n` +
-    `- ${tRem("Ngày đến hạn")}: ${item.dueDate}\n` +
-    `- ${tRem("Quá hạn")}: ${item.daysOverdue} ${tRem("ngày")}\n` +
-    `- ${tRem("Dư nợ")}: ${money(item.outstanding)}${interestLine}\n\n` +
+    `- ${tRem("Hóa đơn nhắc")}: ${item.invoiceNo} (${tRem("Quá hạn")} ${item.daysOverdue} ${tRem("ngày")}, ${tRem("Ngày đến hạn")}: ${item.dueDate})\n` +
+    `- ${tRem("Tổng công nợ")}: ${money(summary.totalDebt)}\n` +
+    `- ${tRem("Trong đó nợ quá hạn")}: ${money(summary.overdueDebt)}${interestLine}\n` +
+    `- ${tRem("Tổng phải trả")}: ${money(summary.totalPayable)}\n\n` +
     `AR-Smart Accounts Receivable Team`;
 
   document.getElementById("modalTitle").textContent = `✉️ ${item.level} • ${item.invoiceNo}`;
