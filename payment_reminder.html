@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR‑Smart | Thư nhắc nợ tự động</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#f3f4f6;
+    color:#1f2937;
+}
+
+/* =======================
+   NAVBAR
+======================== */
+.navbar{
+    background:#111827;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 35px;
+    position:sticky;
+    top:0;
+    z-index:1000;
+}
+
+.logo{
+    color:#60a5fa;
+    text-decoration:none;
+    font-size:26px;
+    font-weight:700;
+}
+
+.nav-links{
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.nav-links a{
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.nav-links a:hover{
+    color:#60a5fa;
+}
+
+.active{
+    color:#60a5fa !important;
+}
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-btn {
+    background: none;
+    border: none;
+    font: inherit;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dropdown-btn:hover {
+    color: #60a5fa;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 250px;
+    background-color: #fff;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 1001;
+}
+
+.dropdown-menu.show {
+    display: block;
+}
+
+@media (hover: hover) and (pointer: fine){
+    .dropdown:hover .dropdown-menu{
+        display: block;
+    }
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 14px 18px;
+    text-decoration: none;
+    color: #111827;
+}
+
+.dropdown-menu a:hover {
+    background-color: #eef4ff;
+    color: #2563eb;
+}
+
+/* =======================
+   HEADER
+======================== */
+.header{
+    background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);
+    color:white;
+    padding:26px 35px;
+}
+
+.header-inner{
+    width:min(1400px,95%);
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+}
+
+.header h1{
+    font-size:30px;
+}
+
+.header p{
+    margin-top:6px;
+    color:#dbeafe;
+    font-size:14px;
+}
+
+.header-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    border:none;
+    padding:10px 18px;
+    border-radius:10px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    transition:all 0.2s;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.btn-primary{
+    background:#2563eb;
+    color:white;
+}
+.btn-primary:hover{ background:#1d4ed8; }
+
+.btn-success{
+    background:#10b981;
+    color:white;
+}
+.btn-success:hover{ background:#059669; }
+
+.btn-light{
+    background:rgba(255,255,255,0.16);
+    color:white;
+    border:1px solid rgba(255,255,255,0.3);
+}
+.btn-light:hover{ background:rgba(255,255,255,0.28); }
+
+.btn-outline{
+    background:white;
+    color:#374151;
+    border:1px solid #d1d5db;
+}
+.btn-outline:hover{ background:#f9fafb; }
+
+.btn-sm{
+    padding:6px 11px;
+    font-size:12px;
+    border-radius:8px;
+}
+
+/* =======================
+   CONTAINER & KPI
+======================== */
+.container{
+    width:min(1400px,95%);
+    margin:auto;
+    padding:25px 0;
+}
+
+.kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+    margin-bottom:22px;
+}
+
+.kpi-card{
+    background:white;
+    padding:18px 20px;
+    border-radius:16px;
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
+    border-left:5px solid #2563eb;
+}
+
+.kpi-card h3{
+    font-size:13px;
+    color:#6b7280;
+    margin-bottom:8px;
+}
+
+.kpi-card .val{
+    font-size:26px;
+    font-weight:700;
+    color:#111827;
+}
+
+/* =======================
+   TABS
+======================== */
+.tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+.tab-btn{
+    background:white;
+    border:1px solid #e5e7eb;
+    color:#4b5563;
+    padding:11px 18px;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all 0.2s;
+}
+
+.tab-btn:hover{
+    background:#eef4ff;
+    color:#2563eb;
+}
+
+.tab-btn.active-tab{
+    background:#2563eb;
+    color:white;
+    border-color:#2563eb;
+    box-shadow:0 4px 12px rgba(37,99,235,0.25);
+}
+
+.tab-panel{
+    display:none;
+}
+
+.tab-panel.active-panel{
+    display:block;
+}
+
+/* =======================
+   CARD / SECTION
+======================== */
+.section{
+    background:white;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
+    margin-bottom:20px;
+}
+
+.section-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:16px;
+}
+
+.section-header h2{
+    font-size:18px;
+    color:#111827;
+}
+
+.toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+}
+
+.input, select, textarea{
+    padding:9px 12px;
+    border:1px solid #d1d5db;
+    border-radius:8px;
+    font-size:13px;
+    font-family:inherit;
+    outline:none;
+    color:#1f2937;
+}
+
+.input:focus, select:focus, textarea:focus{
+    border-color:#2563eb;
+}
+
+.table-wrap{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    min-width:960px;
+    border-collapse:collapse;
+}
+
+thead{
+    background:#eef4ff;
+}
+
+th{
+    text-align:left;
+    padding:12px;
+    font-size:13px;
+    color:#374151;
+}
+
+td{
+    padding:12px;
+    border-top:1px solid #f3f4f6;
+    font-size:13px;
+    vertical-align:middle;
+}
+
+tr:hover{
+    background:#f9fafb;
+}
+
+.badge{
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:99px;
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.badge-r1{ background:#dbeafe; color:#1d4ed8; }
+.badge-r2{ background:#fef9c3; color:#a16207; }
+.badge-r3{ background:#ffedd5; color:#c2410c; }
+.badge-r4{ background:#f3e8ff; color:#7e22ce; }
+.badge-r5{ background:#fee2e2; color:#dc2626; }
+.badge-ok{ background:#dcfce7; color:#15803d; }
+.badge-warn{ background:#fef3c7; color:#b45309; }
+.badge-err{ background:#fee2e2; color:#dc2626; }
+.badge-gray{ background:#f3f4f6; color:#4b5563; }
+
+/* =======================
+   FORM GRID (INTEREST)
+======================== */
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:16px;
+}
+
+.form-group label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:#374151;
+    margin-bottom:6px;
+}
+
+.form-group .input, .form-group select{
+    width:100%;
+}
+
+/* =======================
+   MODAL
+======================== */
+.modal-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(17,24,39,0.55);
+    z-index:2000;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.modal-backdrop.show{
+    display:flex;
+}
+
+.modal{
+    background:white;
+    width:min(680px,100%);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,0.25);
+}
+
+.modal-header{
+    background:#1e3a8a;
+    color:white;
+    padding:16px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.modal-header h3{
+    font-size:17px;
+}
+
+.modal-close{
+    background:none;
+    border:none;
+    color:white;
+    font-size:22px;
+    cursor:pointer;
+}
+
+.modal-body{
+    padding:20px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    max-height:70vh;
+    overflow-y:auto;
+}
+
+.modal-footer{
+    padding:14px 22px;
+    background:#f9fafb;
+    border-top:1px solid #e5e7eb;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+}
+
+/* =======================
+   TOAST
+======================== */
+.toast{
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    background:#111827;
+    color:white;
+    padding:12px 20px;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:600;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    display:none;
+    z-index:3000;
+}
+
+.toast.show{
+    display:block;
+}
+
+.footer{
+    text-align:center;
+    color:#6b7280;
+    padding:30px;
+    font-size:14px;
+}
+
+@media(max-width:992px){
+    .navbar{
+        flex-direction:column;
+        gap:15px;
+    }
+    .nav-links{
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+}
+
+@media(max-width:768px){
+    .header h1{ font-size:24px; }
+    .dropdown-menu{ left:50%; transform:translateX(-50%); }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="logo">AR‑Smart</a>
+
+  <div class="nav-links">
+    <a href="dashboard.html">📊 Tổng quan</a>
+    <a href="customers.html">👥 Khách hàng</a>
+    <a href="invoices.html">📄 Hóa đơn</a>
+    <a href="collections.html">💰 Thu tiền</a>
+
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" id="otherMenuBtn">⚙️ Khác ▾</button>
+      <div class="dropdown-menu" id="otherMenu">
+        <a href="promisetopay.html">🤝 Cam kết thanh toán</a>
+        <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
+        <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
+        <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+        <a href="payment_reminder.html" class="active" data-min-plan="PRO">✉️ Thư nhắc nợ tự động</a>
+        <a href="import.html" data-min-plan="PRO">📥 Import Excel / CSV</a>
+      </div>
+    </div>
+
+    <a href="index.html">🏠 Trang chủ</a>
+  </div>
+</nav>
+
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <h1>✉️ Thư nhắc nợ tự động (Payment Reminders)</h1>
+      <p id="syncHint">Đồng bộ trực tiếp với Customers, Invoices và 4 tab Reminder_* trên Google Sheets</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-light" onclick="loadAllData()">🔄 Làm mới dữ liệu</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="kpi-grid">
+    <div class="kpi-card" style="border-left-color:#ef4444;">
+      <h3>Hóa đơn quá hạn</h3>
+      <div class="val" id="kpiOverdueInv">0</div>
+    </div>
+    <div class="kpi-card" style="border-left-color:#2563eb;">
+      <h3>Tổng tiền đến hạn nhắc</h3>
+      <div class="val" id="kpiOverdueAmt">0</div>
+    </div>
+    <div class="kpi-card" style="border-left-color:#f59e0b;">
+      <h3>Khách chưa có Email</h3>
+      <div class="val" id="kpiMissingEmail">0</div>
+    </div>
+    <div class="kpi-card" style="border-left-color:#10b981;">
+      <h3>Thư đã ghi log</h3>
+      <div class="val" id="kpiLogsCount">0</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active-tab" onclick="switchTab('queue', this)">📬 Hàng đợi nhắc nợ</button>
+    <button type="button" class="tab-btn" onclick="switchTab('rules', this)">⚙️ Quy tắc R1–R5</button>
+    <button type="button" class="tab-btn" onclick="switchTab('settings', this)">👥 Cài đặt Email KH</button>
+    <button type="button" class="tab-btn" onclick="switchTab('interest', this)">💹 Lãi chậm trả & Nhật ký</button>
+  </div>
+
+  <!-- TAB 1: QUEUE -->
+  <div id="tab-queue" class="tab-panel active-panel">
+    <div class="section">
+      <div class="section-header">
+        <h2>📬 Danh sách hóa đơn quá hạn đủ điều kiện nhắc nợ</h2>
+      </div>
+      <div class="toolbar">
+        <input type="text" class="input" id="queueSearch" placeholder="🔍 Tìm khách hàng hoặc số hóa đơn..." oninput="renderQueue()" style="min-width:260px;">
+        <select id="queueLevelFilter" onchange="renderQueue()">
+          <option value="all">Tất cả mức nhắc</option>
+          <option value="R1">R1 - Friendly</option>
+          <option value="R2">R2 - Reminder</option>
+          <option value="R3">R3 - Urgent</option>
+          <option value="R4">R4 - Final</option>
+          <option value="R5">R5 - Legal</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hóa đơn</th>
+              <th>Khách hàng</th>
+              <th>Email nhận</th>
+              <th>Ngày đến hạn</th>
+              <th style="text-align:right;">Quá hạn</th>
+              <th style="text-align:right;">Dư nợ</th>
+              <th style="text-align:right;">Lãi dự kiến</th>
+              <th>Mức nhắc</th>
+              <th style="text-align:center;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="queueBody">
+            <tr><td colspan="9" style="text-align:center;color:#6b7280;">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: RULES -->
+  <div id="tab-rules" class="tab-panel">
+    <div class="section">
+      <div class="section-header">
+        <h2>⚙️ Cấu hình 5 cấp độ nhắc nợ (Reminder_Rules)</h2>
+        <button type="button" class="btn btn-success" onclick="saveRules()">💾 Lưu quy tắc</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:70px;">Mức</th>
+              <th style="width:160px;">Tên mức nhắc</th>
+              <th style="width:110px;">Số ngày QH</th>
+              <th style="width:130px;">Chế độ</th>
+              <th style="width:70px;text-align:center;">Bật</th>
+              <th>Tiêu đề & Nội dung email mẫu</th>
+            </tr>
+          </thead>
+          <tbody id="rulesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: CUSTOMER SETTINGS -->
+  <div id="tab-settings" class="tab-panel">
+    <div class="section">
+      <div class="section-header">
+        <h2>👥 Cài đặt Email & Mức nhắc nợ theo khách hàng (Reminder_Settings)</h2>
+        <button type="button" class="btn btn-success" onclick="saveSettings()">💾 Lưu cài đặt KH</button>
+      </div>
+      <p style="font-size:13px;color:#6b7280;margin-bottom:14px;">
+        Mẹo: Bạn có thể nhập nhiều email nhận thư cách nhau bằng dấu phẩy <strong>,</strong> (ví dụ: <em>ke.toan@abc.com, giamdoc@abc.com</em>).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:80px;">ID</th>
+              <th>Tên khách hàng</th>
+              <th style="min-width:260px;">Email nhận nhắc nợ</th>
+              <th style="text-align:center;width:55px;">R1</th>
+              <th style="text-align:center;width:55px;">R2</th>
+              <th style="text-align:center;width:55px;">R3</th>
+              <th style="text-align:center;width:55px;">R4</th>
+              <th style="text-align:center;width:55px;">R5</th>
+              <th style="text-align:center;width:85px;">Tạm dừng</th>
+            </tr>
+          </thead>
+          <tbody id="settingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: INTEREST & LOGS -->
+  <div id="tab-interest" class="tab-panel">
+    <div class="section">
+      <div class="section-header">
+        <h2>💹 Cấu hình lãi chậm trả (Reminder_Interest_Config)</h2>
+        <button type="button" class="btn btn-success" onclick="saveInterest()">💾 Lưu cấu hình lãi</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Bật tính lãi chậm trả</label>
+          <select id="cfgInterestEnabled">
+            <option value="false">Tắt (Chỉ nhắc nợ gốc)</option>
+            <option value="true">Bật (Kèm lãi dự kiến)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lãi suất năm (% / năm)</label>
+          <input type="number" step="0.1" class="input" id="cfgAnnualRate" value="12">
+        </div>
+        <div class="form-group">
+          <label>Phương pháp tính</label>
+          <select id="cfgCalcMethod">
+            <option value="SIMPLE">Lãi đơn (SIMPLE)</option>
+            <option value="COMPOUND">Lãi kép (COMPOUND)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cơ sở ngày/năm (Day Basis)</label>
+          <select id="cfgDayBasis">
+            <option value="365">365 ngày</option>
+            <option value="360">360 ngày</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Số ngày ân hạn (Grace Days)</label>
+          <input type="number" class="input" id="cfgGraceDays" value="0">
+        </div>
+        <div class="form-group">
+          <label>Mốc bắt đầu tính lãi</label>
+          <select id="cfgStartRule">
+            <option value="DAY_AFTER_DUE">Ngay sau ngày đến hạn</option>
+            <option value="AFTER_GRACE">Sau thời gian ân hạn</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Căn cứ pháp lý</label>
+          <select id="cfgSource">
+            <option value="CONTRACT">Theo hợp đồng</option>
+            <option value="LEGAL">Theo quy định pháp luật</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Yêu cầu duyệt trước khi gửi lãi</label>
+          <select id="cfgRequireApproval">
+            <option value="true">Có (Bắt buộc duyệt)</option>
+            <option value="false">Không</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>📜 Nhật ký gửi thư nhắc nợ (Reminder_Log)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>LogID</th>
+              <th>Thời gian</th>
+              <th>Khách hàng</th>
+              <th>Hóa đơn</th>
+              <th>Mức</th>
+              <th>Người nhận</th>
+              <th>Tiêu đề</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody">
+            <tr><td colspan="8" style="text-align:center;color:#6b7280;">Chưa có lịch sử gửi thư.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL PREVIEW & SEND EMAIL -->
+<div class="modal-backdrop" id="emailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">✉️ Xem trước thư nhắc nợ</h3>
+      <button type="button" class="modal-close" onclick="closeEmailModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Người nhận (Email)</label>
+        <input type="text" class="input" id="mailRecipient" style="width:100%;" placeholder="Nhập email nhận thư...">
+      </div>
+      <div class="form-group">
+        <label>Tiêu đề</label>
+        <input type="text" class="input" id="mailSubject" style="width:100%;">
+      </div>
+      <div class="form-group">
+        <label>Nội dung thư</label>
+        <textarea class="input" id="mailBody" rows="9" style="width:100%;line-height:1.5;"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Ghi chú nội bộ (lưu vào Reminder_Log)</label>
+        <input type="text" class="input" id="mailNote" style="width:100%;" placeholder="Tùy chọn...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="closeEmailModal()">Hủy</button>
+      <button type="button" class="btn btn-outline" onclick="submitReminderEmail(true)">📝 Chỉ ghi Log (Nháp)</button>
+      <button type="button" class="btn btn-primary" onclick="submitReminderEmail(false)">🚀 Gửi Email thật</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="footer">
+  AR‑Smart v1.0 MVP
+  <br><br>
+  Powered by Google Sheets + Apps Script + Vercel
+</div>
+
+<script src="auth.js"></script>
+<script>
+const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
+
+const REMINDER_DICT = {
+  "AR‑Smart | Thư nhắc nợ tự động": {
+    en: "AR-Smart | Automated Payment Reminders",
+    fr: "AR-Smart | Relances automatiques",
+    zh: "AR-Smart | 自动催款提醒",
+    ja: "AR-Smart | 自動督促メール",
+    ko: "AR-Smart | 자동 결제 독촉"
+  },
+  "Thư nhắc nợ tự động (Payment Reminders)": {
+    en: "Automated Payment Reminders",
+    fr: "Relances automatiques (Payment Reminders)",
+    zh: "自动催款邮件 (Payment Reminders)",
+    ja: "自動督促メール (Payment Reminders)",
+    ko: "자동 결제 독촉 메일 (Payment Reminders)"
+  },
+  "Đồng bộ trực tiếp với Customers, Invoices và 4 tab Reminder_* trên Google Sheets": {
+    en: "Synced directly with Customers, Invoices, and 4 Reminder_* tabs on Google Sheets",
+    fr: "Synchronisé avec Customers, Invoices et les 4 onglets Reminder_* sur Google Sheets",
+    zh: "与 Google Sheets 上的 Customers、Invoices 及 4 个 Reminder_* 工作表实时同步",
+    ja: "Google SheetsのCustomers、Invoices、4つのReminder_*タブと直接同期",
+    ko: "Google Sheets의 Customers, Invoices 및 4개 Reminder_* 탭과 실시간 동기화"
+  },
+  "Làm mới dữ liệu": {
+    en: "Refresh Data",
+    fr: "Actualiser",
+    zh: "刷新数据",
+    ja: "データを更新",
+    ko: "새로고침"
+  },
+  "Hóa đơn quá hạn": {
+    en: "Overdue Invoices",
+    fr: "Factures échues",
+    zh: "逾期发票",
+    ja: "延滞請求書",
+    ko: "연체 청구서"
+  },
+  "Tổng tiền đến hạn nhắc": {
+    en: "Total Reminder Amount",
+    fr: "Montant total à relancer",
+    zh: "待催款总额",
+    ja: "督促対象総額",
+    ko: "독촉 대상 총액"
+  },
+  "Khách chưa có Email": {
+    en: "Customers Missing Email",
+    fr: "Clients sans e-mail",
+    zh: "缺少邮箱客户",
+    ja: "メール未登録顧客",
+    ko: "이메일 미등록 고객"
+  },
+  "Thư đã ghi log": {
+    en: "Logged Reminders",
+    fr: "Relances enregistrées",
+    zh: "已记录催款函",
+    ja: "記録済み督促メール",
+    ko: "기록된 독촉 메일"
+  },
+  "Hàng đợi nhắc nợ": {
+    en: "Reminder Queue",
+    fr: "File de relance",
+    zh: "待催款队列",
+    ja: "督促キュー",
+    ko: "독촉 대기열"
+  },
+  "Quy tắc R1–R5": {
+    en: "Rules R1–R5",
+    fr: "Règles R1–R5",
+    zh: "规则 R1–R5",
+    ja: "ルール R1–R5",
+    ko: "규칙 R1–R5"
+  },
+  "Cài đặt Email KH": {
+    en: "Customer Emails",
+    fr: "E-mails clients",
+    zh: "客户邮箱设置",
+    ja: "顧客メール設定",
+    ko: "고객 이메일 설정"
+  },
+  "Lãi chậm trả & Nhật ký": {
+    en: "Late Interest & Logs",
+    fr: "Intérêts & Journaux",
+    zh: "滞纳金与日志",
+    ja: "遅延損害金・履歴",
+    ko: "연체이자 및 로그"
+  },
+  "Danh sách hóa đơn quá hạn đủ điều kiện nhắc nợ": {
+    en: "Overdue invoices eligible for payment reminders",
+    fr: "Factures échues éligibles aux relances",
+    zh: "符合催款条件的逾期发票列表",
+    ja: "督促対象の延滞請求書一覧",
+    ko: "독촉 발송 대상 연체 청구서 목록"
+  },
+  "🔍 Tìm khách hàng hoặc số hóa đơn...": {
+    en: "🔍 Search customer or invoice no...",
+    fr: "🔍 Rechercher client ou n° facture...",
+    zh: "🔍 搜索客户或发票号...",
+    ja: "🔍 顧客名または請求書番号で検索...",
+    ko: "🔍 고객명 또는 청구서 번호 검색..."
+  },
+  "Tất cả mức nhắc": {
+    en: "All levels",
+    fr: "Tous les niveaux",
+    zh: "所有级别",
+    ja: "すべてのレベル",
+    ko: "모든 단계"
+  },
+  "Hóa đơn": {
+    en: "Invoice",
+    fr: "Facture",
+    zh: "发票",
+    ja: "請求書",
+    ko: "청구서"
+  },
+  "Khách hàng": {
+    en: "Customer",
+    fr: "Client",
+    zh: "客户",
+    ja: "顧客",
+    ko: "고객사"
+  },
+  "Email nhận": {
+    en: "Recipient Email",
+    fr: "E-mail destinataire",
+    zh: "收件邮箱",
+    ja: "送信先メール",
+    ko: "수신 이메일"
+  },
+  "Ngày đến hạn": {
+    en: "Due Date",
+    fr: "Échéance",
+    zh: "到期日",
+    ja: "支払期日",
+    ko: "만기일"
+  },
+  "Quá hạn": {
+    en: "Overdue",
+    fr: "Retard",
+    zh: "逾期",
+    ja: "延滞",
+    ko: "연체"
+  },
+  "Dư nợ": {
+    en: "Balance",
+    fr: "Solde",
+    zh: "欠款",
+    ja: "残高",
+    ko: "잔액"
+  },
+  "Lãi dự kiến": {
+    en: "Est. Interest",
+    fr: "Intérêts est.",
+    zh: "预计利息",
+    ja: "見込利息",
+    ko: "예상 이자"
+  },
+  "Mức nhắc": {
+    en: "Level",
+    fr: "Niveau",
+    zh: "级别",
+    ja: "レベル",
+    ko: "단계"
+  },
+  "Thao tác": {
+    en: "Action",
+    fr: "Action",
+    zh: "操作",
+    ja: "操作",
+    ko: "작업"
+  },
+  "Chưa có email": {
+    en: "No email",
+    fr: "Aucun e-mail",
+    zh: "无邮箱",
+    ja: "メール未登録",
+    ko: "이메일 없음"
+  },
+  "Tạm dừng": {
+    en: "Paused",
+    fr: "En pause",
+    zh: "已暂停",
+    ja: "一時停止",
+    ko: "일시정지"
+  },
+  "Soạn & Gửi": {
+    en: "Compose & Send",
+    fr: "Rédiger & Envoyer",
+    zh: "编辑并发送",
+    ja: "作成・送信",
+    ko: "작성 및 발송"
+  },
+  "Cấu hình 5 cấp độ nhắc nợ (Reminder_Rules)": {
+    en: "Configure 5 Reminder Levels (Reminder_Rules)",
+    fr: "Configurer les 5 niveaux de relance (Reminder_Rules)",
+    zh: "配置 5 级催款规则 (Reminder_Rules)",
+    ja: "5段階の督促ルール設定 (Reminder_Rules)",
+    ko: "5단계 독촉 규칙 설정 (Reminder_Rules)"
+  },
+  "Lưu quy tắc": {
+    en: "Save Rules",
+    fr: "Enregistrer les règles",
+    zh: "保存规则",
+    ja: "ルールを保存",
+    ko: "규칙 저장"
+  },
+  "Mức": {
+    en: "Level",
+    fr: "Niveau",
+    zh: "级别",
+    ja: "レベル",
+    ko: "단계"
+  },
+  "Tên mức nhắc": {
+    en: "Rule Name",
+    fr: "Nom de la règle",
+    zh: "规则名称",
+    ja: "ルール名",
+    ko: "규칙 이름"
+  },
+  "Số ngày QH": {
+    en: "Days Overdue",
+    fr: "Jours retard",
+    zh: "逾期天数",
+    ja: "延滞日数",
+    ko: "연체 일수"
+  },
+  "Chế độ": {
+    en: "Mode",
+    fr: "Mode",
+    zh: "模式",
+    ja: "モード",
+    ko: "모드"
+  },
+  "Bật": {
+    en: "On",
+    fr: "Actif",
+    zh: "启用",
+    ja: "有効",
+    ko: "활성"
+  },
+  "Tiêu đề & Nội dung email mẫu": {
+    en: "Email Subject & Template Body",
+    fr: "Objet & Modèle d'e-mail",
+    zh: "邮件主题与正文模板",
+    ja: "件名・本文テンプレート",
+    ko: "이메일 제목 및 본문 템플릿"
+  },
+  "Cài đặt Email & Mức nhắc nợ theo khách hàng (Reminder_Settings)": {
+    en: "Customer Email & Reminder Settings (Reminder_Settings)",
+    fr: "Paramètres e-mail & relances clients (Reminder_Settings)",
+    zh: "客户邮箱与催款级别设置 (Reminder_Settings)",
+    ja: "顧客別メール・督促設定 (Reminder_Settings)",
+    ko: "고객별 이메일 및 독촉 설정 (Reminder_Settings)"
+  },
+  "Lưu cài đặt KH": {
+    en: "Save Settings",
+    fr: "Enregistrer",
+    zh: "保存客户设置",
+    ja: "設定を保存",
+    ko: "설정 저장"
+  },
+  "Tên khách hàng": {
+    en: "Customer Name",
+    fr: "Nom du client",
+    zh: "客户名称",
+    ja: "顧客名",
+    ko: "고객명"
+  },
+  "Email nhận nhắc nợ": {
+    en: "Reminder Email(s)",
+    fr: "E-mail(s) de relance",
+    zh: "催款接收邮箱",
+    ja: "督促送信先メール",
+    ko: "독촉 수신 이메일"
+  },
+  "Cấu hình lãi chậm trả (Reminder_Interest_Config)": {
+    en: "Late Payment Interest Config (Reminder_Interest_Config)",
+    fr: "Configuration des intérêts de retard (Reminder_Interest_Config)",
+    zh: "滞纳金配置 (Reminder_Interest_Config)",
+    ja: "遅延損害金設定 (Reminder_Interest_Config)",
+    ko: "연체이자 설정 (Reminder_Interest_Config)"
+  },
+  "Lưu cấu hình lãi": {
+    en: "Save Interest Config",
+    fr: "Enregistrer config",
+    zh: "保存利息配置",
+    ja: "金利設定を保存",
+    ko: "이자 설정 저장"
+  },
+  "Bật tính lãi chậm trả": {
+    en: "Enable Late Interest",
+    fr: "Activer les intérêts",
+    zh: "启用滞纳金计算",
+    ja: "遅延損害金を有効化",
+    ko: "연체이자 계산 사용"
+  },
+  "Lãi suất năm (% / năm)": {
+    en: "Annual Rate (% / year)",
+    fr: "Taux annuel (% / an)",
+    zh: "年利率 (% / 年)",
+    ja: "年利率 (% / 年)",
+    ko: "연이율 (% / 년)"
+  },
+  "Phương pháp tính": {
+    en: "Calculation Method",
+    fr: "Méthode de calcul",
+    zh: "计算方式",
+    ja: "計算方法",
+    ko: "계산 방식"
+  },
+  "Cơ sở ngày/năm (Day Basis)": {
+    en: "Day Basis",
+    fr: "Base annuelle (jours)",
+    zh: "计息天数基准",
+    ja: "年間日数基準",
+    ko: "연간 일수 기준"
+  },
+  "Số ngày ân hạn (Grace Days)": {
+    en: "Grace Days",
+    fr: "Jours de grâce",
+    zh: "宽限期 (天)",
+    ja: "猶予日数",
+    ko: "유예 일수"
+  },
+  "Mốc bắt đầu tính lãi": {
+    en: "Interest Start Rule",
+    fr: "Début du calcul",
+    zh: "起息规则",
+    ja: "起算ルール",
+    ko: "이자 기산 기준"
+  },
+  "Căn cứ pháp lý": {
+    en: "Legal Source",
+    fr: "Base juridique",
+    zh: "依据来源",
+    ja: "根拠",
+    ko: "법적 근거"
+  },
+  "Yêu cầu duyệt trước khi gửi lãi": {
+    en: "Require Approval Before Sending",
+    fr: "Approbation requise avant envoi",
+    zh: "发送前需要审批",
+    ja: "送信前に承認が必要",
+    ko: "발송 전 승인 필수"
+  },
+  "Nhật ký gửi thư nhắc nợ (Reminder_Log)": {
+    en: "Reminder Sent Log (Reminder_Log)",
+    fr: "Historique des relances (Reminder_Log)",
+    zh: "催款发送日志 (Reminder_Log)",
+    ja: "督促送信ログ (Reminder_Log)",
+    ko: "독촉 발송 로그 (Reminder_Log)"
+  },
+  "Thời gian": {
+    en: "Sent At",
+    fr: "Date/Heure",
+    zh: "发送时间",
+    ja: "送信日時",
+    ko: "발송 일시"
+  },
+  "Người nhận": {
+    en: "Recipient",
+    fr: "Destinataire",
+    zh: "收件人",
+    ja: "宛先",
+    ko: "수신자"
+  },
+  "Tiêu đề": {
+    en: "Subject",
+    fr: "Objet",
+    zh: "主题",
+    ja: "件名",
+    ko: "제목"
+  },
+  "Trạng thái": {
+    en: "Status",
+    fr: "Statut",
+    zh: "状态",
+    ja: "상태"
+  },
+  "Nội dung thư": {
+    en: "Email Body",
+    fr: "Corps du message",
+    zh: "邮件正文",
+    ja: "本文",
+    ko: "본문"
+  },
+  "Ghi chú nội bộ (lưu vào Reminder_Log)": {
+    en: "Internal Note (saved to Reminder_Log)",
+    fr: "Note interne (Reminder_Log)",
+    zh: "内部备注（保存至 Reminder_Log）",
+    ja: "社内メモ（Reminder_Logに保存）",
+    ko: "내부 메모 (Reminder_Log 저장)"
+  },
+  "Hủy": {
+    en: "Cancel",
+    fr: "Annuler",
+    zh: "取消",
+    ja: "キャンセル",
+    ko: "취소"
+  },
+  "Chỉ ghi Log (Nháp)": {
+    en: "Log Draft Only",
+    fr: "Enregistrer brouillon",
+    zh: "仅记录草稿日志",
+    ja: "下書きログのみ",
+    ko: "초안 로그만 기록"
+  },
+  "Gửi Email thật": {
+    en: "Send Email Now",
+    fr: "Envoyer l'e-mail",
+    zh: "立即发送邮件",
+    ja: "メールを送信",
+    ko: "이메일 발송"
+  },
+  "Người nhận (Email)": {
+    en: "Recipient (Email)",
+    fr: "Destinataire (E-mail)",
+    zh: "收件人 (邮箱)",
+    ja: "宛先 (メール)",
+    ko: "수신자 (이메일)"
+  },
+  "Nhập email nhận thư...": {
+    en: "Enter recipient email...",
+    fr: "Saisir l'e-mail...",
+    zh: "请输入收件人邮箱...",
+    ja: "宛先メールを入力...",
+    ko: "수신자 이메일 입력..."
+  },
+  "Tùy chọn...": {
+    en: "Optional...",
+    fr: "Optionnel...",
+    zh: "选填...",
+    ja: "任意...",
+    ko: "선택 사항..."
+  },
+  "Không có hóa đơn quá hạn phù hợp.": {
+    en: "No matching overdue invoices.",
+    fr: "Aucune facture échue correspondante.",
+    zh: "没有符合条件的逾期发票。",
+    ja: "該当する延滞請求書はありません。",
+    ko: "해당하는 연체 청구서가 없습니다."
+  },
+  "Chưa có lịch sử gửi thư.": {
+    en: "No reminder logs yet.",
+    fr: "Aucun historique pour le moment.",
+    zh: "暂无发送记录。",
+    ja: "送信履歴はまだありません。",
+    ko: "발송 기록이 아직 없습니다."
+  },
+  "Đang tải dữ liệu...": {
+    en: "Loading data...",
+    fr: "Chargement...",
+    zh: "正在加载数据...",
+    ja: "読み込み中...",
+    ko: "데이터를 불러오는 중..."
+  },
+  "ngày": {
+    en: "days",
+    fr: "jours",
+    zh: "天",
+    ja: "日",
+    ko: "일"
+  },
+  "Chưa có khách hàng.": {
+    en: "No customers found.",
+    fr: "Aucun client trouvé.",
+    zh: "暂无客户。",
+    ja: "顧客データがありません。",
+    ko: "고객 데이터가 없습니다."
+  },
+  "Chưa có quy tắc. Hãy chạy setupReminderSheets() trong Apps Script.": {
+    en: "No rules found. Run setupReminderSheets() in Apps Script.",
+    fr: "Aucune règle. Exécutez setupReminderSheets() dans Apps Script.",
+    zh: "暂无规则，请在 Apps Script 中运行 setupReminderSheets()。",
+    ja: "ルールがありません。Apps ScriptでsetupReminderSheets()を実行してください。",
+    ko: "규칙이 없습니다. Apps Script에서 setupReminderSheets()를 실행하세요."
+  }
+};
+
+function getLang() {
+  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
+  return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
+}
+
+function tRem(key) {
+  const lang = getLang();
+  if (lang === "vi") return key;
+  return (REMINDER_DICT[key] && REMINDER_DICT[key][lang]) ? REMINDER_DICT[key][lang] : key;
+}
+
+function applyReminderLanguage() {
+  const lang = getLang();
+  document.title = tRem("AR‑Smart | Thư nhắc nợ tự động");
+
+  const entries = Object.entries(REMINDER_DICT).sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement ? node.parentElement.tagName : "";
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "OPTION") continue;
+
+    if (lang === "vi") {
+      if (node._remOrig !== undefined) node.nodeValue = node._remOrig;
+      continue;
+    }
+
+    const base = node._remOrig !== undefined ? node._remOrig : node.nodeValue;
+    if (!base || !base.trim()) continue;
+
+    let nextVal = base;
+    for (const [viText, map] of entries) {
+      if (map[lang] && nextVal.includes(viText)) {
+        nextVal = nextVal.split(viText).join(map[lang]);
+      }
+    }
+    nextVal = nextVal.replace(/(\d+(?:\.\d+)?)\s*Tỷ\b/g, "$1B").replace(/(\d+(?:\.\d+)?)\s*Tr\b/g, "$1M");
+
+    if (nextVal !== base) {
+      if (node._remOrig === undefined) node._remOrig = base;
+      node.nodeValue = nextVal;
+    }
+  }
+
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+    if (!el.dataset.origPh) el.dataset.origPh = el.getAttribute("placeholder") || "";
+    const origPh = el.dataset.origPh;
+    el.setAttribute("placeholder", lang === "vi" ? origPh : tRem(origPh));
+  });
+
+  if (typeof applySystemLanguage === "function") {
+    applySystemLanguage(lang);
+  }
+}
+
+function refreshReminderView() {
+  renderKPIs();
+  renderQueue();
+  renderRules();
+  renderSettings();
+  renderLogs();
+  applyReminderLanguage();
+}
+
+const API_URL =
+  window.AR_API_URL ||
+  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
+
+let state = {
+  customers: [],
+  invoices: [],
+  rules: [],
+  settings: [],
+  interestConfig: {},
+  logs: []
+};
+
+let activeModalItem = null;
+
+function showToast(msg, isErr = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.background = isErr ? "#dc2626" : "#111827";
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function money(v) {
+  if (window.formatARMoney) return window.formatARMoney(v);
+  return new Intl.NumberFormat("vi-VN").format(Math.round(Number(v || 0)));
+}
+
+function shortMoney(v) {
+  if (window.formatARShortMoney) {
+    return window.formatARShortMoney(v, null, getLang());
+  }
+  return money(v);
+}
+
+function formatDate(val) {
+  if (!val) return "";
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return String(val).slice(0, 10);
+  return d.toISOString().slice(0, 10);
+}
+
+function calcDaysOverdue(dueDateVal) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(dueDateVal);
+  due.setHours(0, 0, 0, 0);
+  if (isNaN(due.getTime())) return 0;
+  return Math.floor((today - due) / (1000 * 60 * 60 * 24));
+}
+
+function calcInterest(principal, overdueDays) {
+  const cfg = state.interestConfig || {};
+  if (!cfg.interestEnabled || overdueDays <= 0) return 0;
+  const grace = Number(cfg.graceDays || 0);
+  const billableDays = Math.max(0, overdueDays - grace);
+  if (billableDays <= 0) return 0;
+  const rate = Number(cfg.annualRate || 0) / 100;
+  const basis = Number(cfg.dayBasis || 365);
+  return Math.round(principal * rate * (billableDays / basis));
+}
+
+function switchTab(tabKey, btnEl) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active-tab"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active-panel"));
+  btnEl.classList.add("active-tab");
+  document.getElementById("tab-" + tabKey).classList.add("active-panel");
+}
+
+async function loadAllData() {
+  try {
+    document.getElementById("syncHint").textContent = "⏳ " + tRem("Đang tải dữ liệu...");
+    const res = await fetch(API_URL + "?action=init_reminders");
+    const json = await res.json();
+
+    if (!json || json.success === false) {
+      throw new Error((json && json.error) || "Failed to load reminder data");
+    }
+
+    state.customers = Array.isArray(json.customers) ? json.customers : [];
+    state.invoices = Array.isArray(json.invoices) ? json.invoices : [];
+    state.rules = Array.isArray(json.rules) ? json.rules : [];
+    state.settings = Array.isArray(json.settings) ? json.settings : [];
+    state.interestConfig = json.interestConfig || {};
+    state.logs = Array.isArray(json.logs) ? json.logs : [];
+
+    document.getElementById("syncHint").textContent =
+      `● ${new Date().toLocaleTimeString()} • ${state.customers.length} KH • ${state.invoices.length} INV`;
+
+    renderKPIs();
+    renderQueue();
+    renderRules();
+    renderSettings();
+    renderInterest();
+    renderLogs();
+    applyReminderLanguage();
+  } catch (err) {
+    console.error(err);
+    document.getElementById("syncHint").textContent = "⚠️ " + err.message;
+    showToast(err.message, true);
+  }
+}
+
+function getCustomerMap() {
+  const m = {};
+  state.customers.forEach(c => { m[String(c.customerId)] = c; });
+  return m;
+}
+
+function getSettingMap() {
+  const m = {};
+  state.settings.forEach(s => { m[String(s.customerId)] = s; });
+  return m;
+}
+
+function matchRuleForDays(daysOverdue) {
+  const enabledRules = state.rules
+    .filter(r => r.enabled)
+    .sort((a, b) => Number(b.daysOverdue) - Number(a.daysOverdue));
+  return enabledRules.find(r => daysOverdue >= Number(r.daysOverdue)) || null;
+}
+
+function buildQueueItems() {
+  const custMap = getCustomerMap();
+  const settingMap = getSettingMap();
+
+  return state.invoices
+    .map(inv => {
+      const out = Number(inv.outstanding || 0);
+      if (out <= 0) return null;
+      const days = calcDaysOverdue(inv.dueDate);
+      if (days <= 0) return null;
+
+      const cid = String(inv.customerId);
+      const cust = custMap[cid] || { customerId: inv.customerId, customerName: "KH #" + cid };
+      const st = settingMap[cid] || { email: "", r1: true, r2: true, r3: true, r4: true, r5: true, paused: false };
+      const rule = matchRuleForDays(days) || { level: "R1", name: "Overdue", mode: "AUTO", subject: "Payment Reminder", body: "Please arrange payment for the overdue invoice." };
+      const interest = calcInterest(out, days);
+
+      return {
+        invoiceId: inv.invoiceId,
+        invoiceNo: inv.invoiceNo,
+        customerId: inv.customerId,
+        customerName: cust.customerName,
+        dueDate: formatDate(inv.dueDate),
+        daysOverdue: days,
+        outstanding: out,
+        interest: interest,
+        email: st.email || "",
+        paused: !!st.paused,
+        level: rule.level,
+        rule: rule
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.daysOverdue - a.daysOverdue);
+}
+
+function renderKPIs() {
+  const q = buildQueueItems();
+  const totalAmt = q.reduce((s, x) => s + x.outstanding, 0);
+  const missingEmailCusts = new Set(q.filter(x => !x.email).map(x => String(x.customerId))).size;
+
+  document.getElementById("kpiOverdueInv").textContent = q.length;
+  document.getElementById("kpiOverdueAmt").textContent = shortMoney(totalAmt);
+  document.getElementById("kpiMissingEmail").textContent = missingEmailCusts;
+  document.getElementById("kpiLogsCount").textContent = state.logs.length;
+}
+
+function renderQueue() {
+  const tbody = document.getElementById("queueBody");
+  const keyword = document.getElementById("queueSearch").value.trim().toLowerCase();
+  const lvl = document.getElementById("queueLevelFilter").value;
+
+  const list = buildQueueItems().filter(x => {
+    const matchText = !keyword ||
+      String(x.customerName).toLowerCase().includes(keyword) ||
+      String(x.invoiceNo).toLowerCase().includes(keyword);
+    const matchLvl = lvl === "all" || x.level === lvl;
+    return matchText && matchLvl;
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;">${tRem("Không có hóa đơn quá hạn phù hợp.")}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(x => {
+    const bClass = "badge-" + String(x.level || "R1").toLowerCase();
+    const emailHtml = x.email
+      ? `<span style="color:#0f766e;">${x.email}</span>`
+      : `<span class="badge badge-warn">${tRem("Chưa có email")}</span>`;
+    const pauseTag = x.paused ? ` <span class="badge badge-gray">${tRem("Tạm dừng")}</span>` : "";
+
+    return `
+      <tr>
+        <td><strong>${x.invoiceNo}</strong></td>
+        <td>${x.customerName}${pauseTag}</td>
+        <td>${emailHtml}</td>
+        <td>${x.dueDate}</td>
+        <td style="text-align:right;color:#dc2626;font-weight:700;">${x.daysOverdue} ${tRem("ngày")}</td>
+        <td style="text-align:right;font-weight:700;">${money(x.outstanding)}</td>
+        <td style="text-align:right;color:#6b7280;">${x.interest ? money(x.interest) : "-"}</td>
+        <td><span class="badge ${bClass}">${x.level}</span></td>
+        <td style="text-align:center;">
+          <button type="button" class="btn btn-primary btn-sm" onclick='openEmailModal(${JSON.stringify(x).replace(/'/g, "&#39;")})'>
+            ✉️ ${tRem("Soạn & Gửi")}
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderRules() {
+  const tbody = document.getElementById("rulesBody");
+  if (!state.rules.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tRem("Chưa có quy tắc. Hãy chạy setupReminderSheets() trong Apps Script.")}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = state.rules.map((r, i) => `
+    <tr>
+      <td><strong>${r.level}</strong></td>
+      <td><input type="text" class="input" data-rule-idx="${i}" data-field="name" value="${escapeAttr(r.name)}" style="width:100%;"></td>
+      <td><input type="number" class="input" data-rule-idx="${i}" data-field="daysOverdue" value="${r.daysOverdue}" style="width:100%;"></td>
+      <td>
+        <select data-rule-idx="${i}" data-field="mode" style="width:100%;">
+          <option value="AUTO" ${r.mode === "AUTO" ? "selected" : ""}>AUTO</option>
+          <option value="APPROVAL" ${r.mode === "APPROVAL" ? "selected" : ""}>APPROVAL</option>
+        </select>
+      </td>
+      <td style="text-align:center;">
+        <input type="checkbox" data-rule-idx="${i}" data-field="enabled" ${r.enabled ? "checked" : ""}>
+      </td>
+      <td>
+        <input type="text" class="input" data-rule-idx="${i}" data-field="subject" value="${escapeAttr(r.subject)}" style="width:100%;margin-bottom:6px;">
+        <textarea class="input" rows="2" data-rule-idx="${i}" data-field="body" style="width:100%;">${escapeHtml(r.body)}</textarea>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderSettings() {
+  const tbody = document.getElementById("settingsBody");
+  const custMap = getCustomerMap();
+  if (!state.settings.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#6b7280;">${tRem("Chưa có khách hàng.")}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = state.settings.map((s, i) => {
+    const cust = custMap[String(s.customerId)] || { customerName: "KH #" + s.customerId };
+    return `
+      <tr>
+        <td>${s.customerId}</td>
+        <td><strong>${cust.customerName}</strong></td>
+        <td>
+          <input type="text" class="input" data-set-idx="${i}" data-field="email" value="${escapeAttr(s.email)}" placeholder="ketoan@company.com" style="width:100%;">
+        </td>
+        <td style="text-align:center;"><input type="checkbox" data-set-idx="${i}" data-field="r1" ${s.r1 ? "checked" : ""}></td>
+        <td style="text-align:center;"><input type="checkbox" data-set-idx="${i}" data-field="r2" ${s.r2 ? "checked" : ""}></td>
+        <td style="text-align:center;"><input type="checkbox" data-set-idx="${i}" data-field="r3" ${s.r3 ? "checked" : ""}></td>
+        <td style="text-align:center;"><input type="checkbox" data-set-idx="${i}" data-field="r4" ${s.r4 ? "checked" : ""}></td>
+        <td style="text-align:center;"><input type="checkbox" data-set-idx="${i}" data-field="r5" ${s.r5 ? "checked" : ""}></td>
+        <td style="text-align:center;"><input type="checkbox" data-set-idx="${i}" data-field="paused" ${s.paused ? "checked" : ""}></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderInterest() {
+  const cfg = state.interestConfig || {};
+  document.getElementById("cfgInterestEnabled").value = String(!!cfg.interestEnabled);
+  document.getElementById("cfgAnnualRate").value = cfg.annualRate ?? 12;
+  document.getElementById("cfgCalcMethod").value = cfg.calculationMethod || "SIMPLE";
+  document.getElementById("cfgDayBasis").value = String(cfg.dayBasis || 365);
+  document.getElementById("cfgGraceDays").value = cfg.graceDays ?? 0;
+  document.getElementById("cfgStartRule").value = cfg.interestStartRule || "DAY_AFTER_DUE";
+  document.getElementById("cfgSource").value = cfg.interestSource || "CONTRACT";
+  document.getElementById("cfgRequireApproval").value = String(cfg.requireApproval !== false);
+}
+
+function renderLogs() {
+  const tbody = document.getElementById("logsBody");
+  const custMap = getCustomerMap();
+  if (!state.logs.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#6b7280;">${tRem("Chưa có lịch sử gửi thư.")}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = state.logs.map(l => {
+    const custName = (custMap[String(l.customerId)] || {}).customerName || l.customerId;
+    const isSent = String(l.status).toLowerCase() === "sent";
+    const badge = isSent ? "badge-ok" : (String(l.status).toLowerCase().includes("fail") ? "badge-err" : "badge-gray");
+    return `
+      <tr>
+        <td>#${l.logId}</td>
+        <td>${l.sentAt}</td>
+        <td>${custName}</td>
+        <td>${l.invoiceId}</td>
+        <td><span class="badge badge-${String(l.level || "R1").toLowerCase()}">${l.level}</span></td>
+        <td>${l.recipient}</td>
+        <td>${l.subject}</td>
+        <td><span class="badge ${badge}">${l.status}</span></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function openEmailModal(item) {
+  activeModalItem = item;
+  const interestLine = item.interest > 0 ? `\n- ${tRem("Lãi dự kiến")}: ${money(item.interest)}` : "";
+  const fullSubject = `[${item.level}] ${item.rule.subject || "Payment Reminder"} - ${item.invoiceNo}`;
+  const fullBody =
+    `${item.rule.body || ""}\n\n` +
+    `- ${tRem("Khách hàng")}: ${item.customerName}\n` +
+    `- ${tRem("Hóa đơn")}: ${item.invoiceNo}\n` +
+    `- ${tRem("Ngày đến hạn")}: ${item.dueDate}\n` +
+    `- ${tRem("Quá hạn")}: ${item.daysOverdue} ${tRem("ngày")}\n` +
+    `- ${tRem("Dư nợ")}: ${money(item.outstanding)}${interestLine}\n\n` +
+    `AR-Smart Accounts Receivable Team`;
+
+  document.getElementById("modalTitle").textContent = `✉️ ${item.level} • ${item.invoiceNo}`;
+  document.getElementById("mailRecipient").value = item.email || "";
+  document.getElementById("mailSubject").value = fullSubject;
+  document.getElementById("mailBody").value = fullBody;
+  document.getElementById("mailNote").value = "";
+  document.getElementById("emailModal").classList.add("show");
+  applyReminderLanguage();
+}
+
+function closeEmailModal() {
+  document.getElementById("emailModal").classList.remove("show");
+  activeModalItem = null;
+}
+
+async function postAction(action, data) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({ action, data })
+  });
+  return res.json();
+}
+
+async function submitReminderEmail(dryRun) {
+  if (!activeModalItem) return;
+  const recipient = document.getElementById("mailRecipient").value.trim();
+  if (!dryRun && !recipient) {
+    showToast(tRem("Chưa có email"), true);
+    return;
+  }
+
+  try {
+    const res = await postAction("sendReminderEmail", {
+      customerId: activeModalItem.customerId,
+      invoiceId: activeModalItem.invoiceId,
+      level: activeModalItem.level,
+      recipient: recipient,
+      subject: document.getElementById("mailSubject").value.trim(),
+      body: document.getElementById("mailBody").value.trim(),
+      note: document.getElementById("mailNote").value.trim(),
+      dryRun: dryRun
+    });
+
+    if (res.success) {
+      showToast(dryRun ? "OK (Draft Logged)" : "Email Sent!");
+      closeEmailModal();
+      loadAllData();
+    } else {
+      showToast(res.error || "Failed", true);
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function saveRules() {
+  document.querySelectorAll("[data-rule-idx]").forEach(el => {
+    const idx = Number(el.dataset.ruleIdx);
+    const field = el.dataset.field;
+    if (!state.rules[idx]) return;
+    if (el.type === "checkbox") state.rules[idx][field] = el.checked;
+    else if (el.type === "number") state.rules[idx][field] = Number(el.value || 0);
+    else state.rules[idx][field] = el.value;
+  });
+
+  try {
+    const res = await postAction("saveReminderRules", { rules: state.rules });
+    if (res.success) {
+      showToast("Saved Rules R1–R5!");
+      renderQueue();
+    } else {
+      showToast(res.error || "Failed", true);
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function saveSettings() {
+  document.querySelectorAll("[data-set-idx]").forEach(el => {
+    const idx = Number(el.dataset.setIdx);
+    const field = el.dataset.field;
+    if (!state.settings[idx]) return;
+    if (el.type === "checkbox") state.settings[idx][field] = el.checked;
+    else state.settings[idx][field] = el.value.trim();
+  });
+
+  try {
+    const res = await postAction("saveReminderSettings", { settings: state.settings });
+    if (res.success) {
+      showToast("Saved Customer Settings!");
+      renderKPIs();
+      renderQueue();
+    } else {
+      showToast(res.error || "Failed", true);
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function saveInterest() {
+  const payload = {
+    interestEnabled: document.getElementById("cfgInterestEnabled").value === "true",
+    annualRate: Number(document.getElementById("cfgAnnualRate").value || 0),
+    calculationMethod: document.getElementById("cfgCalcMethod").value,
+    dayBasis: Number(document.getElementById("cfgDayBasis").value || 365),
+    graceDays: Number(document.getElementById("cfgGraceDays").value || 0),
+    interestStartRule: document.getElementById("cfgStartRule").value,
+    interestSource: document.getElementById("cfgSource").value,
+    requireApproval: document.getElementById("cfgRequireApproval").value === "true"
+  };
+
+  try {
+    const res = await postAction("saveInterestConfig", payload);
+    if (res.success) {
+      state.interestConfig = payload;
+      showToast("Saved Interest Config!");
+      renderQueue();
+    } else {
+      showToast(res.error || "Failed", true);
+    }
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+function escapeAttr(str) {
+  return String(str || "").replace(/"/g, "&quot;");
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const btn = document.getElementById("otherMenuBtn");
+  const menu = document.getElementById("otherMenu");
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menu.classList.toggle("show");
+    });
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.remove("show");
+      }
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "globalLangSelect") {
+      localStorage.setItem("arsmart_lang", e.target.value);
+      setTimeout(refreshReminderView, 0);
+    }
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (!e.key || e.key === "arsmart_lang") {
+      refreshReminderView();
+    }
+  });
+
+  applyReminderLanguage();
+  loadAllData();
+});
+</script>
+</body>
+</html>
