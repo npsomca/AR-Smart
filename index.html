@@ -91,7 +91,7 @@ body{
     position:absolute;
     top:100%;
     left:0;
-    min-width:240px;
+    min-width:250px;
     background:white;
     border-radius:12px;
     overflow:hidden;
@@ -239,7 +239,7 @@ body{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    padding:13px 0;
+    padding:12px 0;
     border-bottom:1px solid #f3f4f6;
 }
 
@@ -253,7 +253,7 @@ body{
 }
 
 .metric strong{
-    font-size:20px;
+    font-size:19px;
     color:#111827;
 }
 
@@ -523,6 +523,7 @@ footer{
         <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
         <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
         <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
+        <a href="payment_reminder.html" data-min-plan="PRO">✉️ Thư nhắc nợ tự động</a>
         <a href="import.html">📥 Import Excel / CSV</a>
       </div>
     </div>
@@ -574,8 +575,13 @@ footer{
           </div>
 
           <div class="metric">
-            <span data-i18n="prev_90">🔴 Trên 60 ngày</span>
-            <strong id="home90" style="color:#dc2626;">--</strong>
+            <span data-i18n="prev_90">🟣 61 - 90 ngày</span>
+            <strong id="home90" style="color:#9333ea;">--</strong>
+          </div>
+
+          <div class="metric">
+            <span data-i18n="prev_over90">🔴 Trên 90 ngày</span>
+            <strong id="homeOver90" style="color:#dc2626;">--</strong>
           </div>
         </div>
       </div>
@@ -618,12 +624,12 @@ footer{
         </ul>
       </a>
 
-      <a href="creditrequest.html" class="card" data-min-plan="PRO">
-        <h3 data-i18n="c4_title">💳 Quản lý tín dụng</h3>
+      <a href="payment_reminder.html" class="card" data-min-plan="PRO">
+        <h3 data-i18n="c4_title">✉️ Nhắc nợ & Tín dụng</h3>
         <ul>
-          <li data-i18n="c4_li1">Phê duyệt hạn mức tín dụng</li>
-          <li data-i18n="c4_li2">Theo dõi cam kết thanh toán</li>
-          <li data-i18n="c4_li3">Báo cáo tuổi nợ chi tiết</li>
+          <li data-i18n="c4_li1">Thư nhắc nợ tự động R1–R5</li>
+          <li data-i18n="c4_li2">Phê duyệt hạn mức tín dụng</li>
+          <li data-i18n="c4_li3">Theo dõi cam kết thanh toán</li>
         </ul>
       </a>
     </div>
@@ -661,8 +667,8 @@ footer{
         <a href="agingreport.html" class="qs-item">
           <div>
             <span class="qs-step" data-i18n="qs_s3_badge">Bước 3 • Kiểm soát rủi ro</span>
-            <h4 data-i18n="qs_s3_title">📈 Theo dõi Tuổi nợ & Cam kết</h4>
-            <p data-i18n="qs_s3_desc">Phân tích nợ quá hạn theo các nhóm 1–30, 31–60, >60 ngày và giám sát lịch hứa thanh toán (PTP).</p>
+            <h4 data-i18n="qs_s3_title">📈 Theo dõi Tuổi nợ & Nhắc nợ</h4>
+            <p data-i18n="qs_s3_desc">Phân tích nợ quá hạn theo các nhóm 1–30, 31–60, 61–90, >90 ngày và gửi thư nhắc nợ tự động.</p>
           </div>
           <span class="qs-link" data-i18n="qs_s3_link">Xem Báo cáo tuổi nợ →</span>
         </a>
@@ -705,7 +711,8 @@ const translations = {
     prev_current: "✅ Chưa đến hạn",
     prev_30: "🟡 1 - 30 ngày",
     prev_60: "🟠 31 - 60 ngày",
-    prev_90: "🔴 Trên 60 ngày",
+    prev_90: "🟣 61 - 90 ngày",
+    prev_over90: "🔴 Trên 90 ngày",
     feat_title: "Tính năng nổi bật",
     feat_sub: "Tất cả quy trình tín dụng và công nợ trên một nền tảng duy nhất",
     c1_title: "📊 Dashboard",
@@ -720,10 +727,10 @@ const translations = {
     c3_li1: "Theo dõi trạng thái thanh toán",
     c3_li2: "Tự động tính ngày quá hạn",
     c3_li3: "Đối chiếu công nợ nhanh",
-    c4_title: "💳 Quản lý tín dụng",
-    c4_li1: "Phê duyệt hạn mức tín dụng",
-    c4_li2: "Theo dõi cam kết thanh toán",
-    c4_li3: "Báo cáo tuổi nợ chi tiết",
+    c4_title: "✉️ Nhắc nợ & Tín dụng",
+    c4_li1: "Thư nhắc nợ tự động R1–R5",
+    c4_li2: "Phê duyệt hạn mức tín dụng",
+    c4_li3: "Theo dõi cam kết thanh toán",
     qs_title: "⚡ Bắt đầu vận hành nhanh",
     qs_sub: "Hoàn tất thiết lập dữ liệu doanh nghiệp của bạn chỉ với 3 bước đơn giản",
     qs_s1_badge: "Bước 1 • Khởi tạo dữ liệu",
@@ -735,8 +742,8 @@ const translations = {
     qs_s2_desc: "Cập nhật phiếu thu theo từng hóa đơn, tự động trừ công nợ khách hàng và cập nhật trạng thái thanh toán.",
     qs_s2_link: "Mở sổ Thu tiền →",
     qs_s3_badge: "Bước 3 • Kiểm soát rủi ro",
-    qs_s3_title: "📈 Theo dõi Tuổi nợ & Cam kết",
-    qs_s3_desc: "Phân tích nợ quá hạn theo các nhóm 1–30, 31–60, >60 ngày và giám sát lịch hứa thanh toán (PTP).",
+    qs_s3_title: "📈 Theo dõi Tuổi nợ & Nhắc nợ",
+    qs_s3_desc: "Phân tích nợ quá hạn theo các nhóm 1–30, 31–60, 61–90, >90 ngày và gửi thư nhắc nợ tự động.",
     qs_s3_link: "Xem Báo cáo tuổi nợ →",
     qs_workspace: "Không gian dữ liệu:",
     qs_support: "Hỗ trợ kỹ thuật:",
@@ -757,7 +764,8 @@ const translations = {
     prev_current: "✅ Current (Not Due)",
     prev_30: "🟡 1 - 30 Days Overdue",
     prev_60: "🟠 31 - 60 Days Overdue",
-    prev_90: "🔴 Over 60 Days",
+    prev_90: "🟣 61 - 90 Days Overdue",
+    prev_over90: "🔴 Over 90 Days",
     feat_title: "Key Features",
     feat_sub: "End-to-end credit and collections workflows in one unified platform",
     c1_title: "📊 Dashboard",
@@ -772,10 +780,10 @@ const translations = {
     c3_li1: "Payment status monitoring",
     c3_li2: "Automatic overdue days calculation",
     c3_li3: "Fast invoice reconciliation",
-    c4_title: "💳 Credit Control",
-    c4_li1: "Credit limit approval workflow",
-    c4_li2: "Promise-to-Pay (PTP) tracking",
-    c4_li3: "Detailed AR aging reports",
+    c4_title: "✉️ Reminders & Credit",
+    c4_li1: "Automated reminders R1–R5",
+    c4_li2: "Credit limit approval workflow",
+    c4_li3: "Promise-to-Pay (PTP) tracking",
     qs_title: "⚡ Quick Start Guide",
     qs_sub: "Get your company's AR operations up and running in 3 simple steps",
     qs_s1_badge: "Step 1 • Data Setup",
@@ -787,8 +795,8 @@ const translations = {
     qs_s2_desc: "Log customer receipts against invoices to automatically update balances and payment statuses.",
     qs_s2_link: "Open Collections →",
     qs_s3_badge: "Step 3 • Risk Monitoring",
-    qs_s3_title: "📈 Track Aging & Promises (PTP)",
-    qs_s3_desc: "Analyze overdue buckets (1–30, 31–60, >60 days) and monitor customer payment commitments.",
+    qs_s3_title: "📈 Track Aging & Reminders",
+    qs_s3_desc: "Analyze overdue buckets (1–30, 31–60, 61–90, >90 days) and send automated payment reminders.",
     qs_s3_link: "View Aging Report →",
     qs_workspace: "Workspace:",
     qs_support: "Technical Support:",
@@ -809,7 +817,8 @@ const translations = {
     prev_current: "✅ Non échu",
     prev_30: "🟡 1 - 30 jours de retard",
     prev_60: "🟠 31 - 60 jours de retard",
-    prev_90: "🔴 Plus de 60 jours",
+    prev_90: "🟣 61 - 90 jours de retard",
+    prev_over90: "🔴 Plus de 90 jours",
     feat_title: "Fonctionnalités clés",
     feat_sub: "Tous vos processus de crédit et de recouvrement sur une seule plateforme",
     c1_title: "📊 Tableau de bord",
@@ -824,10 +833,10 @@ const translations = {
     c3_li1: "Suivi des statuts de règlement",
     c3_li2: "Calcul automatique des retards",
     c3_li3: "Rapprochement comptable rapide",
-    c4_title: "💳 Gestion du crédit",
-    c4_li1: "Approbation des limites de crédit",
-    c4_li2: "Suivi des promesses de paiement",
-    c4_li3: "Rapports détaillés de balance âgée",
+    c4_title: "✉️ Relances & Crédit",
+    c4_li1: "Relances automatisées R1–R5",
+    c4_li2: "Approbation des limites de crédit",
+    c4_li3: "Suivi des promesses de paiement",
     qs_title: "⚡ Démarrage rapide",
     qs_sub: "Configurez votre espace de gestion client en 3 étapes simples",
     qs_s1_badge: "Étape 1 • Initialisation",
@@ -839,8 +848,8 @@ const translations = {
     qs_s2_desc: "Saisissez les règlements par facture pour mettre à jour automatiquement les soldes clients.",
     qs_s2_link: "Ouvrir Encaissements →",
     qs_s3_badge: "Étape 3 • Contrôle des risques",
-    qs_s3_title: "📈 Suivre la Balance Âgée & PTP",
-    qs_s3_desc: "Analysez les retards (1–30, 31–60, >60 jours) et suivez les promesses de paiement.",
+    qs_s3_title: "📈 Balance Âgée & Relances",
+    qs_s3_desc: "Analysez les retards (1–30, 31–60, 61–90, >90 jours) et automatisez vos relances.",
     qs_s3_link: "Voir Balance âgée →",
     qs_workspace: "Espace de données :",
     qs_support: "Support technique :",
@@ -861,7 +870,8 @@ const translations = {
     prev_current: "✅ 未到期账款",
     prev_30: "🟡 逾期 1 - 30 天",
     prev_60: "🟠 逾期 31 - 60 天",
-    prev_90: "🔴 逾期 60 天以上",
+    prev_90: "🟣 逾期 61 - 90 天",
+    prev_over90: "🔴 逾期 90 天以上",
     feat_title: "核心功能亮点",
     feat_sub: "将所有信用管理与催收流程整合于单一高效平台",
     c1_title: "📊 数据看板",
@@ -876,10 +886,10 @@ const translations = {
     c3_li1: "全程追踪发票回款状态",
     c3_li2: "自动计算逾期天数",
     c3_li3: "快速核销与账目核对",
-    c4_title: "💳 信用管理",
-    c4_li1: "信用额度在线审批流",
-    c4_li2: "客户付款承诺追踪",
-    c4_li3: "多维度账龄分析报表",
+    c4_title: "✉️ 自动催收与信用",
+    c4_li1: "R1–R5 自动催款邮件",
+    c4_li2: "信用额度在线审批流",
+    c4_li3: "客户付款承诺追踪",
     qs_title: "⚡ 快速上手指南",
     qs_sub: "只需简单 3 步，即可开启企业应收账款数字化管理",
     qs_s1_badge: "第 1 步 • 数据初始化",
@@ -891,8 +901,8 @@ const translations = {
     qs_s2_desc: "按发票录入回款记录，系统自动扣减客户欠款余额并更新发票状态。",
     qs_s2_link: "打开收款记录 →",
     qs_s3_badge: "第 3 步 • 风险管控",
-    qs_s3_title: "📈 账龄分析与付款承诺",
-    qs_s3_desc: "按 1–30、31–60、>60 天监控逾期账款，跟踪客户付款承诺履约情况。",
+    qs_s3_title: "📈 账龄分析与自动催收",
+    qs_s3_desc: "按 1–30、31–60、61–90、>90 天监控逾期账款并发送自动催款提醒。",
     qs_s3_link: "查看账龄分析表 →",
     qs_workspace: "数据空间：",
     qs_support: "技术支持：",
@@ -913,7 +923,8 @@ const translations = {
     prev_current: "✅ 期日前（正常）",
     prev_30: "🟡 延滞 1〜30日",
     prev_60: "🟠 延滞 31〜60日",
-    prev_90: "🔴 延滞 60日超",
+    prev_90: "🟣 延滞 61〜90日",
+    prev_over90: "🔴 延滞 90日超",
     feat_title: "主な機能",
     feat_sub: "与信管理から債権回収までの全プロセスを単一プラットフォームで完結",
     c1_title: "📊 ダッシュボード",
@@ -928,10 +939,10 @@ const translations = {
     c3_li1: "入金ステータスの可視化",
     c3_li2: "延滞日数の自動計算",
     c3_li3: "スピーディーな消込・照合",
-    c4_title: "💳 与信・債権管理",
-    c4_li1: "与信枠のオンライン承認",
-    c4_li2: "支払確約（PTP）の進捗管理",
-    c4_li3: "詳細なエイジングレポート",
+    c4_title: "✉️ 自動督促・与信",
+    c4_li1: "R1〜R5 自動督促メール",
+    c4_li2: "与信枠のオンライン承認",
+    c4_li3: "支払確約（PTP）の進捗管理",
     qs_title: "⚡ クイックスタートガイド",
     qs_sub: "わずか3ステップで貴社の売掛金管理をスムーズに開始できます",
     qs_s1_badge: "ステップ 1 • 初期データ登録",
@@ -943,8 +954,8 @@ const translations = {
     qs_s2_desc: "請求書ごとの入金を登録すると、顧客残高と支払いステータスが自動更新されます。",
     qs_s2_link: "入金管理を開く →",
     qs_s3_badge: "ステップ 3 • 与信・延滞管理",
-    qs_s3_title: "📈 滞留債権と支払確約の追跡",
-    qs_s3_desc: "1〜30日、31〜60日、60日超の延滞状況と支払確約（PTP）の履行状況を把握します。",
+    qs_s3_title: "📈 滞留債権と自動督促",
+    qs_s3_desc: "1〜30日、31〜60日、61〜90日、90日超の延滞状況を把握し自動で督促メールを送信します。",
     qs_s3_link: "滞留債権レポートへ →",
     qs_workspace: "データ環境：",
     qs_support: "テクニカルサポート：",
@@ -965,7 +976,8 @@ const translations = {
     prev_current: "✅ 만기 전 (정상)",
     prev_30: "🟡 연체 1 - 30일",
     prev_60: "🟠 연체 31 - 60일",
-    prev_90: "🔴 연체 60일 초과",
+    prev_90: "🟣 연체 61 - 90일",
+    prev_over90: "🔴 연체 90일 초과",
     feat_title: "핵심 기능",
     feat_sub: "모든 신용 관리 및 채권 회수 프로세스를 단일 플랫폼에서 운영",
     c1_title: "📊 대시보드",
@@ -980,10 +992,10 @@ const translations = {
     c3_li1: "결제 상태 실시간 모니터링",
     c3_li2: "연체 일수 자동 계산",
     c3_li3: "신속한 채권 대사 및 정산",
-    c4_title: "💳 신용 관리",
-    c4_li1: "신용한도 온라인 승인",
-    c4_li2: "지급약속(PTP) 이행 추적",
-    c4_li3: "상세 채권연령 분석 보고서",
+    c4_title: "✉️ 자동 독촉 & 신용",
+    c4_li1: "R1–R5 자동 독촉 이메일",
+    c4_li2: "신용한도 온라인 승인",
+    c4_li3: "지급약속(PTP) 이행 추적",
     qs_title: "⚡ 빠른 시작 가이드",
     qs_sub: "간단한 3단계만으로 기업 매출채권 관리를 바로 시작하세요",
     qs_s1_badge: "1단계 • 초기 데이터 구축",
@@ -995,8 +1007,8 @@ const translations = {
     qs_s2_desc: "청구서별 수금 내역을 입력하면 고객 미수 잔액과 결제 상태가 자동으로 갱신됩니다.",
     qs_s2_link: "수금 내역 열기 →",
     qs_s3_badge: "3단계 • 연체 리스크 관리",
-    qs_s3_title: "📈 채권연령 및 지급약속 추적",
-    qs_s3_desc: "1–30일, 31–60일, 60일 초과 연체 현황과 고객 지급약속(PTP) 이행 여부를 관리합니다.",
+    qs_s3_title: "📈 채권연령 및 자동 독촉",
+    qs_s3_desc: "1–30일, 31–60일, 61–90일, 90일 초과 연체 현황을 관리하고 자동 독촉 메일을 발송합니다.",
     qs_s3_link: "채권연령 보고서 보기 →",
     qs_workspace: "데이터 환경:",
     qs_support: "기술 지원:",
@@ -1011,7 +1023,8 @@ let previewNumbers = {
   current: 0,
   b30: 0,
   b60: 0,
-  b90: 0
+  b90: 0,
+  over90: 0
 };
 
 function money(v) {
@@ -1034,6 +1047,7 @@ function renderPreviewNumbers(){
   document.getElementById("home30").innerText = shortMoney(previewNumbers.b30);
   document.getElementById("home60").innerText = shortMoney(previewNumbers.b60);
   document.getElementById("home90").innerText = shortMoney(previewNumbers.b90);
+  document.getElementById("homeOver90").innerText = shortMoney(previewNumbers.over90);
 }
 
 function applyHomeLanguage(lang){
@@ -1064,7 +1078,7 @@ async function syncHomePreview(){
     const invoices = await res.json();
     if (!Array.isArray(invoices)) throw new Error("Invalid invoices response");
 
-    let total = 0, current = 0, b30 = 0, b60 = 0, b90 = 0;
+    let total = 0, current = 0, b30 = 0, b60 = 0, b90 = 0, over90 = 0;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -1080,10 +1094,11 @@ async function syncHomePreview(){
       if(diffDays <= 0) current += out;
       else if(diffDays <= 30) b30 += out;
       else if(diffDays <= 60) b60 += out;
-      else b90 += out;
+      else if(diffDays <= 90) b90 += out;
+      else over90 += out;
     });
 
-    previewNumbers = { total, current, b30, b60, b90 };
+    previewNumbers = { total, current, b30, b60, b90, over90 };
     syncState = "live";
     document.getElementById("syncStatus").innerText = dict.prev_live;
     renderPreviewNumbers();
