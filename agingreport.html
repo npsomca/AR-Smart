@@ -86,7 +86,7 @@ body{
     position: absolute;
     top: 100%;
     left: 0;
-    min-width: 240px;
+    min-width: 250px;
     background-color: #fff;
     box-shadow: 0 10px 30px rgba(0,0,0,0.15);
     border-radius: 12px;
@@ -174,7 +174,7 @@ body{
 
 .bucket-grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
     gap:16px;
     margin-bottom:25px;
 }
@@ -194,7 +194,7 @@ body{
 }
 
 .bucket-card .val{
-    font-size:24px;
+    font-size:23px;
     font-weight:700;
     color:#111827;
 }
@@ -304,7 +304,7 @@ body{
 
 table{
     width:100%;
-    min-width:1000px;
+    min-width:1100px;
     border-collapse:collapse;
 }
 
@@ -349,6 +349,11 @@ tfoot td{
 
 .cust-link:hover{
     text-decoration:underline;
+}
+
+.purple-val{
+    color:#9333ea;
+    font-weight:600;
 }
 
 .danger-val{
@@ -406,6 +411,8 @@ tfoot td{
         <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
         <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
         <a href="agingreport.html" class="active">📈 Báo cáo tuổi nợ</a>
+        <a href="payment_reminder.html" data-min-plan="PRO">✉️ Thư nhắc nợ tự động</a>
+        <a href="import.html">📥 Import Excel / CSV</a>
       </div>
     </div>
 
@@ -450,10 +457,16 @@ tfoot td{
     <div class="pct" id="pct60">0%</div>
   </div>
 
-  <div class="bucket-card" style="border-top-color:#ef4444;">
-    <h3>🔴 Trên 60 ngày</h3>
-    <div class="val" id="sum90" style="color:#dc2626;">0</div>
+  <div class="bucket-card" style="border-top-color:#9333ea;">
+    <h3>🟣 61 - 90 ngày</h3>
+    <div class="val" id="sum90" style="color:#9333ea;">0</div>
     <div class="pct" id="pct90">0%</div>
+  </div>
+
+  <div class="bucket-card" style="border-top-color:#ef4444;">
+    <h3>🔴 Trên 90 ngày</h3>
+    <div class="val" id="sumOver90" style="color:#dc2626;">0</div>
+    <div class="pct" id="pctOver90">0%</div>
   </div>
 </div>
 
@@ -472,6 +485,7 @@ tfoot td{
     <button type="button" class="filter-btn active-filter" data-bucket="all" onclick="setBucketFilter('all', this)">Tất cả</button>
     <button type="button" class="filter-btn" data-bucket="overdue" onclick="setBucketFilter('overdue', this)">Có nợ quá hạn</button>
     <button type="button" class="filter-btn" data-bucket="over60" onclick="setBucketFilter('over60', this)">Nợ > 60 ngày</button>
+    <button type="button" class="filter-btn" data-bucket="over90" onclick="setBucketFilter('over90', this)">Nợ > 90 ngày</button>
   </div>
 </div>
 
@@ -484,12 +498,13 @@ tfoot td{
           <th style="text-align:right;">Chưa đến hạn</th>
           <th style="text-align:right;">1 - 30 ngày</th>
           <th style="text-align:right;">31 - 60 ngày</th>
-          <th style="text-align:right;">Trên 60 ngày</th>
+          <th style="text-align:right;">61 - 90 ngày</th>
+          <th style="text-align:right;">Trên 90 ngày</th>
           <th style="text-align:right;">Tổng dư nợ</th>
         </tr>
       </thead>
       <tbody id="agingBody">
-        <tr><td colspan="6" style="text-align:center;color:#6b7280;">Đang tính toán báo cáo tuổi nợ...</td></tr>
+        <tr><td colspan="7" style="text-align:center;color:#6b7280;">Đang tính toán báo cáo tuổi nợ...</td></tr>
       </tbody>
       <tfoot id="agingFoot">
         <tr>
@@ -498,6 +513,7 @@ tfoot td{
           <td id="foot30">0</td>
           <td id="foot60">0</td>
           <td id="foot90">0</td>
+          <td id="footOver90">0</td>
           <td id="footTotal">0</td>
         </tr>
       </tfoot>
@@ -588,12 +604,19 @@ const AGING_DICT = {
     ja: "31 - 60日",
     ko: "31 - 60일"
   },
-  "Trên 60 ngày": {
-    en: "Over 60 days",
-    fr: "Plus de 60 jours",
-    zh: "60 天以上",
-    ja: "60日超",
-    ko: "60일 초과"
+  "61 - 90 ngày": {
+    en: "61 - 90 days",
+    fr: "61 - 90 jours",
+    zh: "61 - 90 天",
+    ja: "61 - 90日",
+    ko: "61 - 90일"
+  },
+  "Trên 90 ngày": {
+    en: "Over 90 days",
+    fr: "Plus de 90 jours",
+    zh: "90 天以上",
+    ja: "90日超",
+    ko: "90일 초과"
   },
   "Biểu đồ tuổi nợ theo nhóm quá hạn": {
     en: "Aging Balance by Overdue Bucket",
@@ -629,6 +652,13 @@ const AGING_DICT = {
     zh: "逾期 > 60天",
     ja: "60日超延滞",
     ko: "60일 초과 연체"
+  },
+  "Nợ > 90 ngày": {
+    en: "Overdue > 90d",
+    fr: "Retard > 90j",
+    zh: "逾期 > 90天",
+    ja: "90日超延滞",
+    ko: "90일 초과 연체"
   },
   "Khách hàng": {
     en: "Customer",
@@ -742,7 +772,8 @@ function refreshAgingView() {
     const g30 = agingRows.reduce((s, r) => s + r.b30, 0);
     const g60 = agingRows.reduce((s, r) => s + r.b60, 0);
     const g90 = agingRows.reduce((s, r) => s + r.b90, 0);
-    const gTotal = gCurrent + g30 + g60 + g90;
+    const gOver90 = agingRows.reduce((s, r) => s + r.over90, 0);
+    const gTotal = gCurrent + g30 + g60 + g90 + gOver90;
     const denom = gTotal || 1;
 
     document.getElementById("sumTotal").innerText = shortMoney(gTotal);
@@ -750,12 +781,14 @@ function refreshAgingView() {
     document.getElementById("sum30").innerText = shortMoney(g30);
     document.getElementById("sum60").innerText = shortMoney(g60);
     document.getElementById("sum90").innerText = shortMoney(g90);
+    document.getElementById("sumOver90").innerText = shortMoney(gOver90);
     document.getElementById("pctCurrent").innerText = Math.round((gCurrent / denom) * 100) + "%";
     document.getElementById("pct30").innerText = Math.round((g30 / denom) * 100) + "%";
     document.getElementById("pct60").innerText = Math.round((g60 / denom) * 100) + "%";
     document.getElementById("pct90").innerText = Math.round((g90 / denom) * 100) + "%";
+    document.getElementById("pctOver90").innerText = Math.round((gOver90 / denom) * 100) + "%";
 
-    renderChart(gCurrent, g30, g60, g90);
+    renderChart(gCurrent, g30, g60, g90, gOver90);
     applyFilters();
   }
   applyAgingPageLanguage();
@@ -805,6 +838,7 @@ async function loadAgingReport(){
         b30: 0,
         b60: 0,
         b90: 0,
+        over90: 0,
         total: 0
       };
     });
@@ -812,7 +846,7 @@ async function loadAgingReport(){
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    let gCurrent = 0, g30 = 0, g60 = 0, g90 = 0;
+    let gCurrent = 0, g30 = 0, g60 = 0, g90 = 0, gOver90 = 0;
 
     invoices.forEach(inv => {
       const out = Number(inv.outstanding || 0);
@@ -823,7 +857,7 @@ async function loadAgingReport(){
         custMap[cid] = {
           customerId: inv.customerId,
           customerName: tAging("KH #") + inv.customerId,
-          current: 0, b30: 0, b60: 0, b90: 0, total: 0
+          current: 0, b30: 0, b60: 0, b90: 0, over90: 0, total: 0
         };
       }
 
@@ -840,14 +874,17 @@ async function loadAgingReport(){
       } else if (diffDays <= 60) {
         custMap[cid].b60 += out;
         g60 += out;
-      } else {
+      } else if (diffDays <= 90) {
         custMap[cid].b90 += out;
         g90 += out;
+      } else {
+        custMap[cid].over90 += out;
+        gOver90 += out;
       }
       custMap[cid].total += out;
     });
 
-    const gTotal = gCurrent + g30 + g60 + g90;
+    const gTotal = gCurrent + g30 + g60 + g90 + gOver90;
     const denom = gTotal || 1;
 
     document.getElementById("sumTotal").innerText = shortMoney(gTotal);
@@ -855,13 +892,15 @@ async function loadAgingReport(){
     document.getElementById("sum30").innerText = shortMoney(g30);
     document.getElementById("sum60").innerText = shortMoney(g60);
     document.getElementById("sum90").innerText = shortMoney(g90);
+    document.getElementById("sumOver90").innerText = shortMoney(gOver90);
 
     document.getElementById("pctCurrent").innerText = Math.round((gCurrent / denom) * 100) + "%";
     document.getElementById("pct30").innerText = Math.round((g30 / denom) * 100) + "%";
     document.getElementById("pct60").innerText = Math.round((g60 / denom) * 100) + "%";
     document.getElementById("pct90").innerText = Math.round((g90 / denom) * 100) + "%";
+    document.getElementById("pctOver90").innerText = Math.round((gOver90 / denom) * 100) + "%";
 
-    renderChart(gCurrent, g30, g60, g90);
+    renderChart(gCurrent, g30, g60, g90, gOver90);
 
     agingRows = Object.values(custMap)
       .filter(r => r.total > 0)
@@ -872,12 +911,12 @@ async function loadAgingReport(){
   } catch (err) {
     console.error(err);
     document.getElementById("agingBody").innerHTML =
-      `<tr><td colspan="6" style="text-align:center;color:#ef4444;">${tAging("Không thể tải báo cáo tuổi nợ.")}</td></tr>`;
+      `<tr><td colspan="7" style="text-align:center;color:#ef4444;">${tAging("Không thể tải báo cáo tuổi nợ.")}</td></tr>`;
     applyAgingPageLanguage();
   }
 }
 
-function renderChart(c0, c30, c60, c90){
+function renderChart(c0, c30, c60, c90, cOver90){
   const ctx = document.getElementById("agingBarChart").getContext("2d");
   if (chartInstance) chartInstance.destroy();
 
@@ -888,12 +927,13 @@ function renderChart(c0, c30, c60, c90){
         tAging("Chưa đến hạn"),
         tAging("1 - 30 ngày"),
         tAging("31 - 60 ngày"),
-        tAging("Trên 60 ngày")
+        tAging("61 - 90 ngày"),
+        tAging("Trên 90 ngày")
       ],
       datasets: [{
         label: tAging("Dư nợ (VNĐ)"),
-        data: [c0, c30, c60, c90],
-        backgroundColor: ["#10b981", "#eab308", "#f97316", "#ef4444"],
+        data: [c0, c30, c60, c90, cOver90],
+        backgroundColor: ["#10b981", "#eab308", "#f97316", "#9333ea", "#ef4444"],
         borderRadius: 8,
         barThickness: 44
       }]
@@ -933,11 +973,12 @@ function applyFilters(){
 
   const filtered = agingRows.filter(r => {
     const matchText = !keyword || String(r.customerName || "").toLowerCase().includes(keyword);
-    const overdueVal = r.b30 + r.b60 + r.b90;
+    const overdueVal = r.b30 + r.b60 + r.b90 + r.over90;
     const matchBucket =
       currentBucketFilter === "all" ||
       (currentBucketFilter === "overdue" && overdueVal > 0) ||
-      (currentBucketFilter === "over60" && r.b90 > 0);
+      (currentBucketFilter === "over60" && (r.b90 + r.over90) > 0) ||
+      (currentBucketFilter === "over90" && r.over90 > 0);
 
     return matchText && matchBucket;
   });
@@ -949,16 +990,17 @@ function renderTable(list){
   const tbody = document.getElementById("agingBody");
   tbody.innerHTML = "";
 
-  let t0 = 0, t30 = 0, t60 = 0, t90 = 0, tAll = 0;
+  let t0 = 0, t30 = 0, t60 = 0, t90 = 0, tOver90 = 0, tAll = 0;
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tAging("Không có dữ liệu phù hợp.")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#6b7280;">${tAging("Không có dữ liệu phù hợp.")}</td></tr>`;
   } else {
     list.forEach(r => {
       t0 += r.current;
       t30 += r.b30;
       t60 += r.b60;
       t90 += r.b90;
+      tOver90 += r.over90;
       tAll += r.total;
 
       tbody.innerHTML += `
@@ -971,7 +1013,8 @@ function renderTable(list){
           <td style="color:#16a34a;">${r.current ? money(r.current) : "-"}</td>
           <td>${r.b30 ? money(r.b30) : "-"}</td>
           <td style="color:#ea580c;font-weight:${r.b60 ? "600" : "400"};">${r.b60 ? money(r.b60) : "-"}</td>
-          <td class="${r.b90 ? "danger-val" : ""}">${r.b90 ? money(r.b90) : "-"}</td>
+          <td class="${r.b90 ? "purple-val" : ""}">${r.b90 ? money(r.b90) : "-"}</td>
+          <td class="${r.over90 ? "danger-val" : ""}">${r.over90 ? money(r.over90) : "-"}</td>
           <td style="font-weight:700;">${money(r.total)}</td>
         </tr>`;
     });
@@ -981,6 +1024,7 @@ function renderTable(list){
   document.getElementById("foot30").innerText = money(t30);
   document.getElementById("foot60").innerText = money(t60);
   document.getElementById("foot90").innerText = money(t90);
+  document.getElementById("footOver90").innerText = money(tOver90);
   document.getElementById("footTotal").innerText = money(tAll);
 }
 
@@ -995,14 +1039,15 @@ function exportAgingCSV(){
     tAging("Chưa đến hạn"),
     tAging("1 - 30 ngày"),
     tAging("31 - 60 ngày"),
-    tAging("Trên 60 ngày"),
+    tAging("61 - 90 ngày"),
+    tAging("Trên 90 ngày"),
     tAging("Tổng dư nợ")
   ];
   const lines = [headers.join(",")];
 
   agingRows.forEach(r => {
     const safeName = `"${String(r.customerName || "").replace(/"/g, '""')}"`;
-    lines.push([safeName, r.current, r.b30, r.b60, r.b90, r.total].join(","));
+    lines.push([safeName, r.current, r.b30, r.b60, r.b90, r.over90, r.total].join(","));
   });
 
   const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
