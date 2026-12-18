@@ -798,6 +798,139 @@ tr:hover{
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
 
+const REMINDER_TEMPLATES = {
+  R1: {
+    vi: {
+      subject: "Nhắc thanh toán nhẹ nhàng",
+      body: "Kính gửi Quý khách, đây là thư nhắc nhẹ về khoản công nợ sắp hoặc mới quá hạn. Vui lòng phản hồi thời gian dự kiến thanh toán."
+    },
+    en: {
+      subject: "Friendly Payment Reminder",
+      body: "Dear Customer, this is a friendly reminder regarding an upcoming or recently overdue invoice. Please let us know your expected payment date."
+    },
+    fr: {
+      subject: "Rappel amiable de paiement",
+      body: "Bonjour, ceci est un rappel amical concernant une facture arrivant à échéance ou récemment échue. Merci de nous indiquer la date de règlement prévue."
+    },
+    zh: {
+      subject: "友好付款提醒",
+      body: "尊敬的客户，此邮件用于友好提醒您有一笔即将到期或刚逾期的账款。请告知预计付款日期。"
+    },
+    ja: {
+      subject: "お支払いのご案内（リマインダー）",
+      body: "お取引先様各位、支払期日前後となっている請求書のご案内です。予定入金日をご連絡いただけますと幸いです。"
+    },
+    ko: {
+      subject: "정중한 결제 안내",
+      body: "고객님께, 만기 도래 또는 최근 연체된 청구서에 대한 안내 메일입니다. 예상 입금 일정을 회신해 주시기 바랍니다."
+    }
+  },
+  R2: {
+    vi: {
+      subject: "Thư nhắc thanh toán công nợ",
+      body: "Theo hồ sơ của chúng tôi, Quý khách đang có hóa đơn quá hạn thanh toán. Rất mong Quý khách sớm sắp xếp."
+    },
+    en: {
+      subject: "Payment Reminder",
+      body: "According to our records, your account has an overdue invoice. We kindly ask you to arrange payment at your earliest convenience."
+    },
+    fr: {
+      subject: "Relance de paiement",
+      body: "Selon nos dossiers, votre compte présente une facture échue. Nous vous remercions de bien vouloir organiser le règlement rapidement."
+    },
+    zh: {
+      subject: "账款催收提醒",
+      body: "根据我司记录，贵司尚有逾期未付发票。请尽快安排付款事宜。"
+    },
+    ja: {
+      subject: "お支払いのお願い",
+      body: "弊社記録上、期限超過の請求書が確認されております。お早めにお手続きくださいますようお願い申し上げます。"
+    },
+    ko: {
+      subject: "미수금 결제 요청",
+      body: "당사 기록상 연체된 청구서가 확인됩니다. 가능한 빠른 시일 내에 결제를 진행해 주시기 바랍니다."
+    }
+  },
+  R3: {
+    vi: {
+      subject: "Nhắc nợ khẩn cấp",
+      body: "Khoản công nợ của Quý khách đã quá hạn nhiều ngày. Vui lòng thanh toán ngay hoặc liên hệ bộ phận công nợ để xác nhận."
+    },
+    en: {
+      subject: "Urgent Payment Reminder",
+      body: "Your invoice is significantly overdue. Please settle the balance immediately or contact our AR team to confirm a payment plan."
+    },
+    fr: {
+      subject: "Relance urgente de paiement",
+      body: "Votre facture est en retard important. Merci de régler le solde immédiatement ou de contacter notre service recouvrement."
+    },
+    zh: {
+      subject: "紧急催款通知",
+      body: "贵司账款已逾期较长时间，请立即安排付款或联系财务催收团队确认还款计划。"
+    },
+    ja: {
+      subject: "至急：お支払いのお願い",
+      body: "ご請求の入金が大幅に遅れております。至急ご入金いただくか、担当窓口までご連絡ください。"
+    },
+    ko: {
+      subject: "긴급 결제 독촉 안내",
+      body: "청구서 연체 기간이 길어졌습니다. 즉시 입금하시거나 채권관리 담당자에게 결제 일정을 확인해 주십시오."
+    }
+  },
+  R4: {
+    vi: {
+      subject: "Thông báo nhắc nợ lần cuối",
+      body: "Đây là thông báo cuối cùng trước khi áp dụng biện pháp siết tín dụng hoặc chuyển hồ sơ xử lý theo quy định."
+    },
+    en: {
+      subject: "Final Payment Notice",
+      body: "This is a final notice prior to credit hold measures or escalation under our collection policy."
+    },
+    fr: {
+      subject: "Dernier avis de paiement",
+      body: "Ceci est le dernier avis avant blocage de crédit ou transmission du dossier selon notre procédure."
+    },
+    zh: {
+      subject: "最后催款通知",
+      body: "此为最后通知；若仍未处理，将采取暂停授信或按流程升级处理。"
+    },
+    ja: {
+      subject: "最終督促通知",
+      body: "本通知をもって最終案内といたします。ご対応がない場合、与信停止または社内規定に基づく手続きへ移行します。"
+    },
+    ko: {
+      subject: "최종 결제 통지",
+      body: "본 안내는 최종 통지입니다. 기한 내 미처리 시 여신 제한 또는 내부 규정에 따른 조치가 진행됩니다."
+    }
+  },
+  R5: {
+    vi: {
+      subject: "Thông báo chuyển xử lý pháp lý",
+      body: "Do công nợ quá hạn kéo dài không được thanh toán, hồ sơ có thể được chuyển sang bộ phận pháp lý / thu hồi nợ."
+    },
+    en: {
+      subject: "Notice of Legal Escalation",
+      body: "Due to prolonged non-payment, this overdue balance may be referred to legal counsel or a collection agency."
+    },
+    fr: {
+      subject: "Avis de transmission contentieuse",
+      body: "En raison du défaut de paiement prolongé, ce dossier pourra être transmis au service juridique ou au recouvrement."
+    },
+    zh: {
+      subject: "法律追偿通知",
+      body: "因长期逾期未付，该笔账款可能移交法务部门或委托催收机构处理。"
+    },
+    ja: {
+      subject: "法的措置移行のご通知",
+      body: "長期にわたりお支払いが確認できないため、法務部門または回収窓口へ引き継ぐ場合がございます。"
+    },
+    ko: {
+      subject: "법적 조치 이관 안내",
+      body: "장기간 미결제로 인해 해당 채권이 법무팀 또는 채권추심 기관으로 이관될 수 있습니다."
+    }
+  }
+};
+
 const REMINDER_DICT = {
   "AR‑Smart | Thư nhắc nợ tự động": {
     en: "AR-Smart | Automated Payment Reminders",
@@ -1278,27 +1411,45 @@ const REMINDER_DICT = {
 };
 
 const OPTION_DICT = {
-  // #queueLevelFilter
   "Tất cả mức nhắc": { en: "All levels", fr: "Tous les niveaux", zh: "所有级别", ja: "すべてのレベル", ko: "모든 단계" },
-  // #cfgInterestEnabled
   "Tắt (Chỉ nhắc nợ gốc)": { en: "Off (Principal only)", fr: "Désactivé (Principal seul)", zh: "关闭（仅本金）", ja: "オフ（元本のみ）", ko: "끄기 (원금만)" },
   "Bật (Kèm lãi dự kiến)": { en: "On (With est. interest)", fr: "Activé (Avec intérêts est.)", zh: "开启（含预计利息）", ja: "オン（見込利息含む）", ko: "켜기 (예상 이자 포함)" },
-  // #cfgCalcMethod
   "Lãi đơn (SIMPLE)": { en: "Simple Interest (SIMPLE)", fr: "Intérêt simple (SIMPLE)", zh: "单利 (SIMPLE)", ja: "単利 (SIMPLE)", ko: "단리 (SIMPLE)" },
   "Lãi kép (COMPOUND)": { en: "Compound Interest (COMPOUND)", fr: "Intérêt composé (COMPOUND)", zh: "复利 (COMPOUND)", ja: "複利 (COMPOUND)", ko: "복리 (COMPOUND)" },
-  // #cfgDayBasis
   "365 ngày": { en: "365 days", fr: "365 jours", zh: "365天", ja: "365日", ko: "365일" },
   "360 ngày": { en: "360 days", fr: "360 jours", zh: "360天", ja: "360日", ko: "360일" },
-  // #cfgStartRule
   "Ngay sau ngày đến hạn": { en: "Day after due date", fr: "Lendemain de l'échéance", zh: "到期日次日", ja: "期日の翌日", ko: "만기일 다음 날" },
   "Sau thời gian ân hạn": { en: "After grace period", fr: "Après délai de grâce", zh: "宽限期后", ja: "猶予期間後", ko: "유예 기간 이후" },
-  // #cfgSource
   "Theo hợp đồng": { en: "Per contract", fr: "Selon contrat", zh: "按合同约定", ja: "契約に基づく", ko: "계약 기준" },
   "Theo quy định pháp luật": { en: "Per statutory law", fr: "Selon la loi", zh: "按法定标准", ja: "法令に基づく", ko: "법정 기준" },
-  // #cfgRequireApproval
   "Có (Bắt buộc duyệt)": { en: "Yes (Approval required)", fr: "Oui (Approbation requise)", zh: "是（必须审批）", ja: "はい（承認必須）", ko: "예 (승인 필수)" },
   "Không": { en: "No", fr: "Non", zh: "否", ja: "いいえ", ko: "아니오" }
 };
+
+function getLang() {
+  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
+  return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
+}
+
+function tRem(key) {
+  const lang = getLang();
+  if (lang === "vi") return key;
+  return (REMINDER_DICT[key] && REMINDER_DICT[key][lang]) ? REMINDER_DICT[key][lang] : key;
+}
+
+function getLocalizedRuleTemplate(level, fallbackSubject, fallbackBody) {
+  const lang = getLang();
+  const lvlKey = String(level || "R1").toUpperCase();
+  const tpl = REMINDER_TEMPLATES[lvlKey];
+  if (!tpl) {
+    return { subject: fallbackSubject || "", body: fallbackBody || "" };
+  }
+  const chosen = tpl[lang] || tpl.vi;
+  return {
+    subject: chosen.subject || fallbackSubject || "",
+    body: chosen.body || fallbackBody || ""
+  };
+}
 
 function translateConfigSelectOptions(lang) {
   document.querySelectorAll("select:not(#globalLangSelect) option").forEach(opt => {
@@ -1310,17 +1461,6 @@ function translateConfigSelectOptions(lang) {
       opt.textContent = OPTION_DICT[orig][lang];
     }
   });
-}
-
-function getLang() {
-  const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
-  return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
-}
-
-function tRem(key) {
-  const lang = getLang();
-  if (lang === "vi") return key;
-  return (REMINDER_DICT[key] && REMINDER_DICT[key][lang]) ? REMINDER_DICT[key][lang] : key;
 }
 
 function applyReminderLanguage() {
@@ -1362,7 +1502,6 @@ function applyReminderLanguage() {
     el.setAttribute("placeholder", lang === "vi" ? origPh : tRem(origPh));
   });
 
-  // Dịch các lựa chọn bên trong thẻ <select> (trừ #globalLangSelect)
   translateConfigSelectOptions(lang);
 
   if (typeof applySystemLanguage === "function") {
@@ -1600,26 +1739,29 @@ function renderRules() {
     return;
   }
 
-  tbody.innerHTML = state.rules.map((r, i) => `
-    <tr>
-      <td><strong>${r.level}</strong></td>
-      <td><input type="text" class="input" data-rule-idx="${i}" data-field="name" value="${escapeAttr(r.name)}" style="width:100%;"></td>
-      <td><input type="number" class="input" data-rule-idx="${i}" data-field="daysOverdue" value="${r.daysOverdue}" style="width:100%;"></td>
-      <td>
-        <select data-rule-idx="${i}" data-field="mode" style="width:100%;">
-          <option value="AUTO" ${r.mode === "AUTO" ? "selected" : ""}>AUTO</option>
-          <option value="APPROVAL" ${r.mode === "APPROVAL" ? "selected" : ""}>APPROVAL</option>
-        </select>
-      </td>
-      <td style="text-align:center;">
-        <input type="checkbox" data-rule-idx="${i}" data-field="enabled" ${r.enabled ? "checked" : ""}>
-      </td>
-      <td>
-        <input type="text" class="input" data-rule-idx="${i}" data-field="subject" value="${escapeAttr(r.subject)}" style="width:100%;margin-bottom:6px;">
-        <textarea class="input" rows="2" data-rule-idx="${i}" data-field="body" style="width:100%;">${escapeHtml(r.body)}</textarea>
-      </td>
-    </tr>
-  `).join("");
+  tbody.innerHTML = state.rules.map((r, i) => {
+    const tpl = getLocalizedRuleTemplate(r.level, r.subject, r.body);
+    return `
+      <tr>
+        <td><strong>${r.level}</strong></td>
+        <td><input type="text" class="input" data-rule-idx="${i}" data-field="name" value="${escapeAttr(r.name)}" style="width:100%;"></td>
+        <td><input type="number" class="input" data-rule-idx="${i}" data-field="daysOverdue" value="${r.daysOverdue}" style="width:100%;"></td>
+        <td>
+          <select data-rule-idx="${i}" data-field="mode" style="width:100%;">
+            <option value="AUTO" ${r.mode === "AUTO" ? "selected" : ""}>AUTO</option>
+            <option value="APPROVAL" ${r.mode === "APPROVAL" ? "selected" : ""}>APPROVAL</option>
+          </select>
+        </td>
+        <td style="text-align:center;">
+          <input type="checkbox" data-rule-idx="${i}" data-field="enabled" ${r.enabled ? "checked" : ""}>
+        </td>
+        <td>
+          <input type="text" class="input" data-rule-idx="${i}" data-field="subject" value="${escapeAttr(tpl.subject)}" style="width:100%;margin-bottom:6px;">
+          <textarea class="input" rows="2" data-rule-idx="${i}" data-field="body" style="width:100%;">${escapeHtml(tpl.body)}</textarea>
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
 function renderSettings() {
@@ -1691,10 +1833,11 @@ function renderLogs() {
 
 function openEmailModal(item) {
   activeModalItem = item;
+  const tpl = getLocalizedRuleTemplate(item.level, item.rule.subject, item.rule.body);
   const interestLine = item.interest > 0 ? `\n- ${tRem("Lãi dự kiến")}: ${money(item.interest)}` : "";
-  const fullSubject = `[${item.level}] ${item.rule.subject || "Payment Reminder"} - ${item.invoiceNo}`;
+  const fullSubject = `[${item.level}] ${tpl.subject || "Payment Reminder"} - ${item.invoiceNo}`;
   const fullBody =
-    `${item.rule.body || ""}\n\n` +
+    `${tpl.body || ""}\n\n` +
     `- ${tRem("Khách hàng")}: ${item.customerName}\n` +
     `- ${tRem("Hóa đơn")}: ${item.invoiceNo}\n` +
     `- ${tRem("Ngày đến hạn")}: ${item.dueDate}\n` +
