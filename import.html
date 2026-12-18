@@ -16,7 +16,7 @@ body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#1f2937;}
 .dropdown{position:relative;display:inline-block;}
 .dropdown-btn{background:none;border:none;font:inherit;color:white;font-weight:600;cursor:pointer;padding:8px 0;-webkit-tap-highlight-color:transparent;}
 .dropdown-btn:hover{color:#60a5fa;}
-.dropdown-menu{display:none;position:absolute;top:100%;left:0;min-width:240px;background:white;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:1001;}
+.dropdown-menu{display:none;position:absolute;top:100%;left:0;min-width:250px;background:white;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:1001;}
 .dropdown-menu.show{display:block;}
 @media (hover: hover) and (pointer: fine){.dropdown:hover .dropdown-menu{display:block;}}
 .dropdown-menu a{display:block;color:#111827;padding:14px 18px;}
@@ -68,7 +68,8 @@ td{padding:11px 14px;border-top:1px solid #f3f4f6;font-size:13px;}
         <a href="collectionactivities.html">📞 Hoạt động thu hồi</a>
         <a href="creditrequest.html">💳 Yêu cầu tín dụng</a>
         <a href="agingreport.html">📈 Báo cáo tuổi nợ</a>
-        <a href="import.html" class="active">📥 Import Excel / CSV</a>
+        <a href="payment_reminder.html" data-min-plan="PRO">✉️ Thư nhắc nợ tự động</a>
+        <a href="import.html" class="active" data-min-plan="PRO">📥 Import Excel / CSV</a>
       </div>
     </div>
     <a href="index.html">🏠 Trang chủ</a>
@@ -739,4 +740,3 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 </body>
 </html>
-
