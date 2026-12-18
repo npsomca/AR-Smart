@@ -1174,7 +1174,8 @@ const REMINDER_DICT = {
     en: "Status",
     fr: "Statut",
     zh: "状态",
-    ja: "상태"
+    ja: "状態",
+    ko: "상태"
   },
   "Nội dung thư": {
     en: "Email Body",
@@ -1276,6 +1277,41 @@ const REMINDER_DICT = {
   }
 };
 
+const OPTION_DICT = {
+  // #queueLevelFilter
+  "Tất cả mức nhắc": { en: "All levels", fr: "Tous les niveaux", zh: "所有级别", ja: "すべてのレベル", ko: "모든 단계" },
+  // #cfgInterestEnabled
+  "Tắt (Chỉ nhắc nợ gốc)": { en: "Off (Principal only)", fr: "Désactivé (Principal seul)", zh: "关闭（仅本金）", ja: "オフ（元本のみ）", ko: "끄기 (원금만)" },
+  "Bật (Kèm lãi dự kiến)": { en: "On (With est. interest)", fr: "Activé (Avec intérêts est.)", zh: "开启（含预计利息）", ja: "オン（見込利息含む）", ko: "켜기 (예상 이자 포함)" },
+  // #cfgCalcMethod
+  "Lãi đơn (SIMPLE)": { en: "Simple Interest (SIMPLE)", fr: "Intérêt simple (SIMPLE)", zh: "单利 (SIMPLE)", ja: "単利 (SIMPLE)", ko: "단리 (SIMPLE)" },
+  "Lãi kép (COMPOUND)": { en: "Compound Interest (COMPOUND)", fr: "Intérêt composé (COMPOUND)", zh: "复利 (COMPOUND)", ja: "複利 (COMPOUND)", ko: "복리 (COMPOUND)" },
+  // #cfgDayBasis
+  "365 ngày": { en: "365 days", fr: "365 jours", zh: "365天", ja: "365日", ko: "365일" },
+  "360 ngày": { en: "360 days", fr: "360 jours", zh: "360天", ja: "360日", ko: "360일" },
+  // #cfgStartRule
+  "Ngay sau ngày đến hạn": { en: "Day after due date", fr: "Lendemain de l'échéance", zh: "到期日次日", ja: "期日の翌日", ko: "만기일 다음 날" },
+  "Sau thời gian ân hạn": { en: "After grace period", fr: "Après délai de grâce", zh: "宽限期后", ja: "猶予期間後", ko: "유예 기간 이후" },
+  // #cfgSource
+  "Theo hợp đồng": { en: "Per contract", fr: "Selon contrat", zh: "按合同约定", ja: "契約に基づく", ko: "계약 기준" },
+  "Theo quy định pháp luật": { en: "Per statutory law", fr: "Selon la loi", zh: "按法定标准", ja: "法令に基づく", ko: "법정 기준" },
+  // #cfgRequireApproval
+  "Có (Bắt buộc duyệt)": { en: "Yes (Approval required)", fr: "Oui (Approbation requise)", zh: "是（必须审批）", ja: "はい（承認必須）", ko: "예 (승인 필수)" },
+  "Không": { en: "No", fr: "Non", zh: "否", ja: "いいえ", ko: "아니오" }
+};
+
+function translateConfigSelectOptions(lang) {
+  document.querySelectorAll("select:not(#globalLangSelect) option").forEach(opt => {
+    if (!opt.dataset.origText) opt.dataset.origText = opt.textContent.trim();
+    const orig = opt.dataset.origText;
+    if (lang === "vi") {
+      opt.textContent = orig;
+    } else if (OPTION_DICT[orig] && OPTION_DICT[orig][lang]) {
+      opt.textContent = OPTION_DICT[orig][lang];
+    }
+  });
+}
+
 function getLang() {
   const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
   return SUPPORTED_LANGS.includes(saved) ? saved : "vi";
@@ -1325,6 +1361,9 @@ function applyReminderLanguage() {
     const origPh = el.dataset.origPh;
     el.setAttribute("placeholder", lang === "vi" ? origPh : tRem(origPh));
   });
+
+  // Dịch các lựa chọn bên trong thẻ <select> (trừ #globalLangSelect)
+  translateConfigSelectOptions(lang);
 
   if (typeof applySystemLanguage === "function") {
     applySystemLanguage(lang);
