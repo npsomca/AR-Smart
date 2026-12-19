@@ -1599,7 +1599,22 @@ function formatDate(val) {
   if (!val) return "";
   const d = new Date(val);
   if (isNaN(d.getTime())) return String(val).slice(0, 10);
-  return d.toISOString().slice(0, 10);
+
+  const lang = getLang();
+  const localeMap = {
+    vi: "vi-VN", // 23/09/2026
+    en: "en-US", // 09/23/2026
+    fr: "fr-FR", // 23/09/2026
+    zh: "zh-CN", // 2026/09/23
+    ja: "ja-JP", // 2026/09/23
+    ko: "ko-KR"  // 2026. 09. 23.
+  };
+
+  return new Intl.DateTimeFormat(localeMap[lang] || "vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).format(d);
 }
 
 function calcDaysOverdue(dueDateVal) {
