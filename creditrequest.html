@@ -1128,11 +1128,11 @@ function shortMoney(v) {
 
 async function loadCreditRequests(){
   try {
-    // Truy vấn song song từ Supabase (RLS tự động lọc theo company_id)
+    // Dùng select("*") để tránh lỗi 400 nếu thiếu cột phụ
     const [crRes, custRes] = await Promise.all([
       sbClient
         .from("credit_requests")
-        .select("id, request_code, customer_id, request_date, current_limit, proposed_limit, reason, status, approver")
+        .select("*")
         .order("request_date", { ascending: false }),
       sbClient
         .from("customers")
@@ -1150,8 +1150,10 @@ async function loadCreditRequests(){
     }));
 
     const custMap = {};
+    const custLimitMap = {};
     allCustomers.forEach(c => {
       custMap[String(c.customerId)] = c.customerName;
+      custLimitMap[String(c.customerId)] = Number(c.creditLimit || 0);
     });
 
     allRequests = (crRes.data || []).map(r => ({
@@ -1160,11 +1162,11 @@ async function loadCreditRequests(){
       customerId: r.customer_id,
       customer: custMap[String(r.customer_id)] || "-",
       date: r.request_date,
-      currentLimit: r.current_limit,
+      currentLimit: r.current_limit !== undefined ? r.current_limit : (custLimitMap[String(r.customer_id)] || 0),
       proposedLimit: r.proposed_limit,
-      reason: r.reason,
+      reason: r.reason || "-",
       status: r.status || "pending",
-      approver: r.approver
+      approver: r.approver || "-"
     }));
 
     populateCustomerDropdown();
@@ -1172,9 +1174,9 @@ async function loadCreditRequests(){
     applyFilters();
     applyCRPageLanguage();
   } catch (err) {
-    console.error(err);
+    console.error("Load credit_requests error:", err);
     document.getElementById("creditBody").innerHTML =
-      `<tr><td colspan="9" style="text-align:center;color:#ef4444;">${tCR("Không thể tải danh sách yêu cầu tín dụng.")}</td></tr>`;
+      `<tr><td colspan="9" style="text-align:center;color:#ef4444;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
     applyCRPageLanguage();
   }
 }
@@ -1299,7 +1301,6 @@ async function handleDecision(reqId, decision){
     : "Credit Manager";
 
   try {
-    // 1. Cập nhật trạng thái yêu cầu
     const { error: updErr } = await sbClient
       .from("credit_requests")
       .update({ status: decision, approver: approverName })
@@ -1307,7 +1308,6 @@ async function handleDecision(reqId, decision){
 
     if (updErr) throw updErr;
 
-    // 2. Nếu phê duyệt -> tự động cập nhật hạn mức mới cho khách hàng
     if (decision === "approved") {
       const reqItem = allRequests.find(r => Number(r.rawId) === Number(reqId));
       if (reqItem && reqItem.customerId) {
