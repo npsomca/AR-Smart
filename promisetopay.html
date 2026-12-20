@@ -102,7 +102,7 @@ tr:hover{background:#f9fafb;}
 <div class="header">
   <div class="header-inner">
     <h1>🤝 Cam kết thanh toán (PTP)</h1>
-    <div class="header-sub">Theo dõi lịch hẹn thanh toán và đồng bộ trực tiếp với sheet PromiseToPay</div>
+    <div class="header-sub">Theo dõi lịch hẹn thanh toán và đồng bộ trực tiếp với Supabase Cloud</div>
   </div>
 </div>
 
@@ -161,13 +161,17 @@ tr:hover{background:#f9fafb;}
       <div><label>Nhân viên phụ trách *</label><input type="text" id="ptpOwner" placeholder="VD: Nguyễn Văn A" required></div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closePTPModal()">Hủy</button>
-        <button type="submit" class="btn" id="savePTPBtn">Lưu vào Google Sheets</button>
+        <button type="submit" class="btn" id="savePTPBtn">Lưu vào Supabase</button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="footer">AR‑Smart v2.0 | 2-Way Sync with Google Sheets</div>
+<div class="footer">AR‑Smart v2.0 SaaS | Powered by Supabase Cloud + Vercel</div>
+
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -187,12 +191,12 @@ const PTP_DICT = {
     ja: "支払約束 (PTP)",
     ko: "지급 약속 (PTP)"
   },
-  "Theo dõi lịch hẹn thanh toán và đồng bộ trực tiếp với sheet PromiseToPay": {
-    en: "Track payment promises and sync directly with the PromiseToPay sheet",
-    fr: "Suivez les promesses de paiement et synchronisez avec la feuille PromiseToPay",
-    zh: "跟踪付款承诺并与 PromiseToPay 表格实时同步",
-    ja: "支払約束を追跡し、PromiseToPayシートと直接同期",
-    ko: "지급 약속 일정을 추적하고 PromiseToPay 시트와 직접 동기화"
+  "Theo dõi lịch hẹn thanh toán và đồng bộ trực tiếp với Supabase Cloud": {
+    en: "Track payment promises and sync directly with Supabase Cloud",
+    fr: "Suivez les promesses de paiement et synchronisez avec Supabase Cloud",
+    zh: "跟踪付款承诺并与 Supabase Cloud 实时同步",
+    ja: "支払約束を追跡し、Supabase Cloudと直接同期",
+    ko: "지급 약속 일정을 추적하고 Supabase Cloud와 직접 동기화"
   },
   "Tổng cam kết": {
     en: "Total PTPs",
@@ -411,12 +415,12 @@ const PTP_DICT = {
     ja: "キャンセル",
     ko: "취소"
   },
-  "Lưu vào Google Sheets": {
-    en: "Save to Google Sheets",
-    fr: "Enregistrer dans Google Sheets",
-    zh: "保存到 Google 表格",
-    ja: "Google スプレッドシートに保存",
-    ko: "Google 스프레드시트에 저장"
+  "Lưu vào Supabase": {
+    en: "Save to Supabase",
+    fr: "Enregistrer dans Supabase",
+    zh: "保存到 Supabase",
+    ja: "Supabase に保存",
+    ko: "Supabase에 저장"
   },
   "Đang lưu...": {
     en: "Saving...",
@@ -582,9 +586,6 @@ if (otherMenuBtn && otherMenu) {
   document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 let ptpList = [];
 let currentFilter = "ALL";
 
@@ -607,19 +608,25 @@ function shortMoney(v) {
   return money(v);
 }
 
-async function postToSheet(action, data){
-    const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, data })
-    });
-    return await res.json();
-}
-
 async function loadPTP(){
     try {
-        const res = await fetch(API_URL + "?action=promisetopay");
-        ptpList = await res.json();
+        const { data, error } = await sbClient
+            .from("promise_to_pay")
+            .select("*")
+            .order("promise_date", { ascending: true });
+
+        if (error) throw error;
+
+        ptpList = (data || []).map(item => ({
+            id: item.ptp_code || item.id,
+            dbId: item.id,
+            customer: item.customer_name || item.customer || "",
+            amount: Number(item.amount || 0),
+            date: item.promise_date || item.date || "",
+            status: item.status || "pending",
+            owner: item.owner || ""
+        }));
+
         refreshPTPView();
     } catch (e) {
         document.getElementById("ptpTable").innerHTML = `<tr><td colspan="7" style="color:#dc2626;">${tPTP("Không tải được dữ liệu cam kết.", "Không tải được dữ liệu cam kết.")}</td></tr>`;
@@ -676,18 +683,23 @@ function renderPTP(data){
             <td>${item.owner}</td>
             <td>
                 <div class="action-btns">
-                    ${item.status !== "kept" ? `<button type="button" class="btn-mini btn-keep" onclick="changeStatus('${item.id}','kept')">✓ ${tPTP("Đã thu", "Đã thu")}</button>` : ""}
-                    ${item.status !== "broken" ? `<button type="button" class="btn-mini btn-break" onclick="changeStatus('${item.id}','broken')">✕ ${tPTP("Thất hứa", "Thất hứa")}</button>` : ""}
+                    ${item.status !== "kept" ? `<button type="button" class="btn-mini btn-keep" onclick="changeStatus('${item.dbId}','kept')">✓ ${tPTP("Đã thu", "Đã thu")}</button>` : ""}
+                    ${item.status !== "broken" ? `<button type="button" class="btn-mini btn-break" onclick="changeStatus('${item.dbId}','broken')">✕ ${tPTP("Thất hứa", "Thất hứa")}</button>` : ""}
                 </div>
             </td>
         </tr>`;
     });
 }
 
-async function changeStatus(id, newStatus){
+async function changeStatus(dbId, newStatus){
     try {
-        const res = await postToSheet("updatePTPStatus", { id, status: newStatus });
-        if(res.success) await loadPTP();
+        const { error } = await sbClient
+            .from("promise_to_pay")
+            .update({ status: newStatus })
+            .eq("id", dbId);
+
+        if (error) throw error;
+        await loadPTP();
     } catch (e) {
         alert(`${tPTP("Lỗi cập nhật trạng thái:", "Lỗi cập nhật trạng thái:")} ${e.message}`);
     }
@@ -735,22 +747,24 @@ document.getElementById("newPTPForm").addEventListener("submit", async function(
     btn.disabled = true; btn.innerText = tPTP("Đang lưu...", "Đang lưu...");
     try {
         const payload = {
-            id: document.getElementById("ptpCode").value.trim(),
-            customer: document.getElementById("ptpCust").value.trim(),
+            company_id: window.AR_COMPANY_ID,
+            ptp_code: document.getElementById("ptpCode").value.trim(),
+            customer_name: document.getElementById("ptpCust").value.trim(),
             amount: Number(document.getElementById("ptpAmount").value || 0),
-            date: document.getElementById("ptpDate").value,
+            promise_date: document.getElementById("ptpDate").value,
+            status: "pending",
             owner: document.getElementById("ptpOwner").value.trim()
         };
-        const res = await postToSheet("addPTP", payload);
-        if(res.success){
-            this.reset();
-            closePTPModal();
-            await loadPTP();
-        } else alert(`${tPTP("Lỗi:", "Lỗi:")} ${res.error}`);
+        const { error } = await sbClient.from("promise_to_pay").insert([payload]);
+        if (error) throw error;
+
+        this.reset();
+        closePTPModal();
+        await loadPTP();
     } catch (err) {
-        alert(`${tPTP("Lỗi kết nối:", "Lỗi kết nối:")} ${err.message}`);
+        alert(`${tPTP("Lỗi:", "Lỗi:")} ${err.message}`);
     } finally {
-        btn.disabled = false; btn.innerText = tPTP("Lưu vào Google Sheets", "Lưu vào Google Sheets");
+        btn.disabled = false; btn.innerText = tPTP("Lưu vào Supabase", "Lưu vào Supabase");
     }
 });
 
