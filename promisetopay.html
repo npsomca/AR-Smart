@@ -613,7 +613,7 @@ async function loadPTP(){
         const { data, error } = await sbClient
             .from("promise_to_pay")
             .select("*")
-            .order("promise_date", { ascending: true });
+            .order("promised_date", { ascending: true });
 
         if (error) throw error;
 
@@ -622,7 +622,7 @@ async function loadPTP(){
             dbId: item.id,
             customer: item.customer_name || item.customer || "",
             amount: Number(item.amount || 0),
-            date: item.promise_date || item.date || "",
+            date: item.promised_date || item.date || "",
             status: item.status || "pending",
             owner: item.owner || ""
         }));
@@ -751,7 +751,7 @@ document.getElementById("newPTPForm").addEventListener("submit", async function(
             ptp_code: document.getElementById("ptpCode").value.trim(),
             customer_name: document.getElementById("ptpCust").value.trim(),
             amount: Number(document.getElementById("ptpAmount").value || 0),
-            promise_date: document.getElementById("ptpDate").value,
+            promised_date: document.getElementById("ptpDate").value,
             status: "pending",
             owner: document.getElementById("ptpOwner").value.trim()
         };
