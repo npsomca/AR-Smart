@@ -532,7 +532,7 @@ tr:hover{
   <div class="header-inner">
     <div>
       <h1>✉️ Thư nhắc nợ tự động (Payment Reminders)</h1>
-      <p id="syncHint">Đồng bộ trực tiếp với Customers, Invoices và 4 tab Reminder_* trên Google Sheets</p>
+      <p id="syncHint">Đồng bộ trực tiếp với Supabase Cloud (Customers, Invoices & 4 bảng Reminder_*)</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn btn-light" onclick="loadAllData()">🔄 Làm mới dữ liệu</button>
@@ -781,7 +781,7 @@ tr:hover{
     <div class="modal-footer">
       <button type="button" class="btn btn-outline" onclick="closeEmailModal()">Hủy</button>
       <button type="button" class="btn btn-outline" onclick="submitReminderEmail(true)">📝 Chỉ ghi Log (Nháp)</button>
-      <button type="button" class="btn btn-primary" onclick="submitReminderEmail(false)">🚀 Gửi Email thật</button>
+      <button type="button" class="btn btn-primary" onclick="submitReminderEmail(false)">🚀 Gửi Email & Ghi Log</button>
     </div>
   </div>
 </div>
@@ -789,11 +789,14 @@ tr:hover{
 <div class="toast" id="toast"></div>
 
 <div class="footer">
-  AR‑Smart v1.0 MVP
+  AR‑Smart v2.0 SaaS
   <br><br>
-  Powered by Google Sheets + Apps Script + Vercel
+  Powered by Supabase Cloud + Vercel
 </div>
 
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -946,12 +949,12 @@ const REMINDER_DICT = {
     ja: "自動督促メール (Payment Reminders)",
     ko: "자동 결제 독촉 메일 (Payment Reminders)"
   },
-  "Đồng bộ trực tiếp với Customers, Invoices và 4 tab Reminder_* trên Google Sheets": {
-    en: "Synced directly with Customers, Invoices, and 4 Reminder_* tabs on Google Sheets",
-    fr: "Synchronisé avec Customers, Invoices et les 4 onglets Reminder_* sur Google Sheets",
-    zh: "与 Google Sheets 上的 Customers、Invoices 及 4 个 Reminder_* 工作表实时同步",
-    ja: "Google SheetsのCustomers、Invoices、4つのReminder_*タブと直接同期",
-    ko: "Google Sheets의 Customers, Invoices 및 4개 Reminder_* 탭과 실시간 동기화"
+  "Đồng bộ trực tiếp với Supabase Cloud (Customers, Invoices & 4 bảng Reminder_*)": {
+    en: "Synced directly with Supabase Cloud (Customers, Invoices & 4 Reminder_* tables)",
+    fr: "Synchronisé directement avec Supabase Cloud (Customers, Invoices & 4 tables Reminder_*)",
+    zh: "与 Supabase Cloud (Customers、Invoices 及 4 张 Reminder_* 表) 实时同步",
+    ja: "Supabase Cloud（Customers、Invoices、4つのReminder_*テーブル）と直接同期",
+    ko: "Supabase Cloud(Customers, Invoices 및 4개 Reminder_* 테이블)와 실시간 동기화"
   },
   "Làm mới dữ liệu": {
     en: "Refresh Data",
@@ -1338,12 +1341,12 @@ const REMINDER_DICT = {
     ja: "下書きログのみ",
     ko: "초안 로그만 기록"
   },
-  "Gửi Email thật": {
-    en: "Send Email Now",
-    fr: "Envoyer l'e-mail",
-    zh: "立即发送邮件",
-    ja: "メールを送信",
-    ko: "이메일 발송"
+  "Gửi Email & Ghi Log": {
+    en: "Send Email & Log",
+    fr: "Envoyer et enregistrer",
+    zh: "发送邮件并记录",
+    ja: "メール送信・記録",
+    ko: "이메일 발송 및 기록"
   },
   "Người nhận (Email)": {
     en: "Recipient (Email)",
@@ -1401,13 +1404,6 @@ const REMINDER_DICT = {
     ja: "対象請求書",
     ko: "독촉 청구서"
   },
-  "Ngày đến hạn": {
-    en: "Due Date",
-    fr: "Échéance",
-    zh: "到期日",
-    ja: "支払期日",
-    ko: "만기일"
-  },
   "Tổng công nợ": {
     en: "Total Balance",
     fr: "Solde total",
@@ -1442,13 +1438,6 @@ const REMINDER_DICT = {
     zh: "暂无客户。",
     ja: "顧客データがありません。",
     ko: "고객 데이터가 없습니다."
-  },
-  "Chưa có quy tắc. Hãy chạy setupReminderSheets() trong Apps Script.": {
-    en: "No rules found. Run setupReminderSheets() in Apps Script.",
-    fr: "Aucune règle. Exécutez setupReminderSheets() dans Apps Script.",
-    zh: "暂无规则，请在 Apps Script 中运行 setupReminderSheets()。",
-    ja: "ルールがありません。Apps ScriptでsetupReminderSheets()を実行してください。",
-    ko: "규칙이 없습니다. Apps Script에서 setupReminderSheets()를 실행하세요."
   }
 };
 
@@ -1560,9 +1549,13 @@ function refreshReminderView() {
   applyReminderLanguage();
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
+const DEFAULT_RULES = [
+  { level: "R1", name: "Friendly", daysOverdue: 1, mode: "AUTO", enabled: true, subject: REMINDER_TEMPLATES.R1.vi.subject, body: REMINDER_TEMPLATES.R1.vi.body },
+  { level: "R2", name: "Reminder", daysOverdue: 7, mode: "AUTO", enabled: true, subject: REMINDER_TEMPLATES.R2.vi.subject, body: REMINDER_TEMPLATES.R2.vi.body },
+  { level: "R3", name: "Urgent", daysOverdue: 15, mode: "APPROVAL", enabled: true, subject: REMINDER_TEMPLATES.R3.vi.subject, body: REMINDER_TEMPLATES.R3.vi.body },
+  { level: "R4", name: "Final", daysOverdue: 30, mode: "APPROVAL", enabled: true, subject: REMINDER_TEMPLATES.R4.vi.subject, body: REMINDER_TEMPLATES.R4.vi.body },
+  { level: "R5", name: "Legal", daysOverdue: 60, mode: "APPROVAL", enabled: true, subject: REMINDER_TEMPLATES.R5.vi.subject, body: REMINDER_TEMPLATES.R5.vi.body }
+];
 
 let state = {
   customers: [],
@@ -1602,12 +1595,12 @@ function formatDate(val) {
 
   const lang = getLang();
   const localeMap = {
-    vi: "vi-VN", // 23/09/2026
-    en: "en-US", // 09/23/2026
-    fr: "fr-FR", // 23/09/2026
-    zh: "zh-CN", // 2026/09/23
-    ja: "ja-JP", // 2026/09/23
-    ko: "ko-KR"  // 2026. 09. 23.
+    vi: "vi-VN",
+    en: "en-US",
+    fr: "fr-FR",
+    zh: "zh-CN",
+    ja: "ja-JP",
+    ko: "ko-KR"
   };
 
   return new Intl.DateTimeFormat(localeMap[lang] || "vi-VN", {
@@ -1673,22 +1666,105 @@ function switchTab(tabKey, btnEl) {
 async function loadAllData() {
   try {
     document.getElementById("syncHint").textContent = "⏳ " + tRem("Đang tải dữ liệu...");
-    const res = await fetch(API_URL + "?action=init_reminders");
-    const json = await res.json();
 
-    if (!json || json.success === false) {
-      throw new Error((json && json.error) || "Failed to load reminder data");
+    const [custRes, invRes, ruleRes, setRes, cfgRes, logRes] = await Promise.all([
+      sbClient.from("customers").select("*").order("id", { ascending: true }),
+      sbClient.from("invoices").select("*").order("due_date", { ascending: true }),
+      sbClient.from("reminder_rules").select("*").order("days_overdue", { ascending: true }),
+      sbClient.from("reminder_settings").select("*"),
+      sbClient.from("reminder_interest_config").select("*").limit(1).maybeSingle(),
+      sbClient.from("reminder_logs").select("*").order("sent_at", { ascending: false }).limit(200)
+    ]);
+
+    if (custRes.error) throw custRes.error;
+    if (invRes.error) throw invRes.error;
+
+    state.customers = (custRes.data || []).map(c => ({
+      customerId: c.id,
+      customerName: c.customer_name,
+      email: c.email || ""
+    }));
+
+    state.invoices = (invRes.data || []).map(i => ({
+      invoiceId: i.id,
+      invoiceNo: i.invoice_no,
+      customerId: i.customer_id,
+      dueDate: i.due_date,
+      outstanding: Number(i.outstanding || 0),
+      status: i.status
+    }));
+
+    if (ruleRes.data && ruleRes.data.length > 0) {
+      state.rules = ruleRes.data.map(r => ({
+        level: r.level,
+        name: r.name,
+        daysOverdue: Number(r.days_overdue || 0),
+        mode: r.mode || "AUTO",
+        enabled: r.enabled !== false,
+        subject: r.subject || "",
+        body: r.body || ""
+      }));
+    } else {
+      state.rules = DEFAULT_RULES.map(r => ({ ...r }));
     }
 
-    state.customers = Array.isArray(json.customers) ? json.customers : [];
-    state.invoices = Array.isArray(json.invoices) ? json.invoices : [];
-    state.rules = Array.isArray(json.rules) ? json.rules : [];
-    state.settings = Array.isArray(json.settings) ? json.settings : [];
-    state.interestConfig = json.interestConfig || {};
-    state.logs = Array.isArray(json.logs) ? json.logs : [];
+    const existingSettingsMap = {};
+    (setRes.data || []).forEach(s => {
+      existingSettingsMap[String(s.customer_id)] = s;
+    });
+
+    state.settings = state.customers.map(c => {
+      const s = existingSettingsMap[String(c.customerId)] || {};
+      return {
+        customerId: c.customerId,
+        email: s.email || c.email || "",
+        r1: s.r1 !== false,
+        r2: s.r2 !== false,
+        r3: s.r3 !== false,
+        r4: s.r4 !== false,
+        r5: s.r5 !== false,
+        paused: !!s.paused
+      };
+    });
+
+    if (cfgRes.data) {
+      const cfg = cfgRes.data;
+      state.interestConfig = {
+        interestEnabled: !!cfg.interest_enabled,
+        annualRate: Number(cfg.annual_rate ?? 12),
+        calculationMethod: cfg.calculation_method || "SIMPLE",
+        dayBasis: Number(cfg.day_basis || 365),
+        graceDays: Number(cfg.grace_days ?? 0),
+        interestStartRule: cfg.interest_start_rule || "DAY_AFTER_DUE",
+        interestSource: cfg.interest_source || "CONTRACT",
+        requireApproval: cfg.require_approval !== false
+      };
+    } else {
+      state.interestConfig = {
+        interestEnabled: false,
+        annualRate: 12,
+        calculationMethod: "SIMPLE",
+        dayBasis: 365,
+        graceDays: 0,
+        interestStartRule: "DAY_AFTER_DUE",
+        interestSource: "CONTRACT",
+        requireApproval: true
+      };
+    }
+
+    state.logs = (logRes.data || []).map(l => ({
+      logId: l.id,
+      sentAt: l.sent_at ? new Date(l.sent_at).toLocaleString() : "",
+      customerId: l.customer_id,
+      invoiceId: l.invoice_id,
+      level: l.level,
+      recipient: l.recipient,
+      subject: l.subject,
+      status: l.status
+    }));
 
     document.getElementById("syncHint").textContent =
-      `● ${new Date().toLocaleTimeString()} • ${state.customers.length} KH • ${state.invoices.length} INV`;
+      `● Supabase Cloud • ${new Date().toLocaleTimeString()} • ${state.customers.length} KH • ${state.invoices.length} INV`;
 
     renderKPIs();
     renderQueue();
@@ -1817,11 +1893,6 @@ function renderQueue() {
 
 function renderRules() {
   const tbody = document.getElementById("rulesBody");
-  if (!state.rules.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#6b7280;">${tRem("Chưa có quy tắc. Hãy chạy setupReminderSheets() trong Apps Script.")}</td></tr>`;
-    return;
-  }
-
   tbody.innerHTML = state.rules.map((r, i) => {
     const tpl = getLocalizedRuleTemplate(r.level, r.subject, r.body);
     return `
@@ -1947,41 +2018,43 @@ function closeEmailModal() {
   activeModalItem = null;
 }
 
-async function postAction(action, data) {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    body: JSON.stringify({ action, data })
-  });
-  return res.json();
-}
-
 async function submitReminderEmail(dryRun) {
   if (!activeModalItem) return;
   const recipient = document.getElementById("mailRecipient").value.trim();
+  const subject = document.getElementById("mailSubject").value.trim();
+  const body = document.getElementById("mailBody").value.trim();
+  const note = document.getElementById("mailNote").value.trim();
+
   if (!dryRun && !recipient) {
     showToast(tRem("Chưa có email"), true);
     return;
   }
 
   try {
-    const res = await postAction("sendReminderEmail", {
-      customerId: activeModalItem.customerId,
-      invoiceId: activeModalItem.invoiceId,
+    const payload = {
+      company_id: window.AR_COMPANY_ID,
+      customer_id: activeModalItem.customerId,
+      invoice_id: activeModalItem.invoiceId,
       level: activeModalItem.level,
       recipient: recipient,
-      subject: document.getElementById("mailSubject").value.trim(),
-      body: document.getElementById("mailBody").value.trim(),
-      note: document.getElementById("mailNote").value.trim(),
-      dryRun: dryRun
-    });
+      subject: subject,
+      body: body,
+      note: note,
+      status: dryRun ? "draft" : "sent",
+      sent_at: new Date().toISOString()
+    };
 
-    if (res.success) {
-      showToast(dryRun ? "OK (Draft Logged)" : "Email Sent!");
-      closeEmailModal();
-      loadAllData();
-    } else {
-      showToast(res.error || "Failed", true);
+    const { error } = await sbClient.from("reminder_logs").insert([payload]);
+    if (error) throw error;
+
+    if (!dryRun) {
+      const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.open(mailtoUrl, "_blank");
     }
+
+    showToast(dryRun ? "OK (Draft Logged)" : "Logged & Opened Email Client!");
+    closeEmailModal();
+    loadAllData();
   } catch (err) {
     showToast(err.message, true);
   }
@@ -1998,13 +2071,23 @@ async function saveRules() {
   });
 
   try {
-    const res = await postAction("saveReminderRules", { rules: state.rules });
-    if (res.success) {
-      showToast("Saved Rules R1–R5!");
-      renderQueue();
-    } else {
-      showToast(res.error || "Failed", true);
-    }
+    const rows = state.rules.map(r => ({
+      company_id: window.AR_COMPANY_ID,
+      level: r.level,
+      name: r.name,
+      days_overdue: r.daysOverdue,
+      mode: r.mode,
+      enabled: r.enabled,
+      subject: r.subject,
+      body: r.body
+    }));
+    const { error } = await sbClient
+      .from("reminder_rules")
+      .upsert(rows, { onConflict: "company_id,level" });
+    if (error) throw error;
+
+    showToast("Saved Rules R1–R5!");
+    renderQueue();
   } catch (err) {
     showToast(err.message, true);
   }
@@ -2020,14 +2103,25 @@ async function saveSettings() {
   });
 
   try {
-    const res = await postAction("saveReminderSettings", { settings: state.settings });
-    if (res.success) {
-      showToast("Saved Customer Settings!");
-      renderKPIs();
-      renderQueue();
-    } else {
-      showToast(res.error || "Failed", true);
-    }
+    const rows = state.settings.map(s => ({
+      company_id: window.AR_COMPANY_ID,
+      customer_id: s.customerId,
+      email: s.email,
+      r1: s.r1,
+      r2: s.r2,
+      r3: s.r3,
+      r4: s.r4,
+      r5: s.r5,
+      paused: s.paused
+    }));
+    const { error } = await sbClient
+      .from("reminder_settings")
+      .upsert(rows, { onConflict: "company_id,customer_id" });
+    if (error) throw error;
+
+    showToast("Saved Customer Settings!");
+    renderKPIs();
+    renderQueue();
   } catch (err) {
     showToast(err.message, true);
   }
@@ -2046,14 +2140,25 @@ async function saveInterest() {
   };
 
   try {
-    const res = await postAction("saveInterestConfig", payload);
-    if (res.success) {
-      state.interestConfig = payload;
-      showToast("Saved Interest Config!");
-      renderQueue();
-    } else {
-      showToast(res.error || "Failed", true);
-    }
+    const row = {
+      company_id: window.AR_COMPANY_ID,
+      interest_enabled: payload.interestEnabled,
+      annual_rate: payload.annualRate,
+      calculation_method: payload.calculationMethod,
+      day_basis: payload.dayBasis,
+      grace_days: payload.graceDays,
+      interest_start_rule: payload.interestStartRule,
+      interest_source: payload.interestSource,
+      require_approval: payload.requireApproval
+    };
+    const { error } = await sbClient
+      .from("reminder_interest_config")
+      .upsert([row], { onConflict: "company_id" });
+    if (error) throw error;
+
+    state.interestConfig = payload;
+    showToast("Saved Interest Config!");
+    renderQueue();
   } catch (err) {
     showToast(err.message, true);
   }
