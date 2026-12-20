@@ -79,7 +79,7 @@ td{padding:11px 14px;border-top:1px solid #f3f4f6;font-size:13px;}
 <div class="header">
   <div class="header-inner">
     <h1>📥 Import dữ liệu Excel / CSV</h1>
-    <p>Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Google Sheets</p>
+    <p>Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Supabase Cloud</p>
   </div>
 </div>
 
@@ -121,7 +121,7 @@ td{padding:11px 14px;border-top:1px solid #f3f4f6;font-size:13px;}
   <div class="preview-box">
     <div class="preview-header">
       <h2 id="previewTitle">👁️ Xem trước dữ liệu (0 dòng)</h2>
-      <span style="font-size:12px;color:#6b7280;">Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets</span>
+      <span style="font-size:12px;color:#6b7280;">Kiểm tra kỹ dữ liệu trước khi đẩy lên Supabase Cloud</span>
     </div>
     <div class="table-container">
       <table>
@@ -134,8 +134,11 @@ td{padding:11px 14px;border-top:1px solid #f3f4f6;font-size:13px;}
   </div>
 </div>
 
-<div class="footer">AR‑Smart v2.0 | Bulk Excel & CSV Importer</div>
+<div class="footer">AR‑Smart v2.0 SaaS | Powered by Supabase Cloud + Vercel</div>
 
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -155,12 +158,12 @@ const IMPORT_DICT = {
     ja: "Excel / CSV データのインポート",
     ko: "Excel / CSV 데이터 가져오기"
   },
-  "Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Google Sheets": {
-    en: "Bulk import Customer master data or AR Invoices into Google Sheets",
-    fr: "Import en masse des clients ou factures dans Google Sheets",
-    zh: "批量导入客户名录或应收发票至 Google 表格",
-    ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込",
-    ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기"
+  "Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Supabase Cloud": {
+    en: "Bulk import Customer master data or AR Invoices into Supabase Cloud",
+    fr: "Import en masse des clients ou factures dans Supabase Cloud",
+    zh: "批量导入客户名录或应收发票至 Supabase Cloud",
+    ja: "顧客マスタまたは売掛請求書を Supabase Cloud へ一括取込",
+    ko: "고객 목록 또는 미수 청구서를 Supabase Cloud로 일괄 가져오기"
   },
   "1. Import Danh mục Khách hàng": {
     en: "1. Import Customer Directory",
@@ -253,12 +256,12 @@ const IMPORT_DICT = {
     ja: "行",
     ko: "행"
   },
-  "Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets": {
-    en: "Review data carefully before uploading to Google Sheets",
-    fr: "Vérifiez les données avant l'envoi vers Google Sheets",
-    zh: "上传至 Google 表格前请仔细核对数据",
-    ja: "Google スプレッドシートへ送信する前に内容をご確認ください",
-    ko: "Google 스프레드시트로 업로드하기 전에 데이터를 확인하세요"
+  "Kiểm tra kỹ dữ liệu trước khi đẩy lên Supabase Cloud": {
+    en: "Review data carefully before uploading to Supabase Cloud",
+    fr: "Vérifiez les données avant l'envoi vers Supabase Cloud",
+    zh: "上传至 Supabase Cloud 前请仔细核对数据",
+    ja: "Supabase Cloud へ送信する前に内容をご確認ください",
+    ko: "Supabase Cloud로 업로드하기 전에 데이터를 확인하세요"
   },
   "Chưa có file nào được chọn để xem trước.": {
     en: "No file selected for preview yet.",
@@ -351,12 +354,12 @@ const IMPORT_DICT = {
     ja: "未収残高",
     ko: "미수 잔액"
   },
-  "Đang đẩy lên Sheets...": {
-    en: "Uploading to Sheets...",
-    fr: "Envoi vers Sheets...",
-    zh: "正在上传至表格...",
-    ja: "スプレッドシートへ送信中...",
-    ko: "스프레드시트에 업로드 중..."
+  "Đang đẩy lên Supabase...": {
+    en: "Uploading to Supabase...",
+    fr: "Envoi vers Supabase...",
+    zh: "正在上传至 Supabase...",
+    ja: "Supabase へ送信中...",
+    ko: "Supabase에 업로드 중..."
   },
   "Đã import thành công": {
     en: "Successfully imported",
@@ -481,10 +484,6 @@ const otherMenu = document.getElementById("otherMenu");
 otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
 document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-
 let parsedCustomers = [];
 let parsedInvoices = [];
 let activePreviewType = null;
@@ -503,7 +502,6 @@ function shortMoney(v) {
   }
   return money(v);
 }
-
 
 function downloadTemplate(type){
     const wb = XLSX.utils.book_new();
@@ -575,10 +573,10 @@ document.getElementById("custFileInput").addEventListener("change", function(e){
 
     readSpreadsheet(file, rows => {
         parsedCustomers = rows.map(r => ({
-            customerCode: r.CustomerCode || r.customerCode || r["Mã KH"] || "",
-            customerName: r.CustomerName || r.customerName || r["Tên khách hàng"] || "",
-            taxCode: r.TaxCode || r.taxCode || r["Mã số thuế"] || "",
-            industry: r.Industry || r.industry || r["Ngành hàng"] || "",
+            customerCode: String(r.CustomerCode || r.customerCode || r["Mã KH"] || "").trim(),
+            customerName: String(r.CustomerName || r.customerName || r["Tên khách hàng"] || "").trim(),
+            taxCode: String(r.TaxCode || r.taxCode || r["Mã số thuế"] || "").trim(),
+            industry: String(r.Industry || r.industry || r["Ngành hàng"] || "").trim(),
             creditLimit: Number(r.CreditLimit || r.creditLimit || r["Hạn mức"] || 0),
             currentBalance: 0
         })).filter(x => x.customerCode && x.customerName);
@@ -602,8 +600,8 @@ document.getElementById("invFileInput").addEventListener("change", function(e){
             const invAmt = Number(r.InvoiceAmount || r.invoiceAmount || r["Giá trị HĐ"] || 0);
             const paidAmt = Number(r.PaidAmount || r.paidAmount || r["Đã thu"] || 0);
             return {
-                invoiceNo: r.InvoiceNo || r.invoiceNo || r["Số hóa đơn"] || "",
-                customerKey: r.CustomerKey || r.customerKey || r.CustomerCode || r["Khách hàng"] || "",
+                invoiceNo: String(r.InvoiceNo || r.invoiceNo || r["Số hóa đơn"] || "").trim(),
+                customerKey: String(r.CustomerKey || r.customerKey || r.CustomerCode || r["Khách hàng"] || "").trim(),
                 invoiceDate: normalizeDateStr(r.InvoiceDate || r.invoiceDate || r["Ngày HĐ"] || ""),
                 dueDate: normalizeDateStr(r.DueDate || r.dueDate || r["Hạn thanh toán"] || ""),
                 invoiceAmount: invAmt,
@@ -687,32 +685,137 @@ async function uploadBatch(type){
     const msgEl = document.getElementById(isCust ? "custStatusMsg" : "invStatusMsg");
 
     btn.disabled = true;
-    btn.innerText = tImp("Đang đẩy lên Sheets...");
+    btn.innerText = tImp("Đang đẩy lên Supabase...");
     msgEl.className = "status-msg";
     msgEl.style.display = "none";
 
     try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: isCust ? "importCustomers" : "importInvoices",
-                data: rows
-            })
-        });
-        const result = await res.json();
+        const companyId = window.AR_COMPANY_ID;
+        let inserted = 0;
+        let skipped = 0;
 
-        if(result.success){
-            lastImportResults[type] = { ok: true, inserted: result.inserted, skipped: result.skipped };
-            renderStatusMsg(type, lastImportResults[type]);
-            if(isCust) parsedCustomers = []; else parsedInvoices = [];
+        if (isCust) {
+            const { data: existingCusts, error: fetchErr } = await sbClient
+                .from("customers")
+                .select("customer_code");
+            if (fetchErr) throw fetchErr;
+
+            const existingCodes = new Set(
+                (existingCusts || []).map(c => String(c.customer_code || "").trim().toLowerCase())
+            );
+
+            const toInsert = [];
+            rows.forEach(r => {
+                const codeKey = r.customerCode.toLowerCase();
+                if (!codeKey || existingCodes.has(codeKey)) {
+                    skipped++;
+                } else {
+                    existingCodes.add(codeKey);
+                    toInsert.push({
+                        company_id: companyId,
+                        customer_code: r.customerCode,
+                        customer_name: r.customerName,
+                        tax_code: r.taxCode,
+                        industry: r.industry,
+                        credit_limit: Number(r.creditLimit || 0),
+                        current_balance: 0,
+                        status: "Active"
+                    });
+                }
+            });
+
+            if (toInsert.length > 0) {
+                const { error: insErr } = await sbClient.from("customers").insert(toInsert);
+                if (insErr) throw insErr;
+                inserted = toInsert.length;
+            }
         } else {
-            lastImportResults[type] = { ok: false, detail: result.error };
-            renderStatusMsg(type, lastImportResults[type]);
-            btn.disabled = false;
+            const [custRes, invRes] = await Promise.all([
+                sbClient.from("customers").select("id, customer_code, customer_name, current_balance"),
+                sbClient.from("invoices").select("invoice_no")
+            ]);
+            if (custRes.error) throw custRes.error;
+            if (invRes.error) throw invRes.error;
+
+            const custByCode = new Map();
+            const custByName = new Map();
+            const custBalanceMap = new Map();
+            (custRes.data || []).forEach(c => {
+                custByCode.set(String(c.customer_code || "").trim().toLowerCase(), c.id);
+                custByName.set(String(c.customer_name || "").trim().toLowerCase(), c.id);
+                custBalanceMap.set(c.id, Number(c.current_balance || 0));
+            });
+
+            const existingInvNos = new Set(
+                (invRes.data || []).map(i => String(i.invoice_no || "").trim().toLowerCase())
+            );
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const toInsert = [];
+            const addedBalanceByCust = new Map();
+
+            rows.forEach(r => {
+                const invKey = r.invoiceNo.toLowerCase();
+                const custKey = r.customerKey.toLowerCase();
+                const custId = custByCode.get(custKey) || custByName.get(custKey);
+
+                if (!invKey || existingInvNos.has(invKey) || !custId) {
+                    skipped++;
+                    return;
+                }
+
+                existingInvNos.add(invKey);
+                const out = Math.max(0, Number(r.invoiceAmount || 0) - Number(r.paidAmount || 0));
+                let status = "Open";
+                if (out <= 0) {
+                    status = "Paid";
+                } else if (r.dueDate) {
+                    const due = new Date(r.dueDate);
+                    due.setHours(0, 0, 0, 0);
+                    if (!isNaN(due) && due < today) status = "Overdue";
+                }
+
+                toInsert.push({
+                    company_id: companyId,
+                    invoice_no: r.invoiceNo,
+                    customer_id: custId,
+                    invoice_date: r.invoiceDate || new Date().toISOString().slice(0, 10),
+                    due_date: r.dueDate || new Date().toISOString().slice(0, 10),
+                    invoice_amount: Number(r.invoiceAmount || 0),
+                    paid_amount: Number(r.paidAmount || 0),
+                    outstanding: out,
+                    status: status
+                });
+
+                if (out > 0) {
+                    addedBalanceByCust.set(custId, (addedBalanceByCust.get(custId) || 0) + out);
+                }
+            });
+
+            if (toInsert.length > 0) {
+                const { error: insErr } = await sbClient.from("invoices").insert(toInsert);
+                if (insErr) throw insErr;
+                inserted = toInsert.length;
+
+                // Tự động cộng dư nợ cho các khách hàng tương ứng
+                const updates = [];
+                for (const [custId, delta] of addedBalanceByCust.entries()) {
+                    const newBal = (custBalanceMap.get(custId) || 0) + delta;
+                    updates.push(
+                        sbClient.from("customers").update({ current_balance: newBal }).eq("id", custId)
+                    );
+                }
+                if (updates.length) await Promise.all(updates);
+            }
         }
+
+        lastImportResults[type] = { ok: true, inserted, skipped };
+        renderStatusMsg(type, lastImportResults[type]);
+        if (isCust) parsedCustomers = []; else parsedInvoices = [];
     } catch (err) {
-        lastImportResults[type] = { ok: false, connErr: true, detail: err.message };
+        lastImportResults[type] = { ok: false, detail: err.message };
         renderStatusMsg(type, lastImportResults[type]);
         btn.disabled = false;
     } finally {
