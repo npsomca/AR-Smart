@@ -737,11 +737,14 @@ tr:hover{
 </div>
 
 <div class="footer">
-AR‑Smart v1.0 MVP
+AR‑Smart v2.0 SaaS
 <br><br>
-Powered by Google Sheets + Apps Script + Vercel
+Powered by Supabase Cloud + Vercel
 </div>
 
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -1075,10 +1078,6 @@ function tCust(key) {
   return (CUSTOMER_DICT[key] && CUSTOMER_DICT[key][lang]) ? CUSTOMER_DICT[key][lang] : key;
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-
 let allCustomers = [];
 let currentStatusFilter = "all";
 
@@ -1163,9 +1162,24 @@ function refreshCustomersView() {
 
 async function loadCustomers(){
   try {
-    const res = await fetch(API_URL + "?action=customers");
-    const raw = await res.json();
-    allCustomers = Array.isArray(raw) ? raw : [];
+    // Truy vấn trực tiếp từ Supabase (RLS tự động lọc theo company_id)
+    const { data, error } = await sbClient
+      .from("customers")
+      .select("id, customer_code, customer_name, tax_code, industry, credit_limit, current_balance, status")
+      .order("customer_name", { ascending: true });
+
+    if (error) throw error;
+
+    allCustomers = (data || []).map(c => ({
+      customerId: c.id,
+      customerCode: c.customer_code,
+      customerName: c.customer_name,
+      taxCode: c.tax_code,
+      industry: c.industry,
+      creditLimit: c.credit_limit,
+      currentBalance: c.current_balance,
+      status: c.status || "Active"
+    }));
 
     refreshCustomersView();
   } catch (err) {
@@ -1285,29 +1299,27 @@ document.getElementById("addCustomerForm").addEventListener("submit", async func
   btn.innerText = tCust("Đang lưu...");
 
   const payload = {
-    customerCode: document.getElementById("newCustCode").value.trim(),
-    customerName: document.getElementById("newCustName").value.trim(),
-    taxCode: document.getElementById("newTaxCode").value.trim(),
+    company_id: window.AR_COMPANY_ID,
+    customer_code: document.getElementById("newCustCode").value.trim(),
+    customer_name: document.getElementById("newCustName").value.trim(),
+    tax_code: document.getElementById("newTaxCode").value.trim(),
     industry: document.getElementById("newIndustry").value.trim(),
-    creditLimit: Number(document.getElementById("newCreditLimit").value || 0),
-    currentBalance: 0,
+    credit_limit: Number(document.getElementById("newCreditLimit").value || 0),
+    current_balance: 0,
     status: "Active"
   };
 
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "addCustomer", data: payload })
-    });
-    const result = await res.json();
+    const { error } = await sbClient
+      .from("customers")
+      .insert([payload]);
 
-    if (result.success) {
+    if (error) {
+      alert(tCust("Không thể lưu khách hàng: ") + error.message);
+    } else {
       this.reset();
       closeAddModal();
       await loadCustomers();
-    } else {
-      alert(tCust("Không thể lưu khách hàng: ") + (result.error || "Unknown error"));
     }
   } catch (err) {
     alert(tCust("Lỗi kết nối tới máy chủ: ") + err.message);
