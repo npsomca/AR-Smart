@@ -524,11 +524,14 @@ tfoot td{
 </div>
 
 <div class="footer">
-AR‑Smart v1.0 MVP
+AR‑Smart v2.0 SaaS
 <br><br>
-Powered by Google Sheets + Apps Script + Vercel
+Powered by Supabase Cloud + Vercel
 </div>
 
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -794,10 +797,6 @@ function refreshAgingView() {
   applyAgingPageLanguage();
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-
 let agingRows = [];
 let currentBucketFilter = "all";
 let chartInstance = null;
@@ -818,22 +817,23 @@ function shortMoney(v) {
 
 async function loadAgingReport(){
   try {
+    // Truy vấn song song từ Supabase (RLS tự động lọc theo company_id)
     const [custRes, invRes] = await Promise.all([
-      fetch(API_URL + "?action=customers"),
-      fetch(API_URL + "?action=invoices")
+      sbClient.from("customers").select("id, customer_name"),
+      sbClient.from("invoices").select("customer_id, due_date, outstanding").gt("outstanding", 0)
     ]);
 
-    const rawCusts = await custRes.json();
-    const rawInvs = await invRes.json();
+    if (custRes.error) throw custRes.error;
+    if (invRes.error) throw invRes.error;
 
-    const customers = Array.isArray(rawCusts) ? rawCusts : [];
-    const invoices = Array.isArray(rawInvs) ? rawInvs : [];
+    const customers = custRes.data || [];
+    const invoices = invRes.data || [];
 
     const custMap = {};
     customers.forEach(c => {
-      custMap[String(c.customerId)] = {
-        customerId: c.customerId,
-        customerName: c.customerName,
+      custMap[String(c.id)] = {
+        customerId: c.id,
+        customerName: c.customer_name,
         current: 0,
         b30: 0,
         b60: 0,
@@ -852,16 +852,16 @@ async function loadAgingReport(){
       const out = Number(inv.outstanding || 0);
       if (out <= 0) return;
 
-      const cid = String(inv.customerId);
+      const cid = String(inv.customer_id);
       if (!custMap[cid]) {
         custMap[cid] = {
-          customerId: inv.customerId,
-          customerName: tAging("KH #") + inv.customerId,
+          customerId: inv.customer_id,
+          customerName: tAging("KH #") + inv.customer_id,
           current: 0, b30: 0, b60: 0, b90: 0, over90: 0, total: 0
         };
       }
 
-      const due = new Date(inv.dueDate);
+      const due = new Date(inv.due_date);
       due.setHours(0, 0, 0, 0);
       const diffDays = isNaN(due) ? 0 : Math.floor((today - due) / (1000 * 60 * 60 * 24));
 
