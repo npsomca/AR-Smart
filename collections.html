@@ -735,10 +735,14 @@ AR‑Smart
 </div>
 
 <div class="footer">
-AR‑Smart v1.0 MVP
+AR‑Smart v2.0 SaaS
 <br><br>
-Powered by Google Sheets + Apps Script + Vercel
+Powered by Supabase Cloud + Vercel
 </div>
+
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 
@@ -1066,10 +1070,6 @@ function translateMethodLabel(methodRaw) {
   return methodRaw;
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-
 let allCollections = [];
 let allCustomers = [];
 let allInvoices = [];
@@ -1147,19 +1147,50 @@ function refreshCollectionsView() {
 
 async function loadCollections(){
   try {
+    // Truy vấn song song từ Supabase (RLS tự động lọc theo company_id)
     const [colRes, custRes, invRes] = await Promise.all([
-      fetch(API_URL + "?action=collections"),
-      fetch(API_URL + "?action=customers"),
-      fetch(API_URL + "?action=invoices")
+      sbClient
+        .from("collections")
+        .select("id, receipt_no, customer_id, invoice_id, payment_date, amount, payment_method")
+        .order("payment_date", { ascending: false }),
+      sbClient
+        .from("customers")
+        .select("id, customer_name, current_balance")
+        .order("customer_name", { ascending: true }),
+      sbClient
+        .from("invoices")
+        .select("id, invoice_no, customer_id, invoice_amount, paid_amount, outstanding, status")
     ]);
 
-    const rawCols = await colRes.json();
-    const rawCusts = await custRes.json();
-    const rawInvs = await invRes.json();
+    if (colRes.error) throw colRes.error;
+    if (custRes.error) throw custRes.error;
+    if (invRes.error) throw invRes.error;
 
-    allCollections = Array.isArray(rawCols) ? rawCols : [];
-    allCustomers = Array.isArray(rawCusts) ? rawCusts : [];
-    allInvoices = Array.isArray(rawInvs) ? rawInvs : [];
+    allCollections = (colRes.data || []).map(c => ({
+      id: c.id,
+      receiptNo: c.receipt_no,
+      customerId: c.customer_id,
+      invoiceId: c.invoice_id,
+      paymentDate: c.payment_date,
+      amount: c.amount,
+      paymentMethod: c.payment_method
+    }));
+
+    allCustomers = (custRes.data || []).map(c => ({
+      customerId: c.id,
+      customerName: c.customer_name,
+      currentBalance: c.current_balance
+    }));
+
+    allInvoices = (invRes.data || []).map(i => ({
+      invoiceId: i.id,
+      invoiceNo: i.invoice_no,
+      customerId: i.customer_id,
+      invoiceAmount: i.invoice_amount,
+      paidAmount: i.paid_amount,
+      outstanding: i.outstanding,
+      status: i.status
+    }));
 
     refreshCollectionsView();
   } catch (err) {
@@ -1272,9 +1303,9 @@ function renderTable(list, custMap, invMap){
   }
 
   const generalLabel = tCol("Chung", "Chung");
-  list.slice().reverse().forEach(c => {
+  list.forEach(c => {
     const custName = custMap[String(c.customerId)] || c.customerId || "-";
-    const invNo = invMap[String(c.invoiceId)] || c.invoiceId || generalLabel;
+    const invNo = invMap[String(c.invoiceId)] || generalLabel;
     const mRaw = String(c.paymentMethod || "Chuyển khoản");
     const isBank = mRaw.toLowerCase().includes("chuyển khoản") || mRaw.toLowerCase().includes("bank");
     const isCash = mRaw.toLowerCase().includes("tiền mặt") || mRaw.toLowerCase().includes("cash");
@@ -1313,32 +1344,58 @@ document.getElementById("addCollectionForm").addEventListener("submit", async fu
   btn.disabled = true;
   btn.innerText = tCol("Đang lưu...", "Đang lưu...");
 
+  const customerId = Number(document.getElementById("payCustomerId").value);
+  const invoiceIdRaw = document.getElementById("payInvoiceId").value;
+  const invoiceId = invoiceIdRaw ? Number(invoiceIdRaw) : null;
+  const amount = Number(document.getElementById("payAmount").value || 0);
+
   const payload = {
-    receiptNo: document.getElementById("payReceiptNo").value.trim(),
-    customerId: document.getElementById("payCustomerId").value,
-    invoiceId: document.getElementById("payInvoiceId").value,
-    paymentDate: document.getElementById("payDate").value,
-    amount: Number(document.getElementById("payAmount").value || 0),
-    paymentMethod: document.getElementById("payMethod").value
+    company_id: window.AR_COMPANY_ID,
+    receipt_no: document.getElementById("payReceiptNo").value.trim(),
+    customer_id: customerId,
+    invoice_id: invoiceId,
+    payment_date: document.getElementById("payDate").value,
+    amount: amount,
+    payment_method: document.getElementById("payMethod").value
   };
 
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "addCollection", data: payload })
-    });
-    const result = await res.json();
+    // 1. Lưu phiếu thu mới vào Supabase
+    const { error: insertErr } = await sbClient
+      .from("collections")
+      .insert([payload]);
 
-    if (result.success) {
-      this.reset();
-      closePayModal();
-      await loadCollections();
-    } else {
-      alert("Không thể lưu phiếu thu: " + (result.error || "Lỗi không xác định"));
+    if (insertErr) throw insertErr;
+
+    // 2. Nếu có chọn hóa đơn -> tự động cộng paid_amount & trừ outstanding
+    if (invoiceId) {
+      const inv = allInvoices.find(i => Number(i.invoiceId) === invoiceId);
+      if (inv) {
+        const newPaid = Number(inv.paidAmount || 0) + amount;
+        const newOut = Math.max(0, Number(inv.invoiceAmount || 0) - newPaid);
+        const newStatus = newOut <= 0 ? "Paid" : "Partial";
+        await sbClient
+          .from("invoices")
+          .update({ paid_amount: newPaid, outstanding: newOut, status: newStatus })
+          .eq("id", invoiceId);
+      }
     }
+
+    // 3. Tự động trừ current_balance của khách hàng
+    const cust = allCustomers.find(c => Number(c.customerId) === customerId);
+    if (cust) {
+      const newBal = Math.max(0, Number(cust.currentBalance || 0) - amount);
+      await sbClient
+        .from("customers")
+        .update({ current_balance: newBal })
+        .eq("id", customerId);
+    }
+
+    this.reset();
+    closePayModal();
+    await loadCollections();
   } catch (err) {
-    alert("Lỗi kết nối: " + err.message);
+    alert("Không thể lưu phiếu thu: " + err.message);
   } finally {
     btn.disabled = false;
     btn.innerText = tCol("Lưu phiếu thu", "Lưu phiếu thu");
