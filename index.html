@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AR-Smart | Nền tảng Quản lý Công nợ</title>
-<script src="auth.js"></script>
 
 <style>
 *{
@@ -677,7 +676,7 @@ footer{
       <div class="qs-support-bar">
         <div>
           🔒 <span data-i18n="qs_workspace">Không gian dữ liệu:</span>
-          <strong id="activeCompanyLabel">Google Workspace</strong>
+          <strong id="activeCompanyLabel">Supabase Cloud</strong>
         </div>
         <div>
           🛠️ <span data-i18n="qs_support">Hỗ trợ kỹ thuật:</span>
@@ -692,9 +691,11 @@ footer{
   © 2026 AR‑Smart | Quản lý nợ thông minh - Quản trị dòng tiền hiệu quả
 </footer>
 
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth.js"></script>
 <script>
-const API_URL = window.AR_API_URL;
-
 const translations = {
   vi: {
     page_title: "AR-Smart | Nền tảng Quản lý Công nợ",
@@ -1074,8 +1075,12 @@ function applyHomeLanguage(lang){
 async function syncHomePreview(){
   const dict = translations[currentLang] || translations.vi;
   try {
-    const res = await fetch(API_URL + "?action=invoices");
-    const invoices = await res.json();
+    // Truy vấn trực tiếp từ Supabase (RLS tự động lọc theo company_id)
+    const { data: invoices, error } = await sbClient
+      .from("invoices")
+      .select("due_date, outstanding");
+
+    if (error) throw error;
     if (!Array.isArray(invoices)) throw new Error("Invalid invoices response");
 
     let total = 0, current = 0, b30 = 0, b60 = 0, b90 = 0, over90 = 0;
@@ -1084,17 +1089,17 @@ async function syncHomePreview(){
 
     invoices.forEach(inv => {
       const out = Number(inv.outstanding || 0);
-      if(out <= 0) return;
+      if (out <= 0) return;
       total += out;
 
-      const due = new Date(inv.dueDate);
+      const due = new Date(inv.due_date);
       due.setHours(0, 0, 0, 0);
-      const diffDays = Math.floor((today - due) / (1000 * 60 * 60 * 24));
+      const diffDays = isNaN(due) ? 0 : Math.floor((today - due) / (1000 * 60 * 60 * 24));
 
-      if(diffDays <= 0) current += out;
-      else if(diffDays <= 30) b30 += out;
-      else if(diffDays <= 60) b60 += out;
-      else if(diffDays <= 90) b90 += out;
+      if (diffDays <= 0) current += out;
+      else if (diffDays <= 30) b30 += out;
+      else if (diffDays <= 60) b60 += out;
+      else if (diffDays <= 90) b90 += out;
       else over90 += out;
     });
 
@@ -1103,6 +1108,7 @@ async function syncHomePreview(){
     document.getElementById("syncStatus").innerText = dict.prev_live;
     renderPreviewNumbers();
   } catch (e) {
+    console.error(e);
     syncState = "empty";
     document.getElementById("syncStatus").innerText = dict.prev_fallback;
     renderPreviewNumbers();
