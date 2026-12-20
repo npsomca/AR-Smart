@@ -1,19 +1,12 @@
 /* =========================================================
-   CẤU HÌNH API ĐỘNG THEO TỪNG KHÁCH HÀNG (MULTI-TENANT DRIVE)
+   PHIÊN ĐĂNG NHẬP & THÔNG TIN CÔNG TY (MULTI-TENANT SUPABASE)
 ========================================================= */
-const MASTER_API_URL =
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-
 const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
 if (!currentUser) {
   window.location.href = "login.html";
 }
 
-// Ưu tiên gọi vào Google Drive riêng của khách hàng nếu tài khoản có gắn apiUrl (cột H)
-window.AR_API_URL =
-  currentUser && currentUser.apiUrl && String(currentUser.apiUrl).trim()
-    ? String(currentUser.apiUrl).trim()
-    : MASTER_API_URL;
+window.AR_COMPANY_ID = currentUser ? currentUser.company_id : null;
 
 /* =========================================================
    ĐỊNH DẠNG TIỀN TỆ CHUẨN ĐA QUỐC GIA (VND, USD, KRW, JPY, EUR, CNY)
@@ -75,7 +68,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const allowed = PLAN_ALLOWED_PAGES[window.AR_PLAN] || PLAN_ALLOWED_PAGES.STARTER;
   if (allowed.includes("*")) return;
 
-  // 1. Ẩn link trên thanh menu
   document.querySelectorAll("nav a[href]").forEach(link => {
     const href = (link.getAttribute("href") || "").toLowerCase();
     if (href.endsWith(".html") && !allowed.includes(href)) {
@@ -83,7 +75,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // 2. Làm mờ & gắn nhãn 🔒 Pro cho các thẻ có data-min-plan="PRO" (như trên index.html)
   if (window.AR_PLAN === "STARTER") {
     document.querySelectorAll('[data-min-plan="PRO"]').forEach(card => {
       card.classList.add("ar-plan-locked");
@@ -160,7 +151,10 @@ window.formatARShortMoney = function (amount, customCurrency, customLang) {
   }).format(abs)}`;
 };
 
-function logoutARSmart() {
+async function logoutARSmart() {
+  if (typeof sbClient !== "undefined" && sbClient.auth) {
+    try { await sbClient.auth.signOut(); } catch (e) {}
+  }
   localStorage.removeItem("arsmart_user");
   window.location.href = "login.html";
 }
@@ -225,11 +219,11 @@ const NAV_PHRASES = [
 
 const IMPORT_ONLY_PHRASES = [
   ["Import dữ liệu Excel / CSV", { en: "Import Excel / CSV Data", fr: "Importer des données Excel / CSV", zh: "导入 Excel / CSV 数据", ja: "Excel / CSV データのインポート", ko: "Excel / CSV 데이터 가져오기" }],
-  ["Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào Google Sheets", { en: "Bulk import Customer master data or AR Invoices into Google Sheets", fr: "Import en masse des clients ou factures dans Google Sheets", zh: "批量导入客户名录或应收发票至 Google 表格", ja: "顧客マスタまたは売掛請求書を Google スプレッドシートへ一括取込", ko: "고객 목록 또는 미수 청구서를 Google 스프레드시트로 일괄 가져오기" }],
+  ["Nhập hàng loạt danh mục Khách hàng hoặc Hóa đơn công nợ vào hệ thống", { en: "Bulk import Customer master data or AR Invoices into the system", fr: "Import en masse des clients ou factures dans le système", zh: "批量导入客户名录或应收发票至系统", ja: "顧客マスタまたは売掛請求書をシステムへ一括取込", ko: "고객 목록 또는 미수 청구서를 시스템으로 일괄 가져오기" }],
   ["1. Import Danh mục Khách hàng", { en: "1. Import Customer Directory", fr: "1. Importer la liste des clients", zh: "1. 导入客户名录", ja: "1. 顧客一覧のインポート", ko: "1. 고객 목록 가져오기" }],
   ["2. Import Hóa đơn Công nợ", { en: "2. Import AR Invoices", fr: "2. Importer les factures clients", zh: "2. 导入应收账款发票", ja: "2. 売掛請求書のインポート", ko: "2. 미수 청구서 가져오기" }],
   ["Cột chuẩn:", { en: "Standard columns:", fr: "Colonnes standards :", zh: "标准列：", ja: "標準列：", ko: "표준 열:" }],
-  ["(Mã KH hoặc Tên KH)", { en: "(Customer Code or Customer Name)", fr: "(Code ou nom client)", zh: "（客户编码或客户名称）", ja: "（顧客コードまたは顧客名）", ko: "(고객 코드 또는 고객명)" }],
+  ["(Mã KH hoặc Tên KH)", { en: "(Customer Code or Customer Name)", fr: "(Code ou nom client)", zh: "（客户编码或客户名称）", ja: "（顧客コードまたは顧客名）", ko: "（고객 코드 또는 고객명）" }],
   ["Chọn hoặc kéo thả file Excel / CSV Khách hàng", { en: "Select or drag and drop Customer Excel / CSV file", fr: "Sélectionner ou glisser un fichier Excel / CSV clients", zh: "选择或拖放客户 Excel / CSV 文件", ja: "顧客 Excel / CSV ファイルを選択またはドラッグ＆ドロップ", ko: "고객 Excel / CSV 파일 선택 또는 끌어다 놓기" }],
   ["Chọn hoặc kéo thả file Excel / CSV Hóa đơn", { en: "Select or drag and drop Invoice Excel / CSV file", fr: "Sélectionner ou glisser un fichier Excel / CSV factures", zh: "选择或拖放发票 Excel / CSV 文件", ja: "請求書 Excel / CSV ファイルを選択またはドラッグ＆ドロップ", ko: "청구서 Excel / CSV 파일 선택 또는 끌어다 놓기" }],
   ["Hỗ trợ .xlsx, .xls, .csv", { en: "Supports .xlsx, .xls, .csv", fr: "Prend en charge .xlsx, .xls, .csv", zh: "支持 .xlsx、.xls、.csv", ja: ".xlsx、.xls、.csv 対応", ko: ".xlsx, .xls, .csv 지원" }],
@@ -237,7 +231,6 @@ const IMPORT_ONLY_PHRASES = [
   ["⬇️ Tải file Excel mẫu chuẩn", { en: "⬇️ Download Excel Template", fr: "⬇️ Télécharger le modèle Excel", zh: "⬇️ 下载标准 Excel 模板", ja: "⬇️ 標準 Excel テンプレート", ko: "⬇️ 표준 Excel 템플릿 다운로드" }],
   ["🚀 Đẩy dữ liệu lên hệ thống", { en: "🚀 Upload to System", fr: "🚀 Envoyer vers le système", zh: "🚀 上传至系统", ja: "🚀 システムへアップロード", ko: "🚀 시스템에 업로드" }],
   ["👁️ Xem trước dữ liệu", { en: "👁️ Data Preview", fr: "👁️ Aperçu des données", zh: "👁️ 数据预览", ja: "👁️ データプレビュー", ko: "👁️ 데이터 미리보기" }],
-  ["Kiểm tra kỹ dữ liệu trước khi đẩy lên Google Sheets", { en: "Review data carefully before uploading to Google Sheets", fr: "Vérifiez les données avant l'envoi vers Google Sheets", zh: "上传至 Google 表格前请仔细核对数据", ja: "Google スプレッドシートへ送信する前に内容をご確認ください", ko: "Google 스프레드시트로 업로드하기 전에 데이터를 확인하세요" }],
   ["Chưa có file nào được chọn để xem trước.", { en: "No file selected for preview yet.", fr: "Aucun fichier sélectionné pour l'aperçu.", zh: "尚未选择任何文件进行预览。", ja: "プレビューするファイルが選択されていません。", ko: "미리볼 파일이 아직 선택되지 않았습니다." }],
   ["dòng hợp lệ", { en: "valid rows", fr: "lignes valides", zh: "条有效数据", ja: "件の有効データ", ko: "개 유효 행" }],
   ["dòng", { en: "rows", fr: "lignes", zh: "行", ja: "行", ko: "행" }]
@@ -314,7 +307,7 @@ function applySystemLanguage(lang) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const displayName = currentUser ? (currentUser.name || currentUser.username || "Nhân viên") : "Nhân viên";
+  const displayName = currentUser ? (currentUser.name || currentUser.email || "Nhân viên") : "Nhân viên";
 
   const otherMenu = document.getElementById("otherMenu");
   if (otherMenu && !otherMenu.querySelector('a[href="import.html"]')) {
@@ -380,88 +373,3 @@ document.addEventListener("DOMContentLoaded", () => {
     observer.observe(observeTarget, { childList: true, subtree: true, characterData: true });
   }
 });
-
-/* ==========================================
-   AUTO-CACHE TĂNG TỐC TOÀN BỘ HỆ THỐNG AR-SMART
-   (Chặn fetch GET từ Google Apps Script -> trả cache tức thì + cập nhật ngầm)
-========================================== */
-(function () {
-  const CACHE_PREFIX = "arsmart_fetch_cache_";
-  const CACHE_MAX_AGE_MS = 5 * 60 * 1000; // 5 phút
-  const originalFetch = window.fetch.bind(window);
-
-  function isAppsScriptGet(url, options) {
-    if (typeof url !== "string") return false;
-    const method = ((options && options.method) || "GET").toUpperCase();
-    return method === "GET" && url.includes("script.google.com/macros/s/") && url.includes("action=");
-  }
-
-  function isAppsScriptPost(url, options) {
-    if (typeof url !== "string") return false;
-    const method = ((options && options.method) || "GET").toUpperCase();
-    return method === "POST" && url.includes("script.google.com/macros/s/");
-  }
-
-  function clearARSmartFetchCache() {
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith(CACHE_PREFIX)) localStorage.removeItem(k);
-    });
-  }
-
-  window.fetch = async function (resource, options) {
-    const url = typeof resource === "string" ? resource : (resource && resource.url) || "";
-
-    // Nếu là POST (Thêm / Sửa / Xóa) -> xóa sạch cache sau khi ghi xong
-    if (isAppsScriptPost(url, options)) {
-      const res = await originalFetch(resource, options);
-      clearARSmartFetchCache();
-      return res;
-    }
-
-    // Nếu là GET tới Google Apps Script -> dùng cache localStorage để trả tức thì
-    if (isAppsScriptGet(url, options)) {
-      const cacheKey = CACHE_PREFIX + url;
-      const savedRaw = localStorage.getItem(cacheKey);
-
-      if (savedRaw) {
-        try {
-          const saved = JSON.parse(savedRaw);
-          const isExpired = Date.now() - saved.ts > CACHE_MAX_AGE_MS;
-
-          // Luôn cập nhật ngầm để lần sau có dữ liệu mới nhất
-          if (isExpired) {
-            originalFetch(resource, options)
-              .then(r => r.text())
-              .then(txt => {
-                if (txt && (txt.startsWith("{") || txt.startsWith("["))) {
-                  localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), body: txt }));
-                }
-              })
-              .catch(() => {});
-          }
-
-          return new Response(saved.body, {
-            status: 200,
-            headers: { "Content-Type": "application/json" }
-          });
-        } catch (e) {
-          localStorage.removeItem(cacheKey);
-        }
-      }
-
-      // Lần đầu tiên chưa có cache -> gọi thật rồi lưu lại
-      const res = await originalFetch(resource, options);
-      const clone = res.clone();
-      clone.text().then(txt => {
-        if (txt && (txt.startsWith("{") || txt.startsWith("["))) {
-          try {
-            localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), body: txt }));
-          } catch (e) {}
-        }
-      }).catch(() => {});
-      return res;
-    }
-
-    return originalFetch(resource, options);
-  };
-})();
