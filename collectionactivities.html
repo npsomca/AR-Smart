@@ -716,10 +716,14 @@ AR‑Smart
 </div>
 
 <div class="footer">
-AR‑Smart v1.0 MVP
+AR‑Smart v2.0 SaaS
 <br><br>
-Powered by Google Sheets + Apps Script + Vercel
+Powered by Supabase Cloud + Vercel
 </div>
+
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -1153,10 +1157,6 @@ function refreshActView() {
   applyActPageLanguage();
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-
 let allActivities = [];
 let allCustomers = [];
 let currentTypeFilter = "all";
@@ -1170,16 +1170,36 @@ const typeMeta = {
 
 async function loadActivities(){
   try {
+    // Truy vấn song song từ Supabase (RLS tự động lọc theo company_id)
     const [actRes, custRes] = await Promise.all([
-      fetch(API_URL + "?action=activities"),
-      fetch(API_URL + "?action=customers")
+      sbClient
+        .from("collection_activities")
+        .select("id, customer_id, activity_date, type, result, owner, next_action_date")
+        .order("activity_date", { ascending: false }),
+      sbClient
+        .from("customers")
+        .select("id, customer_name")
+        .order("customer_name", { ascending: true })
     ]);
 
-    const rawActs = await actRes.json();
-    const rawCusts = await custRes.json();
+    if (actRes.error) throw actRes.error;
+    if (custRes.error) throw custRes.error;
 
-    allActivities = Array.isArray(rawActs) ? rawActs : [];
-    allCustomers = Array.isArray(rawCusts) ? rawCusts : [];
+    allCustomers = custRes.data || [];
+    const custMap = {};
+    allCustomers.forEach(c => {
+      custMap[String(c.id)] = c.customer_name;
+    });
+
+    allActivities = (actRes.data || []).map(a => ({
+      id: a.id,
+      date: a.activity_date,
+      customerId: a.customer_id,
+      customer: custMap[String(a.customer_id)] || "-",
+      type: a.type,
+      result: a.result,
+      owner: a.owner
+    }));
 
     populateCustomerDropdown();
     updateKPIs(allActivities);
@@ -1198,7 +1218,7 @@ function populateCustomerDropdown(){
   const prevVal = sel.value;
   sel.innerHTML = `<option value="">${tAct("-- Chọn khách hàng --", "-- Chọn khách hàng --")}</option>`;
   allCustomers.forEach(c => {
-    sel.innerHTML += `<option value="${c.customerName}">${c.customerName}</option>`;
+    sel.innerHTML += `<option value="${c.id}">${c.customer_name}</option>`;
   });
   if (prevVal) sel.value = prevVal;
 }
@@ -1250,7 +1270,7 @@ function renderTable(list){
   const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
   const dateLocale = localeMap[lang] || "vi-VN";
 
-  list.slice().reverse().forEach(a => {
+  list.forEach(a => {
     const meta = typeMeta[a.type] || { badgeClass: "visit-badge" };
     const labelText = getTypeLabel(a.type);
     tbody.innerHTML += `
@@ -1267,7 +1287,7 @@ function renderTable(list){
 function openActivityModal(){
   document.getElementById("actDate").value = new Date().toISOString().slice(0, 10);
   if (typeof currentUser !== "undefined" && currentUser) {
-    document.getElementById("actOwner").value = currentUser.name || currentUser.username || "";
+    document.getElementById("actOwner").value = currentUser.name || currentUser.email || "";
   }
   document.getElementById("activityModal").classList.add("open");
   applyActPageLanguage();
@@ -1284,27 +1304,25 @@ document.getElementById("addActivityForm").addEventListener("submit", async func
   btn.innerText = tAct("Đang lưu...", "Đang lưu...");
 
   const payload = {
-    date: document.getElementById("actDate").value,
-    customer: document.getElementById("actCustomer").value,
+    company_id: window.AR_COMPANY_ID,
+    activity_date: document.getElementById("actDate").value,
+    customer_id: Number(document.getElementById("actCustomer").value),
     type: document.getElementById("actType").value,
     result: document.getElementById("actResult").value.trim(),
     owner: document.getElementById("actOwner").value.trim()
   };
 
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "addActivity", data: payload })
-    });
-    const result = await res.json();
+    const { error } = await sbClient
+      .from("collection_activities")
+      .insert([payload]);
 
-    if (result.success) {
+    if (error) {
+      alert("Không thể lưu hoạt động: " + error.message);
+    } else {
       this.reset();
       closeActivityModal();
       await loadActivities();
-    } else {
-      alert("Không thể lưu hoạt động: " + (result.error || "Lỗi không xác định"));
     }
   } catch (err) {
     alert("Lỗi kết nối: " + err.message);
