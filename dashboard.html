@@ -520,7 +520,7 @@ tr:hover{
   <div class="header-inner">
     <div>
       <h1>📊 Tổng quan</h1>
-      <div class="header-sub" id="lastUpdated">Đang đồng bộ dữ liệu từ Google Sheets...</div>
+      <div class="header-sub" id="lastUpdated">Đang đồng bộ dữ liệu từ Supabase Cloud...</div>
     </div>
     <button type="button" class="refresh-btn" onclick="loadDashboard()">🔄 Làm mới số liệu</button>
   </div>
@@ -690,17 +690,16 @@ tr:hover{
 </div>
 
 <div class="footer">
-AR‑Smart v1.0 MVP
+AR‑Smart v2.0 SaaS
 <br><br>
-Powered by Google Sheets + Apps Script + Vercel
+Powered by Supabase Cloud + Vercel
 </div>
 
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
-
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
 
 const DASHBOARD_DICT = {
@@ -893,12 +892,12 @@ const DASHBOARD_DICT = {
     ja: "すべて見る →",
     ko: "전체 보기 →"
   },
-  "Đang đồng bộ dữ liệu từ Google Sheets...": {
-    en: "Syncing data from Google Sheets...",
-    fr: "Synchronisation avec Google Sheets...",
-    zh: "正在从 Google Sheets 同步数据...",
-    ja: "Google Sheetsから同期中...",
-    ko: "Google Sheets에서 동기화 중..."
+  "Đang đồng bộ dữ liệu từ Supabase Cloud...": {
+    en: "Syncing data from Supabase Cloud...",
+    fr: "Synchronisation avec Supabase Cloud...",
+    zh: "正在从 Supabase Cloud 同步数据...",
+    ja: "Supabase Cloud から同期中...",
+    ko: "Supabase Cloud에서 동기화 중..."
   },
   "Đang tải...": {
     en: "Loading...",
@@ -1048,7 +1047,7 @@ function formatUpdatedLabel() {
   const txt = getChartLocaleText();
   const lang = getLang();
   if (!lastSyncTime) {
-    return tDash("Đang đồng bộ dữ liệu từ Google Sheets...");
+    return tDash("Đang đồng bộ dữ liệu từ Supabase Cloud...");
   }
   const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
   const timeStr = lastSyncTime.toLocaleTimeString(localeMap[lang] || "vi-VN", {
@@ -1111,19 +1110,39 @@ function refreshDashboardView() {
 
 async function loadDashboard(){
   try {
-    document.getElementById("lastUpdated").innerText = tDash("Đang đồng bộ dữ liệu từ Google Sheets...");
+    document.getElementById("lastUpdated").innerText = tDash("Đang đồng bộ dữ liệu từ Supabase Cloud...");
 
+    // Truy vấn song song từ Supabase (RLS tự động lọc theo company_id)
     const [customerRes, invoiceRes] = await Promise.all([
-      fetch(API_URL + "?action=customers"),
-      fetch(API_URL + "?action=invoices")
+      sbClient
+        .from("customers")
+        .select("id, customer_name, credit_limit, current_balance"),
+      sbClient
+        .from("invoices")
+        .select("id, invoice_no, customer_id, due_date, invoice_amount, outstanding, status")
     ]);
 
-    const rawCustomers = await customerRes.json();
-    const rawInvoices = await invoiceRes.json();
-    cachedCustomers = Array.isArray(rawCustomers) ? rawCustomers : [];
-    cachedInvoices = Array.isArray(rawInvoices) ? rawInvoices : [];
-    lastSyncTime = new Date();
+    if (customerRes.error) throw customerRes.error;
+    if (invoiceRes.error) throw invoiceRes.error;
 
+    cachedCustomers = (customerRes.data || []).map(c => ({
+      customerId: c.id,
+      customerName: c.customer_name,
+      creditLimit: c.credit_limit,
+      currentBalance: c.current_balance
+    }));
+
+    cachedInvoices = (invoiceRes.data || []).map(inv => ({
+      invoiceId: inv.id,
+      invoiceNo: inv.invoice_no,
+      customerId: inv.customer_id,
+      dueDate: inv.due_date,
+      invoiceAmount: inv.invoice_amount,
+      outstanding: inv.outstanding,
+      status: inv.status
+    }));
+
+    lastSyncTime = new Date();
     refreshDashboardView();
   } catch (err) {
     console.error(err);
