@@ -197,8 +197,11 @@ tr:hover{background:#f9fafb;}
   </div>
 </div>
 
-<div class="footer">AR‑Smart v2.2 | 2-Way Sync with Google Sheets</div>
+<div class="footer">AR‑Smart v2.2 SaaS | Powered by Supabase Cloud + Vercel</div>
 
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -515,9 +518,6 @@ function tInvoice(key, fallback) {
   return fallback !== undefined ? fallback : key;
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
 let invoices = [];
 let customerMap = {};
 let currentFilter = "ALL";
@@ -634,25 +634,38 @@ function refreshInvoicesView() {
   applyInvoicePageLanguage();
 }
 
-async function fetchSafeJson(url) {
-  const res = await fetch(url);
-  const text = await res.text();
-  return JSON.parse(text);
-}
-
 async function loadInvoices() {
   try {
-    const invData = await fetchSafeJson(API_URL + "?action=invoices");
-    if (!Array.isArray(invData)) throw new Error("Dữ liệu hóa đơn không hợp lệ");
-    invoices = invData;
+    // Truy vấn song song từ Supabase (RLS tự động lọc theo company_id)
+    const [invRes, custRes] = await Promise.all([
+      sbClient
+        .from("invoices")
+        .select("id, invoice_no, customer_id, invoice_date, due_date, invoice_amount, paid_amount, outstanding, status")
+        .order("due_date", { ascending: true }),
+      sbClient
+        .from("customers")
+        .select("id, customer_name")
+    ]);
 
-    const custData = await fetchSafeJson(API_URL + "?action=customers").catch(() => []);
+    if (invRes.error) throw invRes.error;
+    if (custRes.error) throw custRes.error;
+
+    invoices = (invRes.data || []).map(inv => ({
+      invoiceId: inv.id,
+      invoiceNo: inv.invoice_no,
+      customerId: inv.customer_id,
+      invoiceDate: inv.invoice_date,
+      dueDate: inv.due_date,
+      invoiceAmount: inv.invoice_amount,
+      paidAmount: inv.paid_amount,
+      outstanding: inv.outstanding,
+      status: inv.status
+    }));
+
     customerMap = {};
-    if (Array.isArray(custData)) {
-      custData.forEach(c => {
-        customerMap[String(c.customerId)] = c.customerName;
-      });
-    }
+    (custRes.data || []).forEach(c => {
+      customerMap[String(c.id)] = c.customer_name;
+    });
 
     refreshInvoicesView();
   } catch (e) {
