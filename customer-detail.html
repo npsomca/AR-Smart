@@ -726,18 +726,21 @@ tr:hover{
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closeActivityModal()">Hủy</button>
-        <button type="submit" class="btn-small" id="saveActBtn">Lưu vào Google Sheets</button>
+        <button type="submit" class="btn-small" id="saveActBtn">Lưu hoạt động</button>
       </div>
     </form>
   </div>
 </div>
 
 <div class="footer">
-AR‑Smart v1.0 MVP
+AR‑Smart v2.0 SaaS
 <br><br>
-Powered by Google Sheets + Apps Script + Vercel
+Powered by Supabase Cloud + Vercel
 </div>
 
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -1002,13 +1005,6 @@ const CUST_DETAIL_DICT = {
     ja: "最近の回収履歴",
     ko: "최근 수금 이력"
   },
-  "Collection History gần đây": {
-    en: "Recent Collections",
-    fr: "Encaissements récents",
-    zh: "近期回款记录",
-    ja: "最近の回収履歴",
-    ko: "최근 수금 이력"
-  },
   "Số phiếu thu": {
     en: "Receipt No.",
     fr: "N° reçu",
@@ -1073,13 +1069,6 @@ const CUST_DETAIL_DICT = {
     ko: "해당 고객사의 입금 내역이 없습니다."
   },
   "Hoạt động thu hồi nợ": {
-    en: "Collection Activities",
-    fr: "Actions de recouvrement",
-    zh: "催收活动",
-    ja: "債権回収活動",
-    ko: "채권 회수 활동"
-  },
-  "Collection Activities nợ": {
     en: "Collection Activities",
     fr: "Actions de recouvrement",
     zh: "催收活动",
@@ -1226,12 +1215,12 @@ const CUST_DETAIL_DICT = {
     ja: "キャンセル",
     ko: "취소"
   },
-  "Lưu vào Google Sheets": {
-    en: "Save to Google Sheets",
-    fr: "Enregistrer dans Google Sheets",
-    zh: "保存到 Google 表格",
-    ja: "Google スプレッドシートに保存",
-    ko: "Google 스프레드시트에 저장"
+  "Lưu hoạt động": {
+    en: "Save Activity",
+    fr: "Enregistrer",
+    zh: "保存活动",
+    ja: "活動を保存",
+    ko: "활동 저장"
   },
   "Đang lưu...": {
     en: "Saving...",
@@ -1270,7 +1259,7 @@ function tCust(key) {
 function applyCustDetailLanguage() {
   const lang = getLang();
   const baseTitle = currentCustomerObj
-    ? "AR‑Smart | " + currentCustomerObj.customerName
+    ? "AR‑Smart | " + currentCustomerObj.customer_name
     : tCust("AR‑Smart | Chi tiết khách hàng");
   document.title = baseTitle;
 
@@ -1333,10 +1322,6 @@ function refreshCustDetailView() {
   }
 }
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbxgq-_MfjmT2Aq7MRbvdyflWBfNhG28c9RP7GHfmGd3irqTLWNWbRM2oUGU9h49H4PTCw/exec";
-
 const params = new URLSearchParams(window.location.search);
 const customerId = params.get("id");
 let currentCustomerObj = null;
@@ -1363,39 +1348,52 @@ async function loadCustomerDetail(){
   }
 
   try {
+    // Truy vấn song song trực tiếp từ Supabase theo customer_id (RLS tự lọc company_id)
     const [custRes, invRes, colRes, actRes] = await Promise.all([
-      fetch(API_URL + "?action=customers"),
-      fetch(API_URL + "?action=invoices"),
-      fetch(API_URL + "?action=collections"),
-      fetch(API_URL + "?action=activities")
+      sbClient
+        .from("customers")
+        .select("*")
+        .eq("id", Number(customerId))
+        .single(),
+      sbClient
+        .from("invoices")
+        .select("id, invoice_no, invoice_date, due_date, invoice_amount, paid_amount, outstanding, status")
+        .eq("customer_id", Number(customerId))
+        .order("due_date", { ascending: false }),
+      sbClient
+        .from("collections")
+        .select("id, receipt_no, payment_date, amount, payment_method")
+        .eq("customer_id", Number(customerId))
+        .order("payment_date", { ascending: false }),
+      sbClient
+        .from("collection_activities")
+        .select("id, activity_date, type, result, owner")
+        .eq("customer_id", Number(customerId))
+        .order("activity_date", { ascending: false })
     ]);
 
-    const customers = await custRes.json();
-    const invoices = await invRes.json();
-    const collections = await colRes.json();
-    const activities = await actRes.json();
-
-    const customer = (Array.isArray(customers) ? customers : []).find(
-      x => String(x.customerId) === String(customerId)
-    );
-
-    if (!customer) {
+    if (custRes.error || !custRes.data) {
       document.getElementById("customerName").innerText = tCust("Không tìm thấy khách hàng");
       applyCustDetailLanguage();
       return;
     }
 
-    currentCustomerObj = customer;
-    document.title = "AR‑Smart | " + customer.customerName;
+    const customer = custRes.data;
+    const customerInvoices = invRes.data || [];
+    const custCols = colRes.data || [];
+    const custActs = actRes.data || [];
 
-    const lim = Number(customer.creditLimit || 0);
-    const bal = Number(customer.currentBalance || 0);
+    currentCustomerObj = customer;
+    document.title = "AR‑Smart | " + customer.customer_name;
+
+    const lim = Number(customer.credit_limit || 0);
+    const bal = Number(customer.current_balance || 0);
     const avail = Math.max(0, lim - bal);
     const utilPct = lim > 0 ? Math.round((bal / lim) * 100) : 0;
 
-    document.getElementById("customerName").innerText = customer.customerName;
-    document.getElementById("customerCode").innerText = customer.customerCode || "-";
-    document.getElementById("taxCode").innerText = customer.taxCode || "-";
+    document.getElementById("customerName").innerText = customer.customer_name;
+    document.getElementById("customerCode").innerText = customer.customer_code || "-";
+    document.getElementById("taxCode").innerText = customer.tax_code || "-";
     document.getElementById("industry").innerText = customer.industry || "-";
     document.getElementById("status").innerText = customer.status || "Active";
 
@@ -1422,16 +1420,13 @@ async function loadCustomerDetail(){
     const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
     const dateLocale = localeMap[lang] || "vi-VN";
 
-    const customerInvoices = (Array.isArray(invoices) ? invoices : []).filter(
-      x => String(x.customerId) === String(customerId)
-    );
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const overdueInvs = customerInvoices.filter(x => {
       if (Number(x.outstanding || 0) <= 0) return false;
       if (x.status === "Overdue") return true;
-      const due = new Date(x.dueDate);
+      const due = new Date(x.due_date);
       due.setHours(0, 0, 0, 0);
       return !isNaN(due) && due < today;
     });
@@ -1449,7 +1444,7 @@ async function loadCustomerDetail(){
     } else {
       customerInvoices.forEach(inv => {
         const out = Number(inv.outstanding || 0);
-        const due = new Date(inv.dueDate);
+        const due = new Date(inv.due_date);
         due.setHours(0, 0, 0, 0);
         const isLate = out > 0 && (inv.status === "Overdue" || (!isNaN(due) && due < today));
 
@@ -1469,34 +1464,30 @@ async function loadCustomerDetail(){
         tbody.innerHTML += `
           <tr>
             <td>
-              <a href="invoice-detail.html?id=${inv.invoiceId}" class="invoice-link">
-                ${inv.invoiceNo}
+              <a href="invoice-detail.html?id=${inv.id}" class="invoice-link">
+                ${inv.invoice_no}
               </a>
             </td>
-            <td>${inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString(dateLocale) : "-"}</td>
-            <td>${inv.dueDate ? new Date(inv.dueDate).toLocaleDateString(dateLocale) : "-"}</td>
-            <td>${money(inv.invoiceAmount)}</td>
-            <td style="color:#16a34a;">${money(inv.paidAmount)}</td>
+            <td>${inv.invoice_date ? new Date(inv.invoice_date).toLocaleDateString(dateLocale) : "-"}</td>
+            <td>${inv.due_date ? new Date(inv.due_date).toLocaleDateString(dateLocale) : "-"}</td>
+            <td>${money(inv.invoice_amount)}</td>
+            <td style="color:#16a34a;">${money(inv.paid_amount)}</td>
             <td style="font-weight:700;">${money(out)}</td>
             <td><span class="badge ${badgeClass}">${statusLabel}</span></td>
           </tr>`;
       });
     }
 
-    const custCols = (Array.isArray(collections) ? collections : []).filter(
-      c => String(c.customerId) === String(customerId) ||
-           String(c.customerId).toLowerCase() === String(customer.customerCode || "").toLowerCase()
-    );
     const colBody = document.getElementById("collectionBody");
     if (!custCols.length) {
       colBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${tCust("Chưa có phiếu thu nào cho khách hàng này.")}</td></tr>`;
     } else {
-      colBody.innerHTML = custCols.slice().reverse().map(c => `
+      colBody.innerHTML = custCols.map(c => `
         <tr>
-          <td style="font-weight:700;color:#2563eb;">${c.receiptNo || "-"}</td>
-          <td>${c.paymentDate ? new Date(c.paymentDate).toLocaleDateString(dateLocale) : "-"}</td>
+          <td style="font-weight:700;color:#2563eb;">${c.receipt_no || "-"}</td>
+          <td>${c.payment_date ? new Date(c.payment_date).toLocaleDateString(dateLocale) : "-"}</td>
           <td style="color:#16a34a;font-weight:700;">${money(c.amount)}</td>
-          <td>${c.paymentMethod ? tCust(c.paymentMethod) : tCust("Chuyển khoản")}</td>
+          <td>${c.payment_method ? tCust(c.payment_method) : tCust("Chuyển khoản")}</td>
         </tr>
       `).join("");
     }
@@ -1507,16 +1498,13 @@ async function loadCustomerDetail(){
       visit: `🏢 ${tCust("Gặp trực tiếp")}`,
       promise: `🤝 ${tCust("Cam kết thanh toán")}`
     };
-    const custActs = (Array.isArray(activities) ? activities : []).filter(
-      a => String(a.customer || "").toLowerCase() === String(customer.customerName || "").toLowerCase()
-    );
     const actBody = document.getElementById("activityBody");
     if (!custActs.length) {
       actBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#6b7280;">${tCust("Chưa có nhật ký nhắc nợ nào.")}</td></tr>`;
     } else {
-      actBody.innerHTML = custActs.slice().reverse().map(a => `
+      actBody.innerHTML = custActs.map(a => `
         <tr>
-          <td>${a.date ? new Date(a.date).toLocaleDateString(dateLocale) : "-"}</td>
+          <td>${a.activity_date ? new Date(a.activity_date).toLocaleDateString(dateLocale) : "-"}</td>
           <td>${typeLabels[a.type] || a.type}</td>
           <td>${a.result || "-"}</td>
           <td>${a.owner || "-"}</td>
@@ -1533,7 +1521,7 @@ async function loadCustomerDetail(){
 
 function openActivityModal(){
   if (typeof currentUser !== "undefined" && currentUser) {
-    document.getElementById("actOwner").value = currentUser.name || currentUser.username || "";
+    document.getElementById("actOwner").value = currentUser.name || currentUser.email || "";
   }
   document.getElementById("activityModal").classList.add("open");
   applyCustDetailLanguage();
@@ -1553,32 +1541,30 @@ document.getElementById("activityForm").addEventListener("submit", async functio
 
   try {
     const payload = {
-      date: new Date().toISOString().slice(0, 10),
-      customer: currentCustomerObj.customerName,
+      company_id: window.AR_COMPANY_ID,
+      activity_date: new Date().toISOString().slice(0, 10),
+      customer_id: Number(currentCustomerObj.id),
       type: document.getElementById("actType").value,
       result: document.getElementById("actResult").value.trim(),
       owner: document.getElementById("actOwner").value.trim()
     };
 
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "addActivity", data: payload })
-    });
-    const result = await res.json();
+    const { error } = await sbClient
+      .from("collection_activities")
+      .insert([payload]);
 
-    if (result.success) {
+    if (error) {
+      alert(tCust("Lỗi lưu hoạt động: ") + error.message);
+    } else {
       this.reset();
       closeActivityModal();
       await loadCustomerDetail();
-    } else {
-      alert(tCust("Lỗi lưu hoạt động: ") + (result.error || "Unknown error"));
     }
   } catch (err) {
     alert(tCust("Lỗi kết nối: ") + err.message);
   } finally {
     btn.disabled = false;
-    btn.innerText = tCust("Lưu vào Google Sheets");
+    btn.innerText = tCust("Lưu hoạt động");
   }
 });
 
