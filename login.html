@@ -64,8 +64,8 @@ body{font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#0f
 
   <form id="loginForm">
     <div class="form-group">
-      <label id="lblUsername">Tên đăng nhập hoặc Email</label>
-      <input type="text" id="username" placeholder="Nhập tài khoản..." required autocomplete="username">
+      <label id="lblUsername">Email đăng nhập</label>
+      <input type="email" id="username" placeholder="Nhập email..." required autocomplete="username">
     </div>
     <div class="form-group">
       <label id="lblPassword">Mật khẩu</label>
@@ -79,15 +79,15 @@ body{font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#0f
     <button type="button" class="btn-trial-open" id="openTrialBtn">✨ Đăng ký dùng thử miễn phí</button>
   </div>
 
-  <div class="footer-note" id="footerNote">AR‑Smart Enterprise • Bảo mật dữ liệu Google Workspace</div>
+  <div class="footer-note" id="footerNote">AR‑Smart Enterprise • Bảo mật dữ liệu Supabase Cloud</div>
 </div>
 
-<!-- POPUP ĐĂNG KÝ TÀI KHOẢN (KHÁCH TỰ ĐẶT MẬT KHẨU) -->
+<!-- POPUP ĐĂNG KÝ DÙNG THỬ -->
 <div class="modal-overlay" id="trialModal">
   <div class="modal-box">
     <button type="button" class="modal-close" id="closeTrialBtn" aria-label="Close">&times;</button>
     <div class="modal-title" id="trialModalTitle">Đăng ký dùng thử AR‑Smart</div>
-    <div class="modal-desc" id="trialModalDesc">Tự đặt mật khẩu bảo mật (mã hóa SHA-256). Tài khoản sẽ được kích hoạt kèm không gian Google Drive riêng.</div>
+    <div class="modal-desc" id="trialModalDesc">Điền thông tin doanh nghiệp để được kích hoạt tài khoản dùng thử với cơ sở dữ liệu bảo mật riêng.</div>
 
     <div class="error-msg" id="trialErrBox"></div>
     <div class="success-msg" id="trialSuccessBox"></div>
@@ -111,47 +111,37 @@ body{font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#0f
         <label id="lblTrialEmail">Email đăng nhập *</label>
         <input type="email" id="trialEmail" placeholder="VD: ketoan@congty.vn" required>
       </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label id="lblTrialPass">Mật khẩu tự chọn *</label>
-          <input type="password" id="trialPassword" placeholder="Tối thiểu 6 ký tự" required minlength="6">
-        </div>
-        <div class="form-group">
-          <label id="lblTrialPassConfirm">Nhập lại mật khẩu *</label>
-          <input type="password" id="trialPasswordConfirm" placeholder="Nhập lại mật khẩu" required minlength="6">
-        </div>
-      </div>
       <div class="form-group">
         <label id="lblTrialNotes">Ghi chú / Quy mô khách hàng công nợ</label>
         <textarea id="trialNotes" rows="2" placeholder="VD: Quản lý khoảng 200 khách hàng đại lý..."></textarea>
       </div>
-      <button type="submit" class="btn-login" id="submitTrialBtn">Đăng ký tài khoản</button>
+      <button type="submit" class="btn-login" id="submitTrialBtn">Gửi đăng ký dùng thử</button>
     </form>
   </div>
 </div>
 
-<script>
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 
+<script>
 const LOGIN_TEXT = {
   vi: {
     title: "AR‑Smart | Đăng nhập hệ thống",
     sub: "Hệ thống Quản trị Công nợ & Thu hồi B2B",
-    userLabel: "Tên đăng nhập hoặc Email",
-    userPlaceholder: "Nhập tài khoản...",
+    userLabel: "Email đăng nhập",
+    userPlaceholder: "Nhập email...",
     passLabel: "Mật khẩu",
     btnLogin: "Đăng nhập",
     btnVerifying: "Đang xác thực...",
-    errDefault: "Đăng nhập thất bại.",
+    errDefault: "Email hoặc mật khẩu không đúng!",
+    errInactive: "Tài khoản này đang chờ kích hoạt hoặc bị tạm khóa!",
     errConn: "Lỗi kết nối máy chủ: ",
-    errPassMismatch: "Mật khẩu nhập lại không khớp!",
-    footer: "AR‑Smart Enterprise • Bảo mật dữ liệu Google Workspace",
+    footer: "AR‑Smart Enterprise • Bảo mật dữ liệu Supabase Cloud",
     trialPrompt: "Doanh nghiệp bạn chưa có tài khoản?",
     btnTrialOpen: "✨ Đăng ký dùng thử miễn phí",
     trialTitle: "Đăng ký dùng thử AR‑Smart",
-    trialDesc: "Tự đặt mật khẩu bảo mật (mã hóa SHA-256). Tài khoản sẽ được kích hoạt kèm không gian Google Drive riêng.",
+    trialDesc: "Điền thông tin doanh nghiệp để được kích hoạt tài khoản dùng thử với cơ sở dữ liệu bảo mật riêng.",
     trialCompany: "Tên Doanh nghiệp / Công ty *",
     trialCompanyPh: "VD: Công ty TNHH Thương Mại ABC",
     trialName: "Họ và tên liên hệ *",
@@ -160,32 +150,28 @@ const LOGIN_TEXT = {
     trialPhonePh: "VD: 0909 123 456",
     trialEmail: "Email đăng nhập *",
     trialEmailPh: "VD: ketoan@congty.vn",
-    trialPass: "Mật khẩu tự chọn *",
-    trialPassPh: "Tối thiểu 6 ký tự",
-    trialPassConfirm: "Nhập lại mật khẩu *",
-    trialPassConfirmPh: "Nhập lại mật khẩu",
     trialNotes: "Ghi chú / Nhu cầu sử dụng",
     trialNotesPh: "VD: Quản lý khoảng 200 khách hàng đại lý...",
-    btnTrialSubmit: "Đăng ký tài khoản",
-    btnTrialSending: "Đang đăng ký...",
-    trialSuccess: "✅ Đăng ký thành công! Mật khẩu của bạn đã được mã hóa SHA-256. Chúng tôi sẽ kích hoạt tài khoản và phản hồi sớm nhất."
+    btnTrialSubmit: "Gửi đăng ký dùng thử",
+    btnTrialSending: "Đang gửi...",
+    trialSuccess: "✅ Đăng ký thành công! Chúng tôi sẽ kích hoạt tài khoản và phản hồi qua Email/Zalo sớm nhất."
   },
   en: {
     title: "AR-Smart | System Login",
     sub: "B2B Accounts Receivable & Collection Management System",
-    userLabel: "Username or Email",
-    userPlaceholder: "Enter your account...",
+    userLabel: "Login Email",
+    userPlaceholder: "Enter your email...",
     passLabel: "Password",
     btnLogin: "Sign In",
     btnVerifying: "Verifying...",
-    errDefault: "Login failed.",
+    errDefault: "Invalid email or password!",
+    errInactive: "This account is pending activation or suspended!",
     errConn: "Server connection error: ",
-    errPassMismatch: "Passwords do not match!",
-    footer: "AR-Smart Enterprise • Secured by Google Workspace",
+    footer: "AR-Smart Enterprise • Secured by Supabase Cloud",
     trialPrompt: "Don't have a company account yet?",
     btnTrialOpen: "✨ Request a Free Trial",
     trialTitle: "Register AR-Smart Trial Account",
-    trialDesc: "Choose your own password (SHA-256 encrypted). Your account will be activated with a dedicated Google Drive workspace.",
+    trialDesc: "Submit your company details to activate a dedicated, secure AR-Smart trial workspace.",
     trialCompany: "Company Name *",
     trialCompanyPh: "e.g. ABC Trading Co., Ltd",
     trialName: "Contact Name *",
@@ -194,32 +180,28 @@ const LOGIN_TEXT = {
     trialPhonePh: "e.g. +84 909 123 456",
     trialEmail: "Login Email *",
     trialEmailPh: "e.g. finance@company.com",
-    trialPass: "Password *",
-    trialPassPh: "Min 6 characters",
-    trialPassConfirm: "Confirm Password *",
-    trialPassConfirmPh: "Re-enter password",
     trialNotes: "Notes / Number of Customers",
     trialNotesPh: "e.g. Managing ~200 B2B distributor accounts...",
-    btnTrialSubmit: "Register Account",
+    btnTrialSubmit: "Submit Request",
     btnTrialSending: "Submitting...",
-    trialSuccess: "✅ Registration successful! Your password is SHA-256 encrypted. We will activate your account shortly."
+    trialSuccess: "✅ Request submitted! We will activate your account and contact you shortly."
   },
   fr: {
     title: "AR-Smart | Connexion au système",
     sub: "Système de gestion des créances et du recouvrement B2B",
-    userLabel: "Nom d'utilisateur ou E-mail",
-    userPlaceholder: "Saisissez votre identifiant...",
+    userLabel: "E-mail de connexion",
+    userPlaceholder: "Saisissez votre e-mail...",
     passLabel: "Mot de passe",
     btnLogin: "Se connecter",
     btnVerifying: "Vérification...",
-    errDefault: "Échec de la connexion.",
+    errDefault: "E-mail ou mot de passe incorrect !",
+    errInactive: "Ce compte est en attente d'activation ou suspendu !",
     errConn: "Erreur de connexion au serveur : ",
-    errPassMismatch: "Les mots de passe ne correspondent pas !",
-    footer: "AR-Smart Enterprise • Sécurisé par Google Workspace",
+    footer: "AR-Smart Enterprise • Sécurisé par Supabase Cloud",
     trialPrompt: "Votre entreprise n'a pas encore de compte ?",
     btnTrialOpen: "✨ Demander un essai gratuit",
     trialTitle: "Créer un compte d'essai AR-Smart",
-    trialDesc: "Choisissez votre mot de passe (chiffré SHA-256). Votre accès sera activé avec un espace Google Drive dédié.",
+    trialDesc: "Renseignez vos informations pour activer un espace d'essai sécurisé.",
     trialCompany: "Nom de l'entreprise *",
     trialCompanyPh: "Ex : Société ABC",
     trialName: "Nom du contact *",
@@ -228,32 +210,28 @@ const LOGIN_TEXT = {
     trialPhonePh: "Ex : +33 6 12 34 56 78",
     trialEmail: "E-mail de connexion *",
     trialEmailPh: "Ex : finance@entreprise.fr",
-    trialPass: "Mot de passe *",
-    trialPassPh: "Min 6 caractères",
-    trialPassConfirm: "Confirmer *",
-    trialPassConfirmPh: "Répétez le mot de passe",
     trialNotes: "Remarques / Besoins",
     trialNotesPh: "Ex : Gestion de 200 clients B2B...",
-    btnTrialSubmit: "Créer le compte",
+    btnTrialSubmit: "Envoyer la demande",
     btnTrialSending: "Envoi en cours...",
-    trialSuccess: "✅ Inscription réussie ! Votre mot de passe est chiffré en SHA-256. Nous activerons votre accès très prochainement."
+    trialSuccess: "✅ Demande envoyée ! Nous activerons votre accès très prochainement."
   },
   zh: {
     title: "AR-Smart | 系统登录",
     sub: "B2B 应收账款与催收管理系统",
-    userLabel: "用户名或邮箱",
-    userPlaceholder: "请输入账号...",
+    userLabel: "登录邮箱",
+    userPlaceholder: "请输入邮箱...",
     passLabel: "密码",
     btnLogin: "登录",
     btnVerifying: "正在验证...",
-    errDefault: "登录失败。",
+    errDefault: "邮箱或密码错误！",
+    errInactive: "该账号正在等待激活或已被停用！",
     errConn: "服务器连接错误：",
-    errPassMismatch: "两次输入的密码不一致！",
-    footer: "AR-Smart Enterprise • Google Workspace 数据安全保障",
+    footer: "AR-Smart Enterprise • Supabase Cloud 数据安全保障",
     trialPrompt: "您的企业还没有账号？",
     btnTrialOpen: "✨ 免费申请试用",
     trialTitle: "注册 AR-Smart 试用账号",
-    trialDesc: "自行设置密码（SHA-256 加密存储）。审核通过后将为您开通独立 Google Drive 空间。",
+    trialDesc: "填写企业信息，我们将为您开通安全独立的试用空间。",
     trialCompany: "企业名称 *",
     trialCompanyPh: "例如：ABC 贸易有限公司",
     trialName: "联系人姓名 *",
@@ -262,32 +240,28 @@ const LOGIN_TEXT = {
     trialPhonePh: "例如：138 0000 0000",
     trialEmail: "登录邮箱 *",
     trialEmailPh: "例如：finance@company.com",
-    trialPass: "设置密码 *",
-    trialPassPh: "至少 6 位字符",
-    trialPassConfirm: "确认密码 *",
-    trialPassConfirmPh: "再次输入密码",
     trialNotes: "备注 / 客户规模",
     trialNotesPh: "例如：管理约 200 家经销商账款...",
-    btnTrialSubmit: "立即注册",
+    btnTrialSubmit: "提交申请",
     btnTrialSending: "正在提交...",
-    trialSuccess: "✅ 注册成功！您的密码已通过 SHA-256 加密。我们将尽快为您激活账号。"
+    trialSuccess: "✅ 提交成功！我们将尽快为您激活账号并联系您。"
   },
   ja: {
     title: "AR-Smart | システムログイン",
     sub: "B2B 売掛金・債権回収管理システム",
-    userLabel: "ユーザー名またはメール",
-    userPlaceholder: "アカウントを入力...",
+    userLabel: "ログイン用メール",
+    userPlaceholder: "メールアドレスを入力...",
     passLabel: "パスワード",
     btnLogin: "ログイン",
     btnVerifying: "認証中...",
-    errDefault: "ログインに失敗しました。",
+    errDefault: "メールアドレスまたはパスワードが正しくありません！",
+    errInactive: "このアカウントは有効化待ち、または停止されています！",
     errConn: "サーバー接続エラー：",
-    errPassMismatch: "パスワードが一致しません！",
-    footer: "AR-Smart Enterprise • Google Workspace データ保護",
+    footer: "AR-Smart Enterprise • Supabase Cloud データ保護",
     trialPrompt: "まだアカウントをお持ちでない企業様へ",
     btnTrialOpen: "✨ 無料トライアルを申し込む",
     trialTitle: "AR-Smart トライアル登録",
-    trialDesc: "パスワードをご自身で設定（SHA-256暗号化）。専用 Google Drive 環境付きで有効化されます。",
+    trialDesc: "企業情報をご入力ください。専用トライアル環境をご案内します。",
     trialCompany: "貴社名 *",
     trialCompanyPh: "例：株式会社ABC商事",
     trialName: "ご担当者名 *",
@@ -296,32 +270,28 @@ const LOGIN_TEXT = {
     trialPhonePh: "例：090-1234-5678",
     trialEmail: "ログイン用メール *",
     trialEmailPh: "例：keiri@company.co.jp",
-    trialPass: "パスワード *",
-    trialPassPh: "6文字以上",
-    trialPassConfirm: "パスワード確認 *",
-    trialPassConfirmPh: "再入力してください",
     trialNotes: "備考・取引先数など",
     trialNotesPh: "例：取引先約200社の売掛管理...",
-    btnTrialSubmit: "アカウント登録",
+    btnTrialSubmit: "申し込む",
     btnTrialSending: "送信中...",
-    trialSuccess: "✅ 登録を受け付けました。パスワードはSHA-256で暗号化されています。担当者より有効化のご案内をいたします。"
+    trialSuccess: "✅ お申し込みを受け付けました。担当者よりご連絡いたします。"
   },
   ko: {
     title: "AR-Smart | 시스템 로그인",
     sub: "B2B 매출채권 및 채권회수 관리 시스템",
-    userLabel: "사용자 이름 또는 이메일",
-    userPlaceholder: "계정을 입력하세요...",
+    userLabel: "로그인 이메일",
+    userPlaceholder: "이메일을 입력하세요...",
     passLabel: "비밀번호",
     btnLogin: "로그인",
     btnVerifying: "인증 중...",
-    errDefault: "로그인에 실패했습니다.",
+    errDefault: "이메일 또는 비밀번호가 올바르지 않습니다!",
+    errInactive: "이 계정은 활성화 대기 중이거나 정지되었습니다!",
     errConn: "서버 연결 오류: ",
-    errPassMismatch: "비밀번호가 일치하지 않습니다!",
-    footer: "AR-Smart Enterprise • Google Workspace 데이터 보안",
+    footer: "AR-Smart Enterprise • Supabase Cloud 데이터 보안",
     trialPrompt: "아직 기업 계정이 없으신가요?",
     btnTrialOpen: "✨ 무료 체험 신청하기",
-    trialTitle: "AR-Smart 무료 체험 계정 등록",
-    trialDesc: "비밀번호를 직접 설정하세요(SHA-256 암호화). 전용 Google Drive 공간과 함께 활성화됩니다.",
+    trialTitle: "AR-Smart 무료 체험 신청",
+    trialDesc: "기업 정보를 입력해 주시면 안전한 체험 공간을 활성화해 드립니다.",
     trialCompany: "회사명 *",
     trialCompanyPh: "예: (주)에이비씨상사",
     trialName: "담당자 성함 *",
@@ -330,58 +300,13 @@ const LOGIN_TEXT = {
     trialPhonePh: "예: 010-1234-5678",
     trialEmail: "로그인 이메일 *",
     trialEmailPh: "예: finance@company.co.kr",
-    trialPass: "비밀번호 *",
-    trialPassPh: "최소 6자 이상",
-    trialPassConfirm: "비밀번호 확인 *",
-    trialPassConfirmPh: "다시 입력",
     trialNotes: "문의사항 / 관리 고객 수",
     trialNotesPh: "예: 약 200개 거래처 채권 관리...",
-    btnTrialSubmit: "계정 등록",
+    btnTrialSubmit: "체험 신청하기",
     btnTrialSending: "전송 중...",
-    trialSuccess: "✅ 등록이 완료되었습니다! 비밀번호는 SHA-256으로 안전하게 암호화되었습니다. 확인 후 빠르게 활성화해 드리겠습니다."
+    trialSuccess: "✅ 신청이 완료되었습니다! 확인 후 빠르게 연락드리겠습니다."
   }
 };
-
-const SERVER_ERROR_MAP = {
-  "Sai tên đăng nhập hoặc mật khẩu!": {
-    en: "Invalid username or password!",
-    fr: "Nom d'utilisateur ou mot de passe incorrect !",
-    zh: "用户名或密码错误！",
-    ja: "ユーザー名またはパスワードが正しくありません！",
-    ko: "사용자 이름 또는 비밀번호가 올바르지 않습니다!"
-  },
-  "Tài khoản này đang chờ kích hoạt hoặc bị tạm khóa!": {
-    en: "This account is pending activation or suspended!",
-    fr: "Ce compte est en attente d'activation ou suspendu !",
-    zh: "该账号正在等待激活或已被停用！",
-    ja: "このアカウントは有効化待ち、または停止されています！",
-    ko: "이 계정은 활성화 대기 중이거나 정지되었습니다!"
-  },
-  "Email này đã được đăng ký!": {
-    en: "This email is already registered!",
-    fr: "Cet e-mail est déjà enregistré !",
-    zh: "该邮箱已被注册！",
-    ja: "このメールアドレスは既に登録されています！",
-    ko: "이미 등록된 이메일입니다!"
-  },
-  "Chưa có dữ liệu trong sheet User": {
-    en: "No user data found in the system.",
-    fr: "Aucune donnée utilisateur trouvée dans le système.",
-    zh: "系统中暂无用户数据。",
-    ja: "システムにユーザーデータがありません。",
-    ko: "시스템에 사용자 데이터가 없습니다."
-  }
-};
-
-function translateLoginError(rawMsg, lang) {
-  if (!rawMsg) return LOGIN_TEXT[lang].errDefault;
-  const trimmed = String(rawMsg).trim();
-  if (lang === "vi") return trimmed;
-  if (SERVER_ERROR_MAP[trimmed] && SERVER_ERROR_MAP[trimmed][lang]) {
-    return SERVER_ERROR_MAP[trimmed][lang];
-  }
-  return trimmed;
-}
 
 function getLoginLang() {
   const saved = (localStorage.getItem("arsmart_lang") || "").trim().toLowerCase();
@@ -416,19 +341,10 @@ function applyLoginLang(lang) {
   document.getElementById("trialPhone").placeholder = t.trialPhonePh;
   document.getElementById("lblTrialEmail").innerText = t.trialEmail;
   document.getElementById("trialEmail").placeholder = t.trialEmailPh;
-  document.getElementById("lblTrialPass").innerText = t.trialPass;
-  document.getElementById("trialPassword").placeholder = t.trialPassPh;
-  document.getElementById("lblTrialPassConfirm").innerText = t.trialPassConfirm;
-  document.getElementById("trialPasswordConfirm").placeholder = t.trialPassConfirmPh;
   document.getElementById("lblTrialNotes").innerText = t.trialNotes;
   document.getElementById("trialNotes").placeholder = t.trialNotesPh;
   const subTrialBtn = document.getElementById("submitTrialBtn");
   if (!subTrialBtn.disabled) subTrialBtn.innerText = t.btnTrialSubmit;
-
-  const errBox = document.getElementById("errorBox");
-  if (errBox && errBox.style.display === "block" && errBox.dataset.rawError) {
-    errBox.innerText = translateLoginError(errBox.dataset.rawError, l);
-  }
 }
 
 if (localStorage.getItem("arsmart_user")) {
@@ -441,6 +357,7 @@ langSelect.addEventListener("change", function () {
 });
 applyLoginLang(getLoginLang());
 
+// 1. ĐĂNG NHẬP BẰNG SUPABASE AUTH
 document.getElementById("loginForm").addEventListener("submit", async function(e) {
   e.preventDefault();
   const t = LOGIN_TEXT[getLoginLang()];
@@ -451,30 +368,48 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   btn.innerText = t.btnVerifying;
 
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "login",
-        data: {
-          username: document.getElementById("username").value.trim(),
-          password: document.getElementById("password").value.trim()
-        }
-      })
-    });
-    const result = await res.json();
+    const email = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
 
-    if (result.success && result.user) {
-      localStorage.setItem("arsmart_user", JSON.stringify(result.user));
-      window.location.href = "dashboard.html";
-    } else {
-      const rawErr = result.error || "Sai tên đăng nhập hoặc mật khẩu!";
-      errBox.dataset.rawError = rawErr;
-      errBox.innerText = translateLoginError(rawErr, getLoginLang());
+    const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+
+    if (error || !data.user) {
+      errBox.innerText = t.errDefault;
       errBox.style.display = "block";
+      return;
     }
+
+    // Lấy thông tin profile + company từ Supabase
+    const { data: profile, error: profErr } = await sbClient
+      .from("profiles")
+      .select("id, company_id, full_name, email, role, is_active, companies(name, plan, status, currency, trial_end)")
+      .eq("id", data.user.id)
+      .single();
+
+    if (profErr || !profile || !profile.is_active) {
+      await sbClient.auth.signOut();
+      errBox.innerText = t.errInactive;
+      errBox.style.display = "block";
+      return;
+    }
+
+    const company = profile.companies || {};
+    const userPayload = {
+      id: profile.id,
+      company_id: profile.company_id,
+      name: profile.full_name,
+      email: profile.email,
+      role: profile.role,
+      company: company.name || "",
+      currency: company.currency || "VND",
+      plan: company.plan || "STARTER",
+      status: company.status || "active",
+      trial_end: company.trial_end || null
+    };
+
+    localStorage.setItem("arsmart_user", JSON.stringify(userPayload));
+    window.location.href = "dashboard.html";
   } catch (err) {
-    errBox.dataset.rawError = "";
     errBox.innerText = t.errConn + err.message;
     errBox.style.display = "block";
   } finally {
@@ -483,6 +418,7 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   }
 });
 
+// 2. ĐĂNG KÝ DÙNG THỬ -> LƯU VÀO BẢNG trial_requests TRÊN SUPABASE
 const trialModal = document.getElementById("trialModal");
 document.getElementById("openTrialBtn").addEventListener("click", () => {
   document.getElementById("trialErrBox").style.display = "none";
@@ -506,44 +442,26 @@ document.getElementById("trialForm").addEventListener("submit", async function(e
 
   errBox.style.display = "none";
   okBox.style.display = "none";
-
-  const pass = document.getElementById("trialPassword").value.trim();
-  const passConfirm = document.getElementById("trialPasswordConfirm").value.trim();
-  if (pass !== passConfirm) {
-    errBox.innerText = t.errPassMismatch;
-    errBox.style.display = "block";
-    return;
-  }
-
   btn.disabled = true;
   btn.innerText = t.btnTrialSending;
 
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "register",
-        data: {
-          submittedAt: new Date().toLocaleString("vi-VN"),
-          companyName: document.getElementById("trialCompany").value.trim(),
-          contactName: document.getElementById("trialName").value.trim(),
-          phone: document.getElementById("trialPhone").value.trim(),
-          email: document.getElementById("trialEmail").value.trim(),
-          password: pass,
-          notes: document.getElementById("trialNotes").value.trim()
-        }
-      })
+    const { error } = await sbClient.from("trial_requests").insert({
+      company_name: document.getElementById("trialCompany").value.trim(),
+      contact_name: document.getElementById("trialName").value.trim(),
+      phone: document.getElementById("trialPhone").value.trim(),
+      email: document.getElementById("trialEmail").value.trim(),
+      notes: document.getElementById("trialNotes").value.trim(),
+      status: "New"
     });
-    const result = await res.json();
 
-    if (result.success) {
+    if (error) {
+      errBox.innerText = t.errConn + error.message;
+      errBox.style.display = "block";
+    } else {
       okBox.innerText = t.trialSuccess;
       okBox.style.display = "block";
       document.getElementById("trialForm").reset();
-    } else {
-      errBox.innerText = translateLoginError(result.error, lang);
-      errBox.style.display = "block";
     }
   } catch (err) {
     errBox.innerText = t.errConn + err.message;
