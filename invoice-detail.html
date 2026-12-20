@@ -183,7 +183,7 @@ td{padding:14px;border-top:1px solid #f3f4f6;font-size:14px;}
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closePayModal()">Hủy</button>
-        <button type="submit" class="btn-small btn-green" id="savePayBtn">Lưu & Trừ nợ Google Sheets</button>
+        <button type="submit" class="btn-small btn-green" id="savePayBtn">Lưu & Trừ nợ Supabase</button>
       </div>
     </form>
   </div>
@@ -208,13 +208,17 @@ td{padding:14px;border-top:1px solid #f3f4f6;font-size:14px;}
       <div><label>Nhân viên thực hiện *</label><input type="text" id="actOwner" required></div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closeActModal()">Hủy</button>
-        <button type="submit" class="btn-small" id="saveActBtn">Lưu vào Google Sheets</button>
+        <button type="submit" class="btn-small" id="saveActBtn">Lưu vào Supabase</button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="footer">AR‑Smart v2.0 | 2-Way Sync with Google Sheets</div>
+<div class="footer">AR‑Smart v2.0 SaaS | Powered by Supabase Cloud + Vercel</div>
+
+<!-- KẾT NỐI SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="auth.js"></script>
 <script>
 const SUPPORTED_LANGS = ["vi", "en", "fr", "zh", "ja", "ko"];
@@ -626,12 +630,12 @@ const INV_DETAIL_DICT = {
     ja: "キャンセル",
     ko: "취소"
   },
-  "Lưu & Trừ nợ Google Sheets": {
-    en: "Save & Update Google Sheets",
-    fr: "Enregistrer et mettre à jour Sheets",
-    zh: "保存并同步扣减 Google 表格",
-    ja: "保存して Google スプレッドシートを更新",
-    ko: "저장 및 Google 스프레드시트 반영"
+  "Lưu & Trừ nợ Supabase": {
+    en: "Save & Update Supabase",
+    fr: "Enregistrer et mettre à jour Supabase",
+    zh: "保存并同步扣减 Supabase",
+    ja: "保存して Supabase を更新",
+    ko: "저장 및 Supabase 반영"
   },
   "Ghi nhận nhắc nợ hóa đơn": {
     en: "Log Invoice Follow-up",
@@ -689,12 +693,12 @@ const INV_DETAIL_DICT = {
     ja: "担当者 *",
     ko: "담당 직원 *"
   },
-  "Lưu vào Google Sheets": {
-    en: "Save to Google Sheets",
-    fr: "Enregistrer dans Google Sheets",
-    zh: "保存到 Google 表格",
-    ja: "Google スプレッドシートに保存",
-    ko: "Google 스프레드시트에 저장"
+  "Lưu vào Supabase": {
+    en: "Save to Supabase",
+    fr: "Enregistrer dans Supabase",
+    zh: "保存到 Supabase",
+    ja: "Supabase に保存",
+    ko: "Supabase에 저장"
   },
   "Đang lưu...": {
     en: "Saving...",
@@ -817,13 +821,11 @@ const otherMenu = document.getElementById("otherMenu");
 otherMenuBtn.addEventListener("click", e => { e.stopPropagation(); otherMenu.classList.toggle("show"); });
 document.addEventListener("click", e => { if(!otherMenu.contains(e.target) && !otherMenuBtn.contains(e.target)) otherMenu.classList.remove("show"); });
 
-const API_URL =
-  window.AR_API_URL ||
-  "https://script.google.com/macros/s/AKfycbz5YcDzlXN-Pp6gpbIHW9ibxUkIPPVpJbzD_aFaiAjdlWQ3rjziIZtOaJcBBL33vsCZIQ/exec";
 const params = new URLSearchParams(window.location.search);
 const invoiceId = params.get("id");
 
 let currentInvoice = null;
+let currentCustomer = null;
 let currentCustomerName = "";
 
 function money(v) {
@@ -838,15 +840,6 @@ function shortMoney(v) {
     return window.formatARShortMoney(v, null, typeof getLang === "function" ? getLang() : null);
   }
   return money(v);
-}
-
-async function postToSheet(action, data){
-    const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, data })
-    });
-    return await res.json();
 }
 
 function refreshFinancialUI(inv){
@@ -899,28 +892,44 @@ async function loadInvoice(){
         return;
     }
     try {
-        const [invRes, custRes, colRes, actRes] = await Promise.all([
-            fetch(API_URL + "?action=invoices"),
-            fetch(API_URL + "?action=customers"),
-            fetch(API_URL + "?action=collections"),
-            fetch(API_URL + "?action=activities")
-        ]);
+        const { data: invRow, error: invErr } = await sbClient
+            .from("invoices")
+            .select("*")
+            .eq("id", invoiceId)
+            .maybeSingle();
 
-        const invoices = await invRes.json();
-        const customers = await custRes.json();
-        const collections = await colRes.json();
-        const activities = await actRes.json();
-
-        const invoice = (Array.isArray(invoices) ? invoices : []).find(x => String(x.invoiceId) === String(invoiceId));
-        if(!invoice){
+        if (invErr) throw invErr;
+        if (!invRow) {
             document.getElementById("invoiceNo").innerText = tInv("Không tìm thấy hóa đơn", "Không tìm thấy hóa đơn");
             applyInvDetailLanguage();
             return;
         }
 
+        const invoice = {
+            invoiceId: invRow.id,
+            invoiceNo: invRow.invoice_no,
+            customerId: invRow.customer_id,
+            invoiceDate: invRow.invoice_date,
+            dueDate: invRow.due_date,
+            invoiceAmount: invRow.invoice_amount,
+            paidAmount: invRow.paid_amount,
+            outstanding: invRow.outstanding,
+            status: invRow.status
+        };
         currentInvoice = invoice;
-        const customer = (Array.isArray(customers) ? customers : []).find(x => String(x.customerId) === String(invoice.customerId));
-        currentCustomerName = customer ? customer.customerName : `KH #${invoice.customerId}`;
+
+        const [custRes, colRes, actRes] = await Promise.all([
+            sbClient.from("customers").select("*").eq("id", invoice.customerId).maybeSingle(),
+            sbClient.from("collections").select("*").eq("invoice_id", invoice.invoiceId).order("payment_date", { ascending: false }),
+            sbClient.from("collection_activities").select("*").order("activity_date", { ascending: false })
+        ]);
+
+        if (custRes.error) throw custRes.error;
+        if (colRes.error) throw colRes.error;
+        if (actRes.error) throw actRes.error;
+
+        currentCustomer = custRes.data || null;
+        currentCustomerName = currentCustomer ? currentCustomer.customer_name : `KH #${invoice.customerId}`;
 
         const lang = getLang();
         const localeMap = { vi: "vi-VN", en: "en-US", fr: "fr-FR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
@@ -936,9 +945,12 @@ async function loadInvoice(){
 
         refreshFinancialUI(invoice);
 
-        const invPayments = (Array.isArray(collections) ? collections : []).filter(
-            c => String(c.invoiceId) === String(invoice.invoiceId) || String(c.invoiceId) === String(invoice.invoiceNo)
-        );
+        const invPayments = (colRes.data || []).map(p => ({
+            receiptNo: p.receipt_no,
+            paymentDate: p.payment_date,
+            amount: p.amount,
+            paymentMethod: p.payment_method
+        }));
         const payBody = document.getElementById("paymentBody");
         if(!invPayments.length){
             payBody.innerHTML = `<tr><td colspan="4" style="color:#6b7280;">${tInv("Chưa có phiếu thu nào cho hóa đơn này.", "Chưa có phiếu thu nào cho hóa đơn này.")}</td></tr>`;
@@ -959,19 +971,19 @@ async function loadInvoice(){
             promise: `🤝 ${tInv("Cam kết thanh toán", "Cam kết thanh toán")}`,
             visit: `🏢 ${tInv("Gặp trực tiếp", "Gặp trực tiếp")}`
         };
-        const custActs = (Array.isArray(activities) ? activities : []).filter(
-            a => String(a.customer || "").toLowerCase() === currentCustomerName.toLowerCase()
+        const custActs = (actRes.data || []).filter(
+            a => String(a.customer_name || a.customer || "").toLowerCase() === currentCustomerName.toLowerCase()
         );
         const actBody = document.getElementById("invActivityBody");
         if(!custActs.length){
             actBody.innerHTML = `<tr><td colspan="4" style="color:#6b7280;">${tInv("Chưa có nhật ký nhắc nợ nào.", "Chưa có nhật ký nhắc nợ nào.")}</td></tr>`;
         } else {
-            actBody.innerHTML = custActs.slice().reverse().map(a => `
+            actBody.innerHTML = custActs.map(a => `
                 <tr>
-                    <td>${a.date ? new Date(a.date).toLocaleDateString(dateLocale) : "-"}</td>
-                    <td>${typeLabels[a.type] || a.type}</td>
-                    <td>${a.result}</td>
-                    <td>${a.owner}</td>
+                    <td>${(a.activity_date || a.date) ? new Date(a.activity_date || a.date).toLocaleDateString(dateLocale) : "-"}</td>
+                    <td>${typeLabels[a.activity_type || a.type] || (a.activity_type || a.type)}</td>
+                    <td>${a.result || ""}</td>
+                    <td>${a.owner || ""}</td>
                 </tr>
             `).join("");
         }
@@ -995,24 +1007,55 @@ document.getElementById("invPayForm").addEventListener("submit", async function(
     const btn = document.getElementById("savePayBtn");
     btn.disabled = true; btn.innerText = tInv("Đang lưu...", "Đang lưu...");
     try {
+        const payAmount = Number(document.getElementById("payAmt").value || 0);
         const payload = {
-            receiptNo: document.getElementById("payRcNo").value.trim(),
-            customerId: currentInvoice.customerId,
-            invoiceId: currentInvoice.invoiceId,
-            paymentDate: new Date().toISOString().slice(0, 10),
-            amount: Number(document.getElementById("payAmt").value || 0),
-            paymentMethod: document.getElementById("payMethod").value
+            company_id: window.AR_COMPANY_ID,
+            receipt_no: document.getElementById("payRcNo").value.trim(),
+            customer_id: currentInvoice.customerId,
+            invoice_id: currentInvoice.invoiceId,
+            payment_date: new Date().toISOString().slice(0, 10),
+            amount: payAmount,
+            payment_method: document.getElementById("payMethod").value
         };
-        const res = await postToSheet("addCollection", payload);
-        if(res.success){
-            this.reset();
-            closePayModal();
-            await loadInvoice();
-        } else alert(`${tInv("Lỗi:", "Lỗi:")} ${res.error}`);
+
+        const { error: insErr } = await sbClient.from("collections").insert([payload]);
+        if (insErr) throw insErr;
+
+        // Cập nhật lại paid_amount, outstanding, status trên bảng invoices
+        const newPaid = Number(currentInvoice.paidAmount || 0) + payAmount;
+        const newOut = Math.max(0, Number(currentInvoice.invoiceAmount || 0) - newPaid);
+        let newStatus = "Open";
+        if (newOut <= 0) {
+            newStatus = "Paid";
+        } else {
+            const due = new Date(currentInvoice.dueDate); due.setHours(0,0,0,0);
+            const today = new Date(); today.setHours(0,0,0,0);
+            if (!isNaN(due) && due < today) newStatus = "Overdue";
+            else if (newPaid > 0) newStatus = "Partially Paid";
+        }
+
+        const { error: updInvErr } = await sbClient
+            .from("invoices")
+            .update({ paid_amount: newPaid, outstanding: newOut, status: newStatus })
+            .eq("id", currentInvoice.invoiceId);
+        if (updInvErr) throw updInvErr;
+
+        // Trừ tương ứng dư nợ khách hàng
+        if (currentCustomer) {
+            const newCustBal = Math.max(0, Number(currentCustomer.current_balance || 0) - payAmount);
+            await sbClient
+                .from("customers")
+                .update({ current_balance: newCustBal })
+                .eq("id", currentInvoice.customerId);
+        }
+
+        this.reset();
+        closePayModal();
+        await loadInvoice();
     } catch (err) {
-        alert(`${tInv("Lỗi kết nối:", "Lỗi kết nối:")} ${err.message}`);
+        alert(`${tInv("Lỗi:", "Lỗi:")} ${err.message}`);
     } finally {
-        btn.disabled = false; btn.innerText = tInv("Lưu & Trừ nợ Google Sheets", "Lưu & Trừ nợ Google Sheets");
+        btn.disabled = false; btn.innerText = tInv("Lưu & Trừ nợ Supabase", "Lưu & Trừ nợ Supabase");
     }
 });
 
@@ -1031,22 +1074,23 @@ document.getElementById("invActForm").addEventListener("submit", async function(
     btn.disabled = true; btn.innerText = tInv("Đang lưu...", "Đang lưu...");
     try {
         const payload = {
-            date: new Date().toISOString().slice(0, 10),
-            customer: currentCustomerName,
-            type: document.getElementById("actType").value,
+            company_id: window.AR_COMPANY_ID,
+            activity_date: new Date().toISOString().slice(0, 10),
+            customer_name: currentCustomerName,
+            activity_type: document.getElementById("actType").value,
             result: document.getElementById("actResult").value.trim(),
             owner: document.getElementById("actOwner").value.trim()
         };
-        const res = await postToSheet("addActivity", payload);
-        if(res.success){
-            this.reset();
-            closeActModal();
-            await loadInvoice();
-        } else alert(`${tInv("Lỗi:", "Lỗi:")} ${res.error}`);
+        const { error } = await sbClient.from("collection_activities").insert([payload]);
+        if (error) throw error;
+
+        this.reset();
+        closeActModal();
+        await loadInvoice();
     } catch (err) {
-        alert(`${tInv("Lỗi kết nối:", "Lỗi kết nối:")} ${err.message}`);
+        alert(`${tInv("Lỗi:", "Lỗi:")} ${err.message}`);
     } finally {
-        btn.disabled = false; btn.innerText = tInv("Lưu vào Google Sheets", "Lưu vào Google Sheets");
+        btn.disabled = false; btn.innerText = tInv("Lưu vào Supabase", "Lưu vào Supabase");
     }
 });
 
