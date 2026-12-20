@@ -223,7 +223,7 @@ body{
 
 .chart-wrap{
     position:relative;
-    height:260px;
+    height:310px;
     width:100%;
 }
 
@@ -817,7 +817,6 @@ function shortMoney(v) {
 
 async function loadAgingReport(){
   try {
-    // Truy vấn song song từ Supabase (RLS tự động lọc theo company_id)
     const [custRes, invRes] = await Promise.all([
       sbClient.from("customers").select("id, customer_name"),
       sbClient.from("invoices").select("customer_id, due_date, outstanding").gt("outstanding", 0)
@@ -916,6 +915,42 @@ async function loadAgingReport(){
   }
 }
 
+const barDualLabelPlugin = {
+  id: "barDualLabel",
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const dataset = chart.data.datasets[0];
+    const total = dataset.data.reduce((a, b) => a + Number(b || 0), 0) || 1;
+    const meta = chart.getDatasetMeta(0);
+
+    ctx.save();
+    ctx.textAlign = "center";
+
+    meta.data.forEach((bar, i) => {
+      const val = Number(dataset.data[i] || 0);
+      if (val <= 0) return;
+
+      const pct = Math.round((val / total) * 100);
+      const moneyText = shortMoney(val);
+      const barHeight = Math.abs(bar.base - bar.y);
+
+      ctx.font = "700 13px Segoe UI, Arial, sans-serif";
+      ctx.fillStyle = "#111827";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(pct + "%", bar.x, bar.y - 6);
+
+      if (barHeight > 28) {
+        ctx.font = "700 12px Segoe UI, Arial, sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.textBaseline = "middle";
+        ctx.fillText(moneyText, bar.x, bar.y + barHeight / 2);
+      }
+    });
+
+    ctx.restore();
+  }
+};
+
 function renderChart(c0, c30, c60, c90, cOver90){
   const ctx = document.getElementById("agingBarChart").getContext("2d");
   if (chartInstance) chartInstance.destroy();
@@ -935,17 +970,22 @@ function renderChart(c0, c30, c60, c90, cOver90){
         data: [c0, c30, c60, c90, cOver90],
         backgroundColor: ["#10b981", "#eab308", "#f97316", "#9333ea", "#ef4444"],
         borderRadius: 8,
-        barThickness: 44
+        barThickness: 54
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { top: 28 } },
       plugins: {
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: (ctx) => " " + money(ctx.raw) + (getLang() === "vi" ? " đ" : " VND")
+            label: (ctx) => {
+              const total = ctx.dataset.data.reduce((a, b) => a + Number(b || 0), 0) || 1;
+              const pct = Math.round((Number(ctx.raw || 0) / total) * 100);
+              return ` ${money(ctx.raw)}${getLang() === "vi" ? " đ" : " VND"} (${pct}%)`;
+            }
           }
         }
       },
@@ -957,7 +997,8 @@ function renderChart(c0, c30, c60, c90, cOver90){
         },
         x: { grid: { display: false } }
       }
-    }
+    },
+    plugins: [barDualLabelPlugin]
   });
 }
 
