@@ -41,17 +41,22 @@ body{
 .logo{
     display:inline-flex;
     align-items:center;
+    justify-content:center;
     text-decoration:none;
     background:#ffffff;
-    padding:4px 10px;
     border-radius:8px;
+    width:145px;      /* Chiều ngang khung logo */
+    height:42px;      /* Chiều cao khung logo */
+    overflow:hidden;  /* Ẩn phần viền trắng thừa tràn ra ngoài */
 }
 
 .logo img{
-    height:34px;
+    height:88px;      /* Phóng to ảnh bên trong để chữ rõ nét */
     width:auto;
+    max-width:none;
     display:block;
 }
+
 
 .nav-links{
     display:flex;
