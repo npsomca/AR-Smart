@@ -1,12 +1,57 @@
 /* =========================================================
    PHIÊN ĐĂNG NHẬP & THÔNG TIN CÔNG TY (MULTI-TENANT SUPABASE)
 ========================================================= */
-const currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
-if (!currentUser) {
-  window.location.href = "login.html";
+/* =========================================================
+   PHIÊN ĐĂNG NHẬP & THÔNG TIN CÔNG TY (DÙNG CHUNG TỪ HUB)
+   ========================================================= */
+let currentUser = JSON.parse(localStorage.getItem("arsmart_user") || "null");
+window.AR_COMPANY_ID = currentUser ? currentUser.company_id : null;
+
+async function verifyHubSession() {
+  // Đảm bảo biến Supabase client đã tồn tại (tùy file config của ARSmart đặt tên là supabaseClient hay db)
+  const client = window.supabaseClient || window.db;
+  if (!client) return;
+
+  const { data: { session } } = await client.auth.getSession();
+  if (!session) {
+    window.location.href = "https://hub.financesmart-money.com";
+    return;
+  }
+
+  // Lấy company_id và kiểm tra xem công ty đã mua ARSmart chưa
+  const { data: profile } = await client
+    .from('profiles')
+    .select('company_id, full_name')
+    .eq('id', session.user.id)
+    .single();
+
+  if (profile?.company_id) {
+    const { data: company } = await client
+      .from('companies')
+      .select('enabled_modules')
+      .eq('id', profile.company_id)
+      .single();
+
+    if (!company?.enabled_modules?.includes('arsmart')) {
+      alert('Công ty của bạn chưa kích hoạt phân hệ ARSmart.');
+      window.location.href = "https://hub.financesmart-money.com";
+      return;
+    }
+
+    // Lưu lại vào localStorage để các trang con khác của ARSmart dùng bình thường
+    currentUser = {
+      id: session.user.id,
+      email: session.user.email,
+      company_id: profile.company_id,
+      full_name: profile.full_name || ''
+    };
+    localStorage.setItem("arsmart_user", JSON.stringify(currentUser));
+    window.AR_COMPANY_ID = profile.company_id;
+  }
 }
 
-window.AR_COMPANY_ID = currentUser ? currentUser.company_id : null;
+verifyHubSession();
+
 
 /* =========================================================
    ĐỊNH DẠNG TIỀN TỆ CHUẨN ĐA QUỐC GIA (VND, USD, KRW, JPY, EUR, CNY)
