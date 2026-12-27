@@ -201,7 +201,7 @@ async function logoutARSmart() {
     try { await sbClient.auth.signOut(); } catch (e) {}
   }
   localStorage.removeItem("arsmart_user");
-  window.location.href = "login.html";
+  window.location.href = "https://hub.financesmart-money.com";
 }
 
 /* =========================================================
