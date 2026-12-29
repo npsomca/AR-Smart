@@ -1,0 +1,27 @@
+.fs-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  overflow: visible;
+}
+.fs-brand-logo {
+  height: 36px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+  transform: scale(2.0);
+  transform-origin: left center;
+  margin-right: 68px;
+}
+.fs-brand-sep {
+  color: #cbd5e1;
+  font-size: 18px;
+  font-weight: 300;
+}
+.fs-brand-mod {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 16px;
+}
