@@ -1,27 +1,54 @@
+/* FinanceSmart | ARSmart Brand Header */
 .fs-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  overflow: visible;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-right: 12px;
 }
+
+.fs-brand a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  line-height: 0;
+}
+
 .fs-brand-logo {
-  height: 36px;
+  height: 32px;
   width: auto;
-  max-width: none;
   object-fit: contain;
   display: block;
-  transform: scale(2.0);
-  transform-origin: left center;
-  margin-right: 68px;
 }
+
 .fs-brand-sep {
-  color: #cbd5e1;
-  font-size: 18px;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 20px;
   font-weight: 300;
+  line-height: 1;
+  user-select: none;
 }
+
 .fs-brand-mod {
+  color: #60a5fa;
+  font-size: 22px;
   font-weight: 700;
-  color: #0f172a;
-  font-size: 16px;
+  letter-spacing: -0.3px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 992px) {
+  .fs-brand {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .fs-brand-logo {
+    height: 26px;
+  }
+  .fs-brand-mod {
+    font-size: 18px;
+  }
 }
