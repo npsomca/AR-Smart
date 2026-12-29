@@ -354,13 +354,27 @@ function applySystemLanguage(lang) {
 document.addEventListener("DOMContentLoaded", () => {
   const displayName = currentUser ? (currentUser.name || currentUser.email || "Nhân viên") : "Nhân viên";
 
-  const otherMenu = document.getElementById("otherMenu");
-  if (otherMenu && !otherMenu.querySelector('a[href="import.html"]')) {
-    const importLink = document.createElement("a");
-    importLink.href = "import.html";
-    importLink.innerText = "📥 Import Excel / CSV";
-    otherMenu.appendChild(importLink);
+    const otherMenu = document.getElementById("otherMenu");
+  if (otherMenu) {
+    const items = [
+      { href: "promisetopay.html", text: "🤝 Cam kết thanh toán" },
+      { href: "collectionactivities.html", text: "📞 Hoạt động thu hồi" },
+      { href: "creditrequest.html", text: "💳 Yêu cầu tín dụng" },
+      { href: "agingreport.html", text: "📈 Báo cáo tuổi nợ" },
+      { href: "payment_reminder.html", text: "✉️ Thư nhắc nợ tự động" },
+      { href: "import.html", text: "📥 Import Excel / CSV" }
+    ];
+    otherMenu.innerHTML = "";
+    const currentPage = window.location.pathname.split("/").pop();
+    items.forEach(item => {
+      const a = document.createElement("a");
+      a.href = item.href;
+      a.innerText = item.text;
+      if (currentPage === item.href) a.classList.add("active");
+      otherMenu.appendChild(a);
+    });
   }
+
 
   const navLinks = document.querySelector(".nav-links");
   if (navLinks && !document.getElementById("globalLangSelect")) {
