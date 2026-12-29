@@ -354,23 +354,40 @@ function applySystemLanguage(lang) {
 document.addEventListener("DOMContentLoaded", () => {
   const displayName = currentUser ? (currentUser.name || currentUser.email || "Nhân viên") : "Nhân viên";
 
-    const otherMenu = document.getElementById("otherMenu");
+const otherMenu = document.getElementById("otherMenu");
   if (otherMenu) {
+    const userPlan = (currentUser?.plan || "CORE").toUpperCase();
+    const isPro = userPlan === "PRO" || userPlan === "ENTERPRISE";
+
     const items = [
-      { href: "promisetopay.html", text: "🤝 Cam kết thanh toán" },
-      { href: "collectionactivities.html", text: "📞 Hoạt động thu hồi" },
-      { href: "creditrequest.html", text: "💳 Yêu cầu tín dụng" },
-      { href: "agingreport.html", text: "📈 Báo cáo tuổi nợ" },
-      { href: "payment_reminder.html", text: "✉️ Thư nhắc nợ tự động" },
-      { href: "import.html", text: "📥 Import Excel / CSV" }
+      { href: "promisetopay.html", text: "🤝 Cam kết thanh toán", proOnly: true },
+      { href: "collectionactivities.html", text: "📞 Hoạt động thu hồi", proOnly: true },
+      { href: "creditrequest.html", text: "💳 Yêu cầu tín dụng", proOnly: true },
+      { href: "agingreport.html", text: "📈 Báo cáo tuổi nợ", proOnly: false },
+      { href: "payment_reminder.html", text: "✉️ Thư nhắc nợ tự động", proOnly: true },
+      { href: "import.html", text: "📥 Import Excel / CSV", proOnly: false }
     ];
+
     otherMenu.innerHTML = "";
     const currentPage = window.location.pathname.split("/").pop();
+
     items.forEach(item => {
       const a = document.createElement("a");
       a.href = item.href;
-      a.innerText = item.text;
-      if (currentPage === item.href) a.classList.add("active");
+
+      if (item.proOnly && !isPro) {
+        a.innerHTML = `${item.text} <span style="font-size:11px; background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600;">🔒 PRO</span>`;
+        a.style.opacity = "0.55";
+        a.style.color = "#64748b";
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          alert("Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ arsmart.support@gmail.com để nâng cấp!");
+        });
+      } else {
+        a.innerText = item.text;
+        if (currentPage === item.href) a.classList.add("active");
+      }
+
       otherMenu.appendChild(a);
     });
   }
