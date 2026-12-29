@@ -100,7 +100,9 @@ const PLAN_ALLOWED_PAGES = {
   if (allowed.includes("*")) return;
 
   const currentPage = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-  if (!allowed.includes(currentPage)) {
+    const _u = JSON.parse(localStorage.getItem("ar_user") || localStorage.getItem("user") || "{}");
+  const isAdmin = (_u.role || "").toLowerCase() === "admin" || _u.email === "nguyenphamsonca@gmail.com";
+  if (!isAdmin && !allowed.includes(currentPage)) {
     alert(
       "Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ arsmart.support@gmail.com để nâng cấp!"
     );
@@ -110,7 +112,10 @@ const PLAN_ALLOWED_PAGES = {
 
 // Tự động ẩn các mục menu không thuộc gói & làm mờ/gắn ổ khóa 🔒 cho các thẻ Pro
 document.addEventListener("DOMContentLoaded", function () {
-  const allowed = PLAN_ALLOWED_PAGES[window.AR_PLAN] || PLAN_ALLOWED_PAGES.STARTER;
+const _u = JSON.parse(localStorage.getItem("ar_user") || localStorage.getItem("user") || "{}");
+const isAdmin = (_u.role || "").toLowerCase() === "admin" || _u.email === "nguyenphamsonca@gmail.com";
+const allowed = isAdmin ? Object.values(PLAN_ALLOWED_PAGES).flat() : (PLAN_ALLOWED_PAGES[window.AR_PLAN] || PLAN_ALLOWED_PAGES.STARTER);
+
   if (allowed.includes("*")) return;
 
   document.querySelectorAll("nav a[href]").forEach(link => {
