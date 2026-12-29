@@ -6,7 +6,26 @@
 <title>AR‑Smart | Thư nhắc nợ tự động</title>
 
 <style>
-*{
+/* Không cho rớt dòng ở các cột số, mã, badge và nút bấm */
+table th,
+table td {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Riêng cột Khách hàng (cột thứ 2) cho phép xuống dòng gọn gàng nếu tên quá dài */
+table td:nth-child(2) {
+  white-space: normal;
+  min-width: 180px;
+}
+
+/* Đảm bảo nút Soạn & Gửi nằm gọn trên 1 dòng */
+table td button,
+table td .btn {
+  white-space: nowrap;
+}
+
+    *{
     margin:0;
     padding:0;
     box-sizing:border-box;
