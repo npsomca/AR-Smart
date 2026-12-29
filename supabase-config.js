@@ -38,3 +38,7 @@ const MODULE_URLS = {
   rebatesmart: 'https://rebate.financesmart-money.com',
   legalsmart: 'https://legal.financesmart-money.com'
 };
+
+// Tương thích ngược với toàn bộ trang cũ của AR-Smart dùng biến sbClient
+window.sbClient = supabaseClient;
+window.supabaseClient = supabaseClient;
