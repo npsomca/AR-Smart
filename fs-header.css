@@ -15,10 +15,14 @@
 }
 
 .fs-brand-logo {
-  height: 32px;
+  height: 36px;
   width: auto;
   object-fit: contain;
   display: block;
+  background-color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .fs-brand-sep {
