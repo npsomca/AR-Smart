@@ -378,7 +378,8 @@ const otherMenu = document.getElementById("otherMenu");
       a.href = item.href;
 
       if (item.proOnly && !isPro) {
-        a.innerHTML = `${item.text} <span style="font-size:11px; background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600;">🔒 PRO</span>`;
+        a.innerHTML = `${item.text} <span style="font-size:11px; background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600;white-space:nowrap;">🔒 PRO</span>`;
+         
         a.style.opacity = "0.55";
         a.style.color = "#64748b";
         a.addEventListener("click", (e) => {
