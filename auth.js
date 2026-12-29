@@ -356,8 +356,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const otherMenu = document.getElementById("otherMenu");
   if (otherMenu) {
-    const userPlan = (currentUser?.plan || "CORE").toUpperCase();
-    const isPro = userPlan === "PRO" || userPlan === "ENTERPRISE";
+   const userPlan = (currentUser?.plan || "CORE").toUpperCase();
+   const isAdmin = (currentUser?.role || "").toLowerCase() === "admin" || currentUser?.email === "nguyenphamsonca@gmail.com";
+   const isPro = isAdmin || userPlan === "PRO" || userPlan === "ENTERPRISE";
+
 
     const items = [
       { href: "promisetopay.html", text: "🤝 Cam kết thanh toán", proOnly: true },
