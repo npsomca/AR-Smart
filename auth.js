@@ -100,11 +100,11 @@ const PLAN_ALLOWED_PAGES = {
   if (allowed.includes("*")) return;
 
   const currentPage = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-    const _u = JSON.parse(localStorage.getItem("ar_user") || localStorage.getItem("user") || "{}");
+    const _u = JSON.parse(localStorage.getItem("arsmart_user") || localStorage.getItem("user") || "{}");
   const isAdmin = (_u.role || "").toLowerCase() === "admin" || _u.email === "nguyenphamsonca@gmail.com";
   if (!isAdmin && !allowed.includes(currentPage)) {
     alert(
-      "Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ arsmart.support@gmail.com để nâng cấp!"
+      "Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ support@financesmart-money.com để nâng cấp!"
     );
     window.location.replace("dashboard.html");
   }
@@ -112,7 +112,7 @@ const PLAN_ALLOWED_PAGES = {
 
 // Tự động ẩn các mục menu không thuộc gói & làm mờ/gắn ổ khóa 🔒 cho các thẻ Pro
 document.addEventListener("DOMContentLoaded", function () {
-const _u = JSON.parse(localStorage.getItem("ar_user") || localStorage.getItem("user") || "{}");
+const _u = JSON.parse(localStorage.getItem("arsmart_user") || localStorage.getItem("user") || "{}");
 const isAdmin = (_u.role || "").toLowerCase() === "admin" || _u.email === "nguyenphamsonca@gmail.com";
 const allowed = isAdmin ? Object.values(PLAN_ALLOWED_PAGES).flat() : (PLAN_ALLOWED_PAGES[window.AR_PLAN] || PLAN_ALLOWED_PAGES.STARTER);
 
@@ -138,7 +138,7 @@ const allowed = isAdmin ? Object.values(PLAN_ALLOWED_PAGES).flat() : (PLAN_ALLOW
 
       card.addEventListener("click", function (e) {
         e.preventDefault();
-        alert("Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ arsmart.support@gmail.com để nâng cấp!");
+        alert("Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ support@financesmart-money.com để nâng cấp!");
       });
     });
   }
@@ -389,7 +389,7 @@ const otherMenu = document.getElementById("otherMenu");
         a.style.color = "#64748b";
         a.addEventListener("click", (e) => {
           e.preventDefault();
-          alert("Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ arsmart.support@gmail.com để nâng cấp!");
+          alert("Tính năng này thuộc gói Pro trở lên. Vui lòng liên hệ support@financesmart-money.com để nâng cấp!");
         });
       } else {
         a.innerText = item.text;
